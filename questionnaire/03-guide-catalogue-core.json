@@ -1,0 +1,181 @@
+{
+  "version": "0.1",
+  "as_at": "2026-11-19",
+  "how_to_read": {
+    "set": "A guide set (Guide 1 to 14). 'hub' is the opener page; 'order' sorts sets within a phase; 'p' is the default phase (0 to 7, see spec section 6); 'route' is the variable holding the user's A/B/C choice; 'when' must be true for any file in the set to be considered.",
+    "file": "id = guide number.file number; f = file name in the set's dir; k = kind (ov = Route C overview, dec = Route B decision tool, how = how-to); i = inclusion expression; p = phase override; o = variables the tool writes back (dec files only); sv = true if content differs by legal structure (confirmed or expected, see 02-structure-decision.json).",
+    "inclusion": "include = when && i, or any variable used is 'not sure'. Ov and dec files are included only when their route variable says so (or the user is unsure)."
+  },
+  "sets": [
+    {
+      "n": 1, "title": "Idea and viability", "dir": "guides/01-idea-and-viability", "hub": "guides/01-idea-and-viability.md", "order": 1, "p": 0, "route": "route_1", "when": "true",
+      "files": [
+        {"id": "1.1", "f": "01-idea-and-viability-overview.md", "t": "Idea and viability: general overview", "k": "ov", "i": "eq(route_1,'C')"},
+        {"id": "1.2", "f": "02-idea-help-me-decide.md", "t": "Help me decide: how strong is my idea?", "k": "dec", "i": "eq(route_1,'B')", "o": ["viability_score", "viability_verdict", "weakest_areas"]},
+        {"id": "1.3", "f": "03-market-research-and-target-customer-how-to.md", "t": "Market research and your target customer", "k": "how", "i": "!eq(route_1,'A') || has(gaps_1,'customers') || buying || franchise"},
+        {"id": "1.4", "f": "04-competitors-and-usp-how-to.md", "t": "Competitors and your USP", "k": "how", "i": "!eq(route_1,'A') || has(gaps_1,'competitors') || buying || franchise"},
+        {"id": "1.5", "f": "05-business-model-and-pricing-how-to.md", "t": "Business model and pricing", "k": "how", "i": "!eq(route_1,'A') || has(gaps_1,'pricing') || buying || franchise"},
+        {"id": "1.6", "f": "06-testing-your-idea-how-to.md", "t": "Testing your idea and go / adjust / stop", "k": "how", "i": "!eq(route_1,'A') || has(gaps_1,'test') || buying || franchise"}
+      ]
+    },
+    {
+      "n": 2, "title": "Business planning", "dir": "guides/02-business-planning", "hub": "guides/02-business-planning.md", "order": 2, "p": 0, "route": "route_2", "when": "true",
+      "files": [
+        {"id": "2.1", "f": "01-business-planning-overview.md", "t": "Business planning: general overview", "k": "ov", "i": "eq(route_2,'C')"},
+        {"id": "2.2", "f": "02-business-planning-help-me-decide.md", "t": "Help me decide: what plan do I need?", "k": "dec", "i": "eq(route_2,'B')", "o": ["plan_format", "plan_extra_sections", "plan_reviewer"]},
+        {"id": "2.3", "f": "03-write-your-business-plan-how-to.md", "t": "Write your business plan", "k": "how", "i": "true"},
+        {"id": "2.4", "f": "04-goals-forecasts-break-even-and-survival-budget-how-to.md", "t": "Goals, forecasts, break-even and personal survival budget", "k": "how", "i": "true"},
+        {"id": "2.5", "f": "05-using-reviewing-and-updating-your-plan-how-to.md", "t": "Using, reviewing and updating your plan", "k": "how", "i": "true", "p": 7}
+      ]
+    },
+    {
+      "n": 3, "title": "Legal structure", "dir": "guides/03-legal-structure", "hub": "guides/03-legal-structure.md", "order": 3, "p": 2, "route": "route_3", "when": "true",
+      "note": "Route choice is handled by the section B flow in 02-structure-decision.json.",
+      "files": [
+        {"id": "3.1", "f": "01-general-overview.md", "t": "Legal structures: general overview", "k": "ov", "i": "in(structure_status,['learn','undecided'])", "p": 0},
+        {"id": "3.2", "f": "02-help-me-choose.md", "t": "Help me choose a legal structure", "k": "dec", "i": "in(structure_status,['help','undecided'])", "p": 0, "o": ["structure", "structure_candidates", "structure_runner_up"]},
+        {"id": "3.3", "f": "03-sole-trader-how-to.md", "t": "Set up as a sole trader", "k": "how", "i": "has(structure_candidates,'sole_trader') || eq(structure,'sole_trader')", "sv": true},
+        {"id": "3.4", "f": "04-partnership-how-to.md", "t": "Set up a general partnership", "k": "how", "i": "has(structure_candidates,'partnership') || eq(structure,'partnership')", "sv": true},
+        {"id": "3.5", "f": "05-llp-how-to.md", "t": "Set up an LLP", "k": "how", "i": "has(structure_candidates,'llp') || eq(structure,'llp')", "sv": true},
+        {"id": "3.6", "f": "06-limited-company-how-to.md", "t": "Set up a limited company", "k": "how", "i": "has(structure_candidates,'company') || eq(structure,'company') || eq(stage,'trading_sole')", "sv": true}
+      ]
+    },
+    {
+      "n": 4, "title": "Registration and tax", "dir": "guides/04-registration-and-tax", "hub": "guides/04-registration-and-tax.md", "order": 4, "p": 2, "route": "route_4", "when": "true",
+      "files": [
+        {"id": "4.1", "f": "01-which-taxes-apply-and-calendar.md", "t": "Which taxes apply to you, and your tax calendar", "k": "how", "i": "true", "sv": true},
+        {"id": "4.2", "f": "02-vat-general-overview.md", "t": "VAT: general overview", "k": "ov", "i": "eq(route_4,'C')"},
+        {"id": "4.3", "f": "03-vat-help-me-decide.md", "t": "VAT: help me decide", "k": "dec", "i": "eq(route_4,'B')", "o": ["vat_result", "vat_tracking_needed"]},
+        {"id": "4.4", "f": "04-vat-registration-how-to.md", "t": "VAT registration and first return (or a tracking routine)", "k": "how", "i": "true", "sv": true},
+        {"id": "4.5", "f": "05-employer-paye-registration-how-to.md", "t": "Register as an employer (PAYE)", "k": "how", "i": "needs_payroll", "sv": true},
+        {"id": "4.6", "f": "06-making-tax-digital-and-records.md", "t": "Making Tax Digital and record keeping", "k": "how", "i": "true", "sv": true}
+      ]
+    },
+    {
+      "n": 5, "title": "Licences, permits and regulation", "dir": "guides/05-licences-permits-and-regulation", "hub": "guides/05-licences-permits-and-regulation.md", "order": 5, "p": 2, "route": "route_5", "when": "true",
+      "files": [
+        {"id": "5.1", "f": "01-licensing-general-overview.md", "t": "Licensing: general overview", "k": "ov", "i": "eq(route_5,'C')"},
+        {"id": "5.2", "f": "02-licences-help-me-decide.md", "t": "Licences: help me decide", "k": "dec", "i": "eq(route_5,'B')", "o": ["licence_checklist"]},
+        {"id": "5.3", "f": "03-find-and-confirm-your-licences-how-to.md", "t": "Find and confirm your licences", "k": "how", "i": "true"},
+        {"id": "5.4", "f": "04-food-business-registration-how-to.md", "t": "Food business registration", "k": "how", "i": "handles_food"},
+        {"id": "5.5", "f": "05-alcohol-entertainment-and-music-licensing-how-to.md", "t": "Alcohol, entertainment and music licensing", "k": "how", "i": "has(sectors,'alcohol_entertainment')"},
+        {"id": "5.6", "f": "06-council-permissions-street-trading-planning-rates-how-to.md", "t": "Council permissions: street trading, planning, business rates, home business", "k": "how", "i": "street_trading || premises_based || home_based"},
+        {"id": "5.7", "f": "07-regulated-sectors-and-other-licences-how-to.md", "t": "Regulated sectors and other licences", "k": "how", "i": "is_regulated", "note": "May become a pointer to 19.2 to 19.8 (consistency item)."},
+        {"id": "5.8", "f": "08-keeping-approvals-valid-how-to.md", "t": "Keeping your approvals valid", "k": "how", "i": "true", "p": 7}
+      ]
+    },
+    {
+      "n": 6, "title": "Finance and funding", "dir": "guides/06-finance-and-funding", "hub": "guides/06-finance-and-funding.md", "order": 6, "p": 3, "route": "route_6", "when": "true",
+      "files": [
+        {"id": "6.1", "f": "01-business-bank-account-how-to.md", "t": "Business bank account", "k": "how", "i": "true", "sv": true},
+        {"id": "6.2", "f": "02-bookkeeping-and-accountant-how-to.md", "t": "Bookkeeping and choosing an accountant", "k": "how", "i": "true"},
+        {"id": "6.3", "f": "03-start-up-costs-and-cash-flow-how-to.md", "t": "Start-up costs and cash flow forecast", "k": "how", "i": "true", "p": 0},
+        {"id": "6.4", "f": "04-funding-general-overview.md", "t": "Funding: general overview", "k": "ov", "i": "!eq(funding_need,'none') && eq(route_6,'C')"},
+        {"id": "6.5", "f": "05-funding-help-me-decide.md", "t": "Funding: help me decide", "k": "dec", "i": "!eq(funding_need,'none') && eq(route_6,'B')", "o": ["funding_choices", "funding_ranking"]},
+        {"id": "6.6", "f": "06-borrowing-how-to.md", "t": "Borrowing: Start Up Loan, bank loan, overdraft, asset finance, invoice finance", "k": "how", "i": "!eq(funding_need,'none') && uses_borrowing", "sv": true},
+        {"id": "6.7", "f": "07-investors-grants-savings-how-to.md", "t": "Investors, crowdfunding, grants, savings, family and friends", "k": "how", "i": "!eq(funding_need,'none') && uses_equity_grants", "sv": true},
+        {"id": "6.8", "f": "08-taking-payments-and-getting-paid-how-to.md", "t": "Taking payments and getting paid", "k": "how", "i": "true"}
+      ]
+    },
+    {
+      "n": 7, "title": "Insurance and risk", "dir": "guides/07-insurance-and-risk", "hub": "guides/07-insurance-and-risk.md", "order": 7, "p": 3, "route": "route_7", "when": "true",
+      "files": [
+        {"id": "7.1", "f": "01-insurance-general-overview.md", "t": "Insurance: general overview", "k": "ov", "i": "eq(route_7,'C')"},
+        {"id": "7.2", "f": "02-insurance-help-me-decide.md", "t": "Insurance: help me decide", "k": "dec", "i": "eq(route_7,'B')", "o": ["insurance_covers"]},
+        {"id": "7.3", "f": "03-employers-liability-how-to.md", "t": "Employers' liability", "k": "how", "i": "uses_workers", "sv": true},
+        {"id": "7.4", "f": "04-liability-and-professional-indemnity-how-to.md", "t": "Public and product liability, professional indemnity", "k": "how", "i": "true", "sv": true},
+        {"id": "7.5", "f": "05-property-vehicle-interruption-how-to.md", "t": "Property, stock, equipment, vehicles, business interruption", "k": "how", "i": "premises_based || home_based || has_stock || equipment_significant || vehicle"},
+        {"id": "7.6", "f": "06-cyber-legal-and-personal-protection-how-to.md", "t": "Cyber, legal expenses and personal protection", "k": "how", "i": "true"},
+        {"id": "7.7", "f": "07-buying-managing-and-claiming-how-to.md", "t": "Buying, managing and claiming", "k": "how", "i": "true", "sv": true}
+      ]
+    },
+    {
+      "n": 8, "title": "Brand and identity", "dir": "guides/08-brand-and-identity", "hub": "guides/08-brand-and-identity.md", "order": 8, "p": 1, "route": "route_8", "when": "true",
+      "files": [
+        {"id": "8.1", "f": "01-brand-and-identity-overview.md", "t": "Brand and identity: general overview", "k": "ov", "i": "eq(route_8,'C')"},
+        {"id": "8.2", "f": "02-brand-help-me-decide.md", "t": "Brand: help me choose between name options", "k": "dec", "i": "eq(route_8,'B')", "o": ["chosen_name", "logo_route"]},
+        {"id": "8.3", "f": "03-choose-and-check-your-business-name-how-to.md", "t": "Choose and check your business name", "k": "how", "i": "true", "sv": true},
+        {"id": "8.4", "f": "04-domain-name-and-social-handles-how-to.md", "t": "Domain name and social media handles", "k": "how", "i": "true"},
+        {"id": "8.5", "f": "05-logo-and-visual-identity-how-to.md", "t": "Logo and visual identity", "k": "how", "i": "true"},
+        {"id": "8.6", "f": "06-brand-pack-and-using-your-name-how-to.md", "t": "Brand pack and using your name correctly", "k": "how", "i": "true", "sv": true}
+      ]
+    },
+    {
+      "n": 9, "title": "Online presence", "dir": "guides/09-online-presence", "hub": "guides/09-online-presence.md", "order": 9, "p": 4, "route": "route_9", "when": "true",
+      "files": [
+        {"id": "9.1", "f": "01-online-presence-overview.md", "t": "Online presence: general overview", "k": "ov", "i": "eq(route_9,'C')"},
+        {"id": "9.2", "f": "02-online-presence-help-me-decide.md", "t": "Help me decide: website route and email provider", "k": "dec", "i": "eq(route_9,'B') || eq(website_route,'not_sure')", "o": ["website_route", "email_provider"]},
+        {"id": "9.3", "f": "03-connect-your-domain-dns-how-to.md", "t": "Connect your domain: DNS, nameservers and HTTPS", "k": "how", "i": "true"},
+        {"id": "9.4", "f": "04-build-and-launch-your-website-how-to.md", "t": "Build and launch your website", "k": "how", "i": "has_website"},
+        {"id": "9.5", "f": "05-hosting-security-and-backups-how-to.md", "t": "Hosting, security and backups", "k": "how", "i": "has_website"},
+        {"id": "9.6", "f": "06-business-email-how-to.md", "t": "Set up business email", "k": "how", "i": "true"},
+        {"id": "9.7", "f": "07-social-profiles-and-listings-how-to.md", "t": "Social profiles and online listings (Google Business Profile)", "k": "how", "i": "true"},
+        {"id": "9.8", "f": "08-search-visibility-and-measuring-how-to.md", "t": "Search visibility and measuring results", "k": "how", "i": "true"}
+      ]
+    },
+    {
+      "n": 10, "title": "Marketing and sales", "dir": "guides/10-marketing-and-sales", "hub": "guides/10-marketing-and-sales.md", "order": 10, "p": 5, "route": "route_10", "when": "true",
+      "files": [
+        {"id": "10.1", "f": "01-marketing-and-sales-overview.md", "t": "Marketing and sales: general overview", "k": "ov", "i": "eq(route_10,'C')"},
+        {"id": "10.2", "f": "02-marketing-help-me-decide.md", "t": "Marketing: help me decide which channels fit me", "k": "dec", "i": "eq(route_10,'B') || empty(marketing_channels)", "o": ["marketing_channels", "marketing_budget_range", "marketing_hours"]},
+        {"id": "10.3", "f": "03-write-your-marketing-plan-how-to.md", "t": "Write your marketing plan", "k": "how", "i": "true"},
+        {"id": "10.4", "f": "04-win-your-first-customers-how-to.md", "t": "Win your first customers", "k": "how", "i": "true"},
+        {"id": "10.5", "f": "05-paid-advertising-and-email-marketing-how-to.md", "t": "Paid advertising and email marketing", "k": "how", "i": "uses_ads_or_email || marketing_messages"},
+        {"id": "10.6", "f": "06-build-your-sales-process-how-to.md", "t": "Build your sales process", "k": "how", "i": "sells_by_enquiry"},
+        {"id": "10.7", "f": "07-retention-reviews-and-referrals-how-to.md", "t": "Keep customers: retention, reviews and referrals", "k": "how", "i": "true", "p": 7},
+        {"id": "10.8", "f": "08-measure-results-and-improve-how-to.md", "t": "Measure results and improve", "k": "how", "i": "true", "p": 7}
+      ]
+    },
+    {
+      "n": 11, "title": "Customers and contracts", "dir": "guides/11-customers-and-contracts", "hub": "guides/11-customers-and-contracts.md", "order": 11, "p": 5, "route": "route_11", "when": "true",
+      "files": [
+        {"id": "11.1", "f": "01-customer-law-general-overview.md", "t": "Customer law: general overview", "k": "ov", "i": "eq(route_11,'C')"},
+        {"id": "11.2", "f": "02-customer-paperwork-help-me-decide.md", "t": "Customer paperwork: help me decide", "k": "dec", "i": "eq(route_11,'B')", "o": ["paperwork_list"]},
+        {"id": "11.3", "f": "03-quotes-estimates-and-deposits-how-to.md", "t": "Quotes, estimates, deposits and agreeing the job", "k": "how", "i": "prices_in_advance"},
+        {"id": "11.4", "f": "04-consumer-terms-rights-and-remedies-how-to.md", "t": "Consumer terms, rights and remedies", "k": "how", "i": "has(customers,'consumers')"},
+        {"id": "11.5", "f": "05-business-contracts-and-terms-how-to.md", "t": "Business contracts and terms", "k": "how", "i": "any(customers,['businesses','public_bodies'])"},
+        {"id": "11.6", "f": "06-online-distance-doorstep-and-subscriptions-how-to.md", "t": "Online, distance and doorstep selling; subscriptions", "k": "how", "i": "any(order_channels,['online','phone','customer_home']) || subscriptions || online_any"},
+        {"id": "11.7", "f": "07-complaints-refunds-and-disputes-how-to.md", "t": "Complaints, refunds and disputes", "k": "how", "i": "true"},
+        {"id": "11.8", "f": "08-customer-paperwork-pack-how-to.md", "t": "Your customer paperwork pack", "k": "how", "i": "true", "sv": true}
+      ]
+    },
+    {
+      "n": 12, "title": "Legal and compliance", "dir": "guides/12-legal-and-compliance", "hub": "guides/12-legal-and-compliance.md", "order": 12, "p": 5, "route": "route_12", "when": "true",
+      "files": [
+        {"id": "12.1", "f": "01-legal-and-compliance-overview.md", "t": "Legal and compliance: general overview", "k": "ov", "i": "eq(route_12,'C')"},
+        {"id": "12.2", "f": "02-legal-and-compliance-help-me-decide.md", "t": "Legal and compliance: help me decide", "k": "dec", "i": "eq(route_12,'B')", "o": ["compliance_areas"]},
+        {"id": "12.3", "f": "03-data-protection-ico-and-marketing-how-to.md", "t": "Data protection, ICO fee, privacy notice and marketing consent", "k": "how", "i": "holds_personal_data || marketing_messages", "sv": true},
+        {"id": "12.4", "f": "04-health-safety-and-fire-how-to.md", "t": "Health and safety, fire, first aid and accident reporting", "k": "how", "i": "has_employees || premises_based || site_visitors || has(places,'customer_sites')"},
+        {"id": "12.5", "f": "05-intellectual-property-how-to.md", "t": "Protecting your intellectual property", "k": "how", "i": "true"},
+        {"id": "12.6", "f": "06-product-safety-and-labelling-how-to.md", "t": "Product safety, marking and labelling", "k": "how", "i": "sells_physical"},
+        {"id": "12.7", "f": "07-advertising-website-and-online-rules-how-to.md", "t": "Advertising, website and online legal requirements", "k": "how", "i": "has_website || advertises_reviews || marketing_messages || online_any"},
+        {"id": "12.8", "f": "08-compliance-register-and-calendar-how-to.md", "t": "Compliance register and yearly calendar", "k": "how", "i": "true"}
+      ]
+    },
+    {
+      "n": 13, "title": "Operations and systems", "dir": "guides/13-operations-and-systems", "hub": "guides/13-operations-and-systems.md", "order": 13, "p": 5, "route": "route_13", "when": "true",
+      "files": [
+        {"id": "13.1", "f": "01-operations-and-systems-overview.md", "t": "Operations and systems: general overview", "k": "ov", "i": "eq(route_13,'C')"},
+        {"id": "13.2", "f": "02-operations-help-me-decide.md", "t": "Operations: which systems do I need?", "k": "dec", "i": "eq(route_13,'B')", "o": ["systems_checklist"]},
+        {"id": "13.3", "f": "03-write-your-processes-how-to.md", "t": "Write down your processes", "k": "how", "i": "true"},
+        {"id": "13.4", "f": "04-software-and-tools-how-to.md", "t": "Choose and connect your software and tools", "k": "how", "i": "true"},
+        {"id": "13.5", "f": "05-suppliers-how-to.md", "t": "Find, vet and manage suppliers", "k": "how", "i": "buys_in"},
+        {"id": "13.6", "f": "06-security-devices-data-and-continuity-how-to.md", "t": "Secure your devices, accounts, data and continuity", "k": "how", "i": "true"},
+        {"id": "13.7", "f": "07-time-and-workload-how-to.md", "t": "Manage your time and workload", "k": "how", "i": "true"}
+      ]
+    },
+    {
+      "n": 14, "title": "Launch and ongoing admin", "dir": "guides/14-launch-and-ongoing-admin", "hub": "guides/14-launch-and-ongoing-admin.md", "order": 14, "p": 6, "route": "route_14", "when": "true",
+      "files": [
+        {"id": "14.1", "f": "01-launch-and-ongoing-admin-overview.md", "t": "Launch and ongoing admin: general overview", "k": "ov", "i": "eq(route_14,'C')"},
+        {"id": "14.2", "f": "02-launch-help-me-decide.md", "t": "Launch: am I ready, and how do I launch?", "k": "dec", "i": "eq(route_14,'B')", "o": ["launch_blockers", "launch_style"]},
+        {"id": "14.3", "f": "03-launch-checklist-and-plan-how-to.md", "t": "Launch checklist and plan", "k": "how", "i": "true"},
+        {"id": "14.4", "f": "04-master-yearly-calendar-how-to.md", "t": "Build your master yearly calendar", "k": "how", "i": "true", "sv": true},
+        {"id": "14.5", "f": "05-monthly-admin-and-first-90-days-how-to.md", "t": "Monthly admin routine and first 90 days", "k": "how", "i": "true", "p": 7},
+        {"id": "14.6", "f": "06-year-end-and-annual-filings-how-to.md", "t": "Year-end and annual filings", "k": "how", "i": "true", "p": 7, "sv": true},
+        {"id": "14.7", "f": "07-kpis-reviews-and-growth-how-to.md", "t": "KPIs, reviews and growth decisions", "k": "how", "i": "true", "p": 7},
+        {"id": "14.8", "f": "08-change-pause-sell-or-close-how-to.md", "t": "Change, pause, sell or close the business", "k": "how", "i": "true", "p": 7, "sv": true}
+      ]
+    }
+  ]
+}

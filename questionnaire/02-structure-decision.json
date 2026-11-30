@@ -1,0 +1,1265 @@
+{
+ "version": "0.5",
+ "as_at": "2026-11-21",
+ "changes_in_0_5": "Added structure_variant_rules: the rules for hiding text that applies only to other legal structures (ten guides) and for tailoring the master calendar rows, moved here from the prototype code so the real build can read them from the Project. No other change.",
+ "changes_in_0_4": "structure_purpose_form value list reconciled with tool 24.2: added the three values 24.2 writes (cic_shares_or_cbs, not_purpose_led, resolve_conflict) and said how each is handled. The four values 24.2 never writes (charitable_trust, unincorporated_charity, cic_shares, clg_not_for_profit) are kept as Route A choices only. G24 Route A text no longer says 'ten values'. No other change.",
+ "changes_in_0_3": "LLP warning added to tool_3_2.warnings (salaried member rules; the guide shows it whenever LLP is the recommendation or the runner-up). Worked example 3 notes it. Note added on the structure_purpose_form values written by tool 24.2. Nothing else changed.",
+ "changes_in_0_2": "Guide 24 merged from 06-guide-24-addendum.json: structure_purpose_form values, purpose-led option in B1a, Guide 24 hook before tool 3.2, social_other in candidates when purpose_led is not sure, Guide 24 in undecided mode, structure-variant additions.",
+ "source_guides": [
+  "guides/03-legal-structure.md",
+  "guides/03-legal-structure/01-general-overview.md",
+  "guides/03-legal-structure/02-help-me-choose.md",
+  "guides/24-charities-cics-and-social-enterprises.md",
+  "guides/24-charities-cics-and-social-enterprises/02-charities-cics-and-social-enterprises-help-me-decide.md"
+ ],
+ "note": "The 3.2 logic below is copied from the guide file; if 3.2 changes, regenerate this file. Figures as at 11 November 2026 in the guide. The Guide 24 logic lives in tool 24.2 (see 07-tools-d-sectors-to-purpose.json and 05-tools-and-facts.json); this file only routes to it.",
+ "values": {
+  "structure": [
+   "sole_trader",
+   "partnership",
+   "llp",
+   "company",
+   "social_other",
+   "undecided"
+  ],
+  "structure_status": [
+   "known",
+   "help",
+   "learn",
+   "undecided"
+  ],
+  "structure_purpose_form": [
+   "cio",
+   "scio",
+   "charitable_company",
+   "charitable_trust",
+   "unincorporated_charity",
+   "cic_guarantee",
+   "cic_shares",
+   "clg_not_for_profit",
+   "co_operative_society",
+   "community_benefit_society",
+   "cic_shares_or_cbs",
+   "not_purpose_led",
+   "resolve_conflict",
+   "unsure"
+  ],
+  "structure_purpose_form_groups": {
+   "route_a_and_tool": [
+    "cio",
+    "scio",
+    "charitable_company",
+    "cic_guarantee",
+    "co_operative_society",
+    "community_benefit_society"
+   ],
+   "route_a_only": [
+    "charitable_trust",
+    "unincorporated_charity",
+    "cic_shares",
+    "clg_not_for_profit"
+   ],
+   "tool_24_2_only": [
+    "cic_shares_or_cbs",
+    "not_purpose_led",
+    "resolve_conflict"
+   ],
+   "set_by_flow": [
+    "unsure"
+   ]
+  },
+  "structure_purpose_form_handling": {
+   "note": "Added 20 November 2026 (v0.4) to reconcile 02 with tool 24.2. Proposed handling; confirm in the build.",
+   "cic_shares_or_cbs": "Stored. Rule R9: a limited return is wanted and the investor scale is not yet known. Catalogue includes 24.3 and 24.5 together (not sure means more); the user is asked the investor-scale question later (24.2 supplementary question), which rewrites the value to cic_shares or community_benefit_society.",
+   "not_purpose_led": "Rule R1 ('ordinary business after all'). Not kept as a stored purpose form: set purpose_led to 'no', set structure_purpose_form back to unset, and return to the 3.2 questions (B3q).",
+   "resolve_conflict": "Rule R2 (knock-out conflicts, for example a charity wanting a social investor). Stored while the user resolves the conflicts on the result screen; treated as 'unsure' for catalogue inclusion (24.3, 24.4 and 24.5 all included) until a form is chosen.",
+   "unsure": "Written by the flow when the user cannot choose after 24.1 and 24.2 (see G24 not_sure_rule). 24.3, 24.4 and 24.5 all included."
+  },
+  "structure_purpose_form_note": "Set only by Guide 24 (tool 24.2, or directly when the user knows: Route A). Unset unless structure = 'social_other'. Route A offers the ten form values in route_a_and_tool and route_a_only. Tool 24.2 writes the six in route_a_and_tool plus the three in tool_24_2_only, and never writes the four route_a_only values. See structure_purpose_form_handling."
+ },
+ "flow": [
+  {
+   "id": "B1",
+   "text": "Do you know which legal structure you want for your business?",
+   "type": "single",
+   "options": [
+    {
+     "v": "known",
+     "l": "Yes, I know what I want",
+     "next": "B1a"
+    },
+    {
+     "v": "help",
+     "l": "No, ask me a few questions and recommend one",
+     "next": "B3q"
+    },
+    {
+     "v": "learn",
+     "l": "I'm not sure, I'd like to understand the options first",
+     "next": "B2show"
+    }
+   ],
+   "skip_if": "eq(stage,'trading_company')",
+   "skip_sets": {
+    "structure": "company",
+    "structure_status": "known"
+   },
+   "pre_hook": "If purpose_led is 'yes' (answered at A2a), add a line above the options: 'You said this is a purpose-led organisation. Guide 24 covers charities, CICs and co-operatives.' and treat the 'known' option as going to B1a with the purpose-led option highlighted."
+  },
+  {
+   "id": "B1a",
+   "text": "Which structure?",
+   "type": "single",
+   "options": [
+    {
+     "v": "sole_trader",
+     "l": "Sole trader"
+    },
+    {
+     "v": "partnership",
+     "l": "Partnership"
+    },
+    {
+     "v": "llp",
+     "l": "Limited liability partnership (LLP)"
+    },
+    {
+     "v": "company",
+     "l": "Limited company"
+    },
+    {
+     "v": "social_other",
+     "l": "A purpose-led body (charity, community interest company, co-operative, community benefit society or not-for-profit company)"
+    }
+   ],
+   "sets": "structure",
+   "then_sets": {
+    "structure_status": "known"
+   },
+   "on_choice": [
+    {
+     "if": "eq(structure,'social_other')",
+     "sets": {
+      "purpose_led": "yes"
+     },
+     "next": "G24",
+     "note": "Run the Guide 24 flow (below), then return to 'end'."
+    }
+   ],
+   "checks": [
+    {
+     "if": "eq(owners,'solo') && in(structure,['partnership','llp'])",
+     "warn": "You said you are the only owner. A partnership or LLP needs at least two people. Choose again, or add the other owner on the People screen."
+    },
+    {
+     "if": "eq(owners,'multi') && eq(structure,'sole_trader')",
+     "warn": "You said there is more than one owner. A sole trader has only one owner. See the other options, or explain how the others take part (employee, lender, supplier)."
+    },
+    {
+     "if": "eq(stage,'trading_sole') && eq(structure,'company')",
+     "note": "Open the 'Switching from sole trader' section of 3.6 (Guide 3.6)."
+    },
+    {
+     "if": "has(sectors,'regulated_profession')",
+     "flag": "Check your professional body's rules on which structures are allowed."
+    },
+    {
+     "if": "eq(structure,'llp')",
+     "note": "Show the LLP warning below (members can be taxed as employees) when LLP is chosen directly, as well as when 3.2 recommends it. Added 20 November 2026 (proposed: the guide shows the warning for the 3.2 result; this extends it to a direct choice)."
+    },
+    {
+     "if": "eq(purpose_led,'yes') && !eq(structure,'social_other') && !eq(structure,'undecided')",
+     "note": "You said the organisation is purpose-led but chose an ordinary business structure. Offer: 'Do you want to look at Guide 24 first?' [Yes: set structure to social_other and run G24] [No: continue]. A company can still have a social mission; this is a prompt, not a block."
+    }
+   ],
+   "next": "end"
+  },
+  {
+   "id": "G24",
+   "action": "route_guide",
+   "guide": "24",
+   "text": "Guide 24 covers purpose-led structures. How do you want to proceed?",
+   "route_var": "route_24",
+   "routes": {
+    "A": "I know which form I want: ask 'Which form?' (structure_purpose_form; the ten Route A values in structure_purpose_form_groups) then include 24.3, 24.4 or 24.5 as set out in the catalogue.",
+    "B": "Run tool 24.2 (questions Q1 to Q10, knock-outs, recommendation). It writes structure_purpose_form, wants_charity_status and needs_trading_arm. See structure_purpose_form_handling for the values that are not plain forms (cic_shares_or_cbs, not_purpose_led, resolve_conflict).",
+    "C": "Show 24.1 (overview), then offer Route A or B."
+   },
+   "not_sure_rule": "If the user cannot choose a form after 24.1 and 24.2, set structure_purpose_form to unsure; the catalogue then includes 24.3, 24.4 and 24.5 all together (not sure means more, never less).",
+   "next": "end"
+  },
+  {
+   "id": "B2show",
+   "action": "show_guide",
+   "guide": "3.1",
+   "text": "Here is a plain-English comparison of the options. Take your time.",
+   "next": "B2"
+  },
+  {
+   "id": "B2",
+   "text": "Ready to choose?",
+   "type": "single",
+   "options": [
+    {
+     "v": "pick",
+     "l": "Yes, I'll pick one now",
+     "next": "B1a"
+    },
+    {
+     "v": "ask",
+     "l": "Ask me a few questions and recommend one (Guide 3.2)",
+     "next": "B3q"
+    },
+    {
+     "v": "undecided",
+     "l": "I still can't decide",
+     "next": "UND"
+    }
+   ]
+  },
+  {
+   "id": "B3q",
+   "action": "run_tool",
+   "tool": "3.2",
+   "pre_hook": {
+    "if": "eq(purpose_led,'yes') || eq(purpose_led,'not_sure')",
+    "ask": "Guide 24 may suit you better. Do you want to see it?",
+    "options": [
+     {
+      "v": "yes",
+      "l": "Yes, show me Guide 24",
+      "sets": {
+       "structure": "social_other"
+      },
+      "next": "G24"
+     },
+     {
+      "v": "no",
+      "l": "No, continue with the ordinary business questions",
+      "next": "run_tool_3_2"
+     }
+    ],
+    "note": "When purpose_led is 'not_sure' and the user says Yes, G24 Route B runs and may end with 'no, ordinary business after all' (structure_purpose_form = not_purpose_led); in that case set purpose_led to 'no', unset structure_purpose_form, and return to the 3.2 questions."
+   },
+   "text": "A few short questions (one per screen, 'not sure' always allowed).",
+   "next": "B3"
+  },
+  {
+   "id": "B3",
+   "action": "show_result",
+   "text": "Based on your answers we suggest [recommended]. Also worth considering: [runner_up].",
+   "type": "single",
+   "options": [
+    {
+     "v": "accept",
+     "l": "Show me how to set up [recommended]",
+     "sets": {
+      "structure": "[recommended]",
+      "structure_status": "known"
+     },
+     "next": "end"
+    },
+    {
+     "v": "other",
+     "l": "Choose a different structure",
+     "next": "B1a"
+    },
+    {
+     "v": "read",
+     "l": "Read the general overview first (Guide 3.1)",
+     "next": "B2show"
+    },
+    {
+     "v": "undecided",
+     "l": "I still can't decide",
+     "next": "UND"
+    }
+   ],
+   "always_show": "Before you commit, check with an accountant, especially if you are deciding between sole trader and limited company.",
+   "show_warnings": "Show every matching entry in tool_3_2.warnings below this text, including the LLP warning when LLP is the recommendation or the runner-up."
+  },
+  {
+   "id": "UND",
+   "action": "set_undecided",
+   "sets": {
+    "structure": "undecided",
+    "structure_status": "undecided"
+   },
+   "compute": "structure_candidates",
+   "text": "That's fine. Your manual will include the steps for every option that could apply to you, and it will show where you need to decide. You can choose later and the manual will update.",
+   "next": "end"
+  }
+ ],
+ "candidates": {
+  "start": [
+   "sole_trader",
+   "partnership",
+   "llp",
+   "company"
+  ],
+  "add_when": [
+   {
+    "if": "purpose_body || eq(purpose_led,'not_sure')",
+    "add": [
+     "social_other"
+    ],
+    "why": "A purpose-led body (Guide 24) is a real option for this user. Applies in undecided mode as well as when structure is known."
+   }
+  ],
+  "remove_when": [
+   {
+    "if": "eq(owners,'solo')",
+    "remove": [
+     "partnership",
+     "llp"
+    ],
+    "why": "An LLP needs at least two members and a partnership needs at least two partners."
+   },
+   {
+    "if": "eq(owners,'multi')",
+    "remove": [
+     "sole_trader"
+    ],
+    "why": "A sole trader has one owner."
+   },
+   {
+    "if": "eq(q3_2_q5,'yes')",
+    "remove": [
+     "sole_trader",
+     "partnership",
+     "llp"
+    ],
+    "why": "Customers or contracts require a limited company (unless the customer accepts otherwise)."
+   }
+  ],
+  "unsure_owners": "If owners is 'not sure', keep all four (plus social_other where it applies) and add the note: 'Who owns the business decides which options are open.'",
+  "if_empty": "Add all four back and show the 3.2 questions."
+ },
+ "undecided_mode": {
+  "label": "Provisional manual: legal structure still to be chosen",
+  "include_files": [
+   "3.1",
+   "3.2",
+   "3.3",
+   "3.4",
+   "3.5",
+   "3.6"
+  ],
+  "include_filtered_by_candidates": true,
+  "include_when_purpose_unsure": {
+   "if": "eq(structure_status,'undecided') && eq(purpose_led,'not_sure')",
+   "include_first": [
+    "24.1",
+    "24.2"
+   ],
+   "marker": "Do this first",
+   "also": "treat structure_candidates as including social_other, so the catalogue includes 24.3 to 24.8 under the 'not sure means more' rule."
+  },
+  "front_banner": "Your structure is not decided yet. Do Guide 3 first. Steps below that depend on it show every option that could apply to you.",
+  "variant_rendering": "For each guide in structure_variant_guides, render one sub-section per candidate structure, headed with the structure name, plus any shared text once. For social_other, the sub-section points to Guide 24 (24.3 to 24.5) rather than repeating its content.",
+  "checkpoint": {
+   "id": "G-STRUCT",
+   "phase": 0,
+   "title": "Decide your legal structure",
+   "text": "Choose a structure (Guide 3.2). If your organisation is purpose-led, start with Guide 24.2. You need to do this before any step marked 'Structure needed'.",
+   "complete_when": "!eq(structure,'undecided')"
+  },
+  "checkpoint_blocks": [
+   {
+    "guide": "4.1",
+    "why": "Which taxes and registrations apply depends on the structure."
+   },
+   {
+    "guide": "4.4",
+    "why": "VAT registration is made for the person or entity that trades."
+   },
+   {
+    "guide": "4.5",
+    "why": "Employer registration and director salary differ by structure."
+   },
+   {
+    "guide": "3.3",
+    "why": "Registration steps"
+   },
+   {
+    "guide": "3.4",
+    "why": "Registration steps"
+   },
+   {
+    "guide": "3.5",
+    "why": "Registration steps"
+   },
+   {
+    "guide": "3.6",
+    "why": "Registration steps"
+   },
+   {
+    "guide": "5.3",
+    "why": "Licences are issued to the legal person or people trading."
+   },
+   {
+    "guide": "6.1",
+    "why": "The type of business bank account depends on the structure."
+   },
+   {
+    "guide": "6.6",
+    "why": "Who borrows (you personally or the company) depends on the structure."
+   },
+   {
+    "guide": "7.7",
+    "why": "The policyholder and the cover differ by structure; buy after deciding."
+   },
+   {
+    "guide": "8.3",
+    "why": "Name rules and registration differ by structure."
+   },
+   {
+    "guide": "11.8",
+    "why": "The contracting party named on your paperwork depends on the structure."
+   },
+   {
+    "guide": "16.3",
+    "why": "The employer is the legal person; hiring before choosing creates avoidable problems."
+   },
+   {
+    "guide": "24.3",
+    "why": "Which of the CIC, charity and society set-up guides applies depends on the form chosen in 24.2.",
+    "when": "purpose_body || eq(purpose_led,'not_sure')"
+   },
+   {
+    "guide": "24.4",
+    "why": "As above.",
+    "when": "purpose_body || eq(purpose_led,'not_sure')"
+   },
+   {
+    "guide": "24.5",
+    "why": "As above.",
+    "when": "purpose_body || eq(purpose_led,'not_sure')"
+   }
+  ],
+  "warning_verify": "If you start trading before deciding, you may already be a sole trader (or a partnership if two or more of you trade together) for tax purposes, with unlimited personal liability. VERIFY against Guides 3.3 and 3.4 before showing.",
+  "choose_later_button": {
+   "label": "I've decided: choose my structure",
+   "action": "goto B1a, then regenerate manual"
+  }
+ },
+ "structure_variant_guides": {
+  "note": "Guides whose content differs by structure. Confirmed = per-structure content seen in the guide; expected = likely, needs a heading scan. For social_other, variants are covered by Guide 24, not repeated in these guides.",
+  "confirmed": [
+   "3.3",
+   "3.4",
+   "3.5",
+   "3.6",
+   "4.1",
+   "14.6",
+   "20.5",
+   "20.6"
+  ],
+  "expected": [
+   "4.4",
+   "4.5",
+   "4.6",
+   "6.1",
+   "6.6",
+   "6.7",
+   "7.3",
+   "7.4",
+   "8.3",
+   "8.6",
+   "11.8",
+   "12.3",
+   "14.4",
+   "14.8",
+   "16.5",
+   "20.7"
+  ],
+  "guide_24_pointers_expected": {
+   "note": "Where these guides need a short 'if you are a purpose-led body, see Guide 24' pointer. Not yet added to the guide files (see the consistency log).",
+   "guides": [
+    "3.2",
+    "4.1",
+    "4.2",
+    "6.6",
+    "6.7",
+    "7.3",
+    "7.4",
+    "12.3",
+    "14.6",
+    "16.1",
+    "17.5",
+    "19.4",
+    "20.6",
+    "23.1"
+   ],
+   "reasons": {
+    "14.6": "Company mechanics apply to CICs and charitable companies; 24.3 and 24.4 point back to 14.6 rather than repeating it.",
+    "6.7": "Investors in a CIC (capped dividends) or a community benefit society (community shares).",
+    "20.6": "Shareholder agreements in CICs must respect the asset lock and dividend cap."
+   }
+  }
+ },
+ "tool_3_2": {
+  "id": "3.2",
+  "title": "Help me choose a legal structure",
+  "questions": [
+   {
+    "id": "q3_2_q1",
+    "text": "Will anyone else own part of the business with you?",
+    "type": "single",
+    "options": [
+     [
+      "just_me",
+      "Just me"
+     ],
+     [
+      "with_others",
+      "Me plus one or more partners or co-owners"
+     ]
+    ],
+    "prefill": "owners"
+   },
+   {
+    "id": "q3_2_q2",
+    "text": "If something went wrong (a customer claim, a debt, a lawsuit), how serious could it be?",
+    "type": "single",
+    "options": [
+     [
+      "low",
+      "Low (small jobs, low-value, little risk)"
+     ],
+     [
+      "medium",
+      "Medium"
+     ],
+     [
+      "high",
+      "High (advice, construction or physical work, products, large contracts, borrowing, leasing)"
+     ]
+    ]
+   },
+   {
+    "id": "q3_2_q3",
+    "text": "How much profit (after costs) do you expect in your first two years?",
+    "type": "single",
+    "options": [
+     [
+      "lt12570",
+      "Under £12,570"
+     ],
+     [
+      "12570_30000",
+      "£12,570 to £30,000"
+     ],
+     [
+      "30000_50000",
+      "£30,000 to £50,000"
+     ],
+     [
+      "gt50000",
+      "Over £50,000"
+     ],
+     [
+      "not_sure",
+      "Not sure"
+     ]
+    ],
+    "fact_refs": [
+     "personal_allowance"
+    ]
+   },
+   {
+    "id": "q3_2_q4",
+    "text": "Will you need to take most of the profit out to live on?",
+    "type": "single",
+    "options": [
+     [
+      "most",
+      "Yes, most of it"
+     ],
+     [
+      "some",
+      "Some, leaving some in the business"
+     ],
+     [
+      "leave",
+      "No, I'll leave most in"
+     ]
+    ]
+   },
+   {
+    "id": "q3_2_q5",
+    "text": "Will customers or contracts require you to be a limited company?",
+    "type": "single",
+    "options": [
+     [
+      "yes",
+      "Yes"
+     ],
+     [
+      "no",
+      "No"
+     ],
+     [
+      "not_sure",
+      "Not sure"
+     ]
+    ]
+   },
+   {
+    "id": "q3_2_q6",
+    "text": "Do you plan to bring in investors, shareholders, or sell the business one day?",
+    "type": "single",
+    "options": [
+     [
+      "yes",
+      "Yes"
+     ],
+     [
+      "maybe",
+      "Maybe"
+     ],
+     [
+      "no",
+      "No"
+     ]
+    ]
+   },
+   {
+    "id": "q3_2_q7",
+    "text": "How do you feel about admin and paying for an accountant?",
+    "type": "single",
+    "options": [
+     [
+      "simplest",
+      "Keep it as simple as possible"
+     ],
+     [
+      "fine",
+      "Fine with some admin and an accountant"
+     ]
+    ]
+   },
+   {
+    "id": "q3_2_q8",
+    "text": "How important is it that your name, home address and accounts are not public?",
+    "type": "single",
+    "options": [
+     [
+      "very",
+      "Very important"
+     ],
+     [
+      "not",
+      "Not important"
+     ]
+    ]
+   },
+   {
+    "id": "q3_2_q9",
+    "text": "Are you in a regulated profession (for example solicitors, accountants, architects, financial advisers)?",
+    "type": "single",
+    "options": [
+     [
+      "yes",
+      "Yes"
+     ],
+     [
+      "no",
+      "No"
+     ]
+    ],
+    "prefill": "has(sectors,'regulated_profession')"
+   },
+   {
+    "id": "q3_2_q10",
+    "text": "Are you already trading?",
+    "type": "single",
+    "options": [
+     [
+      "no",
+      "No, starting fresh"
+     ],
+     [
+      "sole",
+      "Yes, as a sole trader"
+     ],
+     [
+      "partnership",
+      "Yes, as a partnership"
+     ]
+    ],
+    "prefill": "stage"
+   }
+  ],
+  "not_sure_rule": "'Not sure' scores 0 on every structure for questions without a 'Not sure' row, and uses the 'Not sure' row where one exists (Q3).",
+  "hard_rules": [
+   {
+    "if": "q3_2_q1 == 'just_me'",
+    "remove": [
+     "partnership",
+     "llp"
+    ]
+   },
+   {
+    "if": "q3_2_q1 == 'with_others'",
+    "remove": [
+     "sole_trader"
+    ]
+   },
+   {
+    "if": "q3_2_q5 == 'yes'",
+    "remove": [
+     "sole_trader",
+     "partnership",
+     "llp"
+    ],
+    "note": "unless the customer accepts them; recommend limited company"
+   },
+   {
+    "if": "q3_2_q9 == 'yes'",
+    "flag": "Check your professional body's rules on which structures are allowed."
+   },
+   {
+    "if": "q3_2_q10 == 'sole'",
+    "note": "Link to 'Switching from sole trader to limited company' in 3.6."
+   }
+  ],
+  "scoring": {
+   "q3_2_q2": {
+    "low": [
+     2,
+     2,
+     1,
+     0
+    ],
+    "medium": [
+     1,
+     0,
+     1,
+     2
+    ],
+    "high": [
+     -1,
+     -2,
+     2,
+     3
+    ]
+   },
+   "q3_2_q3": {
+    "lt12570": [
+     2,
+     1,
+     0,
+     -1
+    ],
+    "12570_30000": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "30000_50000": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "gt50000": [
+     -1,
+     -1,
+     1,
+     2
+    ],
+    "not_sure": [
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "q3_2_q4": {
+    "most": [
+     1,
+     1,
+     1,
+     -1
+    ],
+    "some": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "leave": [
+     -1,
+     -1,
+     0,
+     2
+    ]
+   },
+   "q3_2_q6": {
+    "yes": [
+     -2,
+     -1,
+     0,
+     3
+    ],
+    "maybe": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "no": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "q3_2_q7": {
+    "simplest": [
+     2,
+     1,
+     -1,
+     -1
+    ],
+    "fine": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "q3_2_q8": {
+    "very": [
+     2,
+     2,
+     -1,
+     -1
+    ],
+    "not": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "column_order": [
+    "sole_trader",
+    "partnership",
+    "llp",
+    "company"
+   ]
+  },
+  "tie_breakers": [
+   "Sole trader (if available) over Limited company when profit is low and risk is low.",
+   "Limited company over LLP unless Q9 indicates a professional firm.",
+   "Otherwise ask the user to choose."
+  ],
+  "outcome": {
+   "recommended": "highest total among remaining options",
+   "runner_up": "second highest",
+   "reasons": "three bullets drawn from the answers",
+   "buttons": [
+    "Show me how to set up [Structure]",
+    "Choose a different structure",
+    "Read the general overview first"
+   ]
+  },
+  "warnings": [
+   {
+    "if": "q3_2_q3 == 'gt50000' && q3_2_q4 == 'leave'",
+    "text": "A limited company may save tax at your level, but costs and admin are higher. Get an accountant to model it."
+   },
+   {
+    "if": "q3_2_q2 == 'high' && in(recommended,['sole_trader','partnership'])",
+    "text": "Your personal assets would be exposed. Consider a limited company or LLP, and check insurance (Guide 7)."
+   },
+   {
+    "if": "q3_2_q1 == 'with_others' && recommended == 'partnership'",
+    "text": "Each partner is personally liable for everything. Get a written agreement (Guide 20)."
+   },
+   {
+    "if": "q3_2_q3 == 'lt12570' && recommended == 'company'",
+    "text": "At low profit the extra admin and accountancy cost may outweigh any benefit."
+   },
+   {
+    "if": "q3_2_q9 == 'yes'",
+    "text": "Check your professional body's rules."
+   },
+   {
+    "if": "recommended == 'llp' || runner_up == 'llp'",
+    "text": "LLP members are usually taxed as self-employed, but a member can be taxed as an employee (PAYE and employer National Insurance) if all three salaried member tests are met. Test each member before you rely on self-employed treatment, and retest each year. See Guide 20.6 Step 3 for the full explanation and Guide 3.5 Step 6 for the short version.",
+    "added": "2026-11-20",
+    "guides": [
+     "20.6",
+     "3.5"
+    ],
+    "note": "Scoring is unchanged; this is a warning only. 20.6 Step 3 owns the wording."
+   }
+  ],
+  "worked_examples": [
+   {
+    "name": "Freelance designer",
+    "answers": {
+     "q3_2_q1": "just_me",
+     "q3_2_q2": "low",
+     "q3_2_q3": "12570_30000",
+     "q3_2_q4": "most",
+     "q3_2_q6": "no",
+     "q3_2_q7": "simplest",
+     "q3_2_q8": "not"
+    },
+    "expect": {
+     "recommended": "sole_trader",
+     "scores": {
+      "sole_trader": 6,
+      "company": -2
+     }
+    }
+   },
+   {
+    "name": "Builder",
+    "answers": {
+     "q3_2_q1": "just_me",
+     "q3_2_q2": "high",
+     "q3_2_q3": "gt50000",
+     "q3_2_q4": "some",
+     "q3_2_q6": "maybe",
+     "q3_2_q7": "fine"
+    },
+    "expect": {
+     "recommended": "company",
+     "scores": {
+      "company": 8,
+      "sole_trader": -2
+     }
+    }
+   },
+   {
+    "name": "Two friends, consultancy",
+    "answers": {
+     "q3_2_q1": "with_others",
+     "q3_2_q2": "medium",
+     "q3_2_q3": "30000_50000",
+     "q3_2_q4": "some",
+     "q3_2_q6": "maybe",
+     "q3_2_q7": "fine"
+    },
+    "expect": {
+     "recommended": "company",
+     "runner_up": "llp",
+     "scores": {
+      "company": 6,
+      "llp": 3,
+      "partnership": 0
+     },
+     "warnings": [
+      "LLP salaried member warning (LLP is the runner-up)"
+     ]
+    }
+   }
+  ]
+ },
+ "structure_variant_rules": {
+  "note": "Rules for hiding text that applies only to other legal structures, once the structure is known (or narrowing it to the candidate structures in undecided mode). A rule is shown when any structure in show_for is the user's structure or a candidate; otherwise it is hidden. Moved here from the prototype code (VARIANTS in main-ui.js) in v0.5 so the real build does not depend on the prototype.",
+  "how_to_apply": [
+   "Work on the guide text line by line. For each rule whose show_for contains none of the user's structures (or, if undecided, none of the candidates from the candidates block), find the FIRST line matching the regex in match and hide it according to scope.",
+   "scope one_line: hide that single line only.",
+   "scope heading_section: hide from the matching heading to the next heading of the same or higher level (heading_level is the number of # characters of the matching heading).",
+   "scope bold_block: hide from the matching bold line up to, not including, the next line matching bold_block_end_regex (a bold label line, any heading, or a horizontal rule).",
+   "If anything was hidden, show a note under the guide heading saying sections for other legal structures are hidden and that changing the structure shows them. The guide files themselves are never changed.",
+   "match values are JavaScript regular expressions (no flags), tested against one line at a time."
+  ],
+  "groups": {
+   "sole_or_partner_or_llp": [
+    "sole_trader",
+    "partnership",
+    "llp"
+   ],
+   "company_or_purpose_led": [
+    "company",
+    "social_other"
+   ],
+   "note": "social_other (a purpose-led body) is treated like a company in these rules; the Guide 24 pointer lines are a separate open item."
+  },
+  "bold_block_end_regex": "^\\*\\*[^*\\n]+\\*\\*\\s*:?\\s*$|^\\*\\*[^*\\n]+:\\*\\*|^#{1,6} |^---",
+  "guides": {
+   "4.1": [
+    {
+     "match": "^### Sole trader \\/ partner \\/ LLP member",
+     "scope": "heading_section",
+     "heading_level": 3,
+     "show_for": [
+      "sole_trader",
+      "partnership",
+      "llp"
+     ]
+    },
+    {
+     "match": "^### Limited company\\s*$",
+     "scope": "heading_section",
+     "heading_level": 3,
+     "show_for": [
+      "company",
+      "social_other"
+     ]
+    }
+   ],
+   "14.6": [
+    {
+     "match": "^## Part A: Sole traders and partners",
+     "scope": "heading_section",
+     "heading_level": 2,
+     "show_for": [
+      "sole_trader",
+      "partnership",
+      "llp"
+     ]
+    },
+    {
+     "match": "^## Part B: Limited companies",
+     "scope": "heading_section",
+     "heading_level": 2,
+     "show_for": [
+      "company",
+      "social_other",
+      "llp"
+     ]
+    }
+   ],
+   "20.6": [
+    {
+     "match": "^## Part A: LLP",
+     "scope": "heading_section",
+     "heading_level": 2,
+     "show_for": [
+      "llp"
+     ]
+    },
+    {
+     "match": "^## Part B: Limited company",
+     "scope": "heading_section",
+     "heading_level": 2,
+     "show_for": [
+      "company",
+      "social_other"
+     ]
+    }
+   ],
+   "4.5": [
+    {
+     "match": "^## Paying yourself from a limited company",
+     "scope": "heading_section",
+     "heading_level": 2,
+     "show_for": [
+      "company",
+      "social_other"
+     ]
+    }
+   ],
+   "14.8": [
+    {
+     "match": "^\\*\\*Sole trader or partnership:\\*\\*",
+     "scope": "bold_block",
+     "show_for": [
+      "sole_trader",
+      "partnership",
+      "llp"
+     ]
+    },
+    {
+     "match": "^\\*\\*Limited company:\\*\\*",
+     "scope": "bold_block",
+     "show_for": [
+      "company",
+      "social_other",
+      "llp"
+     ]
+    }
+   ],
+   "6.1": [
+    {
+     "match": "^- \\*\\*Limited company, LLP:\\*\\*",
+     "scope": "one_line",
+     "show_for": [
+      "company",
+      "social_other",
+      "llp"
+     ]
+    },
+    {
+     "match": "^- \\*\\*Partnership:\\*\\* strongly",
+     "scope": "one_line",
+     "show_for": [
+      "partnership"
+     ]
+    },
+    {
+     "match": "^- \\*\\*Sole trader:\\*\\* not a legal",
+     "scope": "one_line",
+     "show_for": [
+      "sole_trader"
+     ]
+    },
+    {
+     "match": "^- \\*\\*Limited company or LLP:\\*\\*",
+     "scope": "one_line",
+     "show_for": [
+      "company",
+      "social_other",
+      "llp"
+     ]
+    },
+    {
+     "match": "^- \\*\\*Partnership:\\*\\* partnership agreement",
+     "scope": "one_line",
+     "show_for": [
+      "partnership"
+     ]
+    },
+    {
+     "match": "^- \\*\\*Sole trader:\\*\\* your UTR",
+     "scope": "one_line",
+     "show_for": [
+      "sole_trader"
+     ]
+    }
+   ],
+   "6.7": [
+    {
+     "match": "^\\s+- \\*\\*Sole trader or partner:\\*\\*",
+     "scope": "one_line",
+     "show_for": [
+      "sole_trader",
+      "partnership"
+     ]
+    },
+    {
+     "match": "^\\s+- \\*\\*Limited company:\\*\\*",
+     "scope": "one_line",
+     "show_for": [
+      "company",
+      "social_other"
+     ]
+    }
+   ],
+   "4.6": [
+    {
+     "match": "^- Sole traders and partners: at least",
+     "scope": "one_line",
+     "show_for": [
+      "sole_trader",
+      "partnership",
+      "llp"
+     ]
+    },
+    {
+     "match": "^- Limited companies: at least",
+     "scope": "one_line",
+     "show_for": [
+      "company",
+      "social_other",
+      "llp"
+     ]
+    }
+   ],
+   "8.6": [
+    {
+     "match": "^\\*\\*Sole trader using your own name\\*\\*",
+     "scope": "bold_block",
+     "show_for": [
+      "sole_trader"
+     ]
+    },
+    {
+     "match": "^\\*\\*Sole trader or partnership using a different",
+     "scope": "bold_block",
+     "show_for": [
+      "sole_trader",
+      "partnership"
+     ]
+    },
+    {
+     "match": "^\\*\\*Limited company:\\*\\*",
+     "scope": "bold_block",
+     "show_for": [
+      "company",
+      "social_other"
+     ]
+    },
+    {
+     "match": "^\\*\\*LLP:\\*\\*",
+     "scope": "bold_block",
+     "show_for": [
+      "llp"
+     ]
+    }
+   ],
+   "8.3": [
+    {
+     "match": "^\\*\\*Sole traders and partnerships\\*\\*",
+     "scope": "bold_block",
+     "show_for": [
+      "sole_trader",
+      "partnership"
+     ]
+    },
+    {
+     "match": "^\\*\\*Limited companies and LLPs\\*\\*",
+     "scope": "bold_block",
+     "show_for": [
+      "company",
+      "social_other",
+      "llp"
+     ]
+    }
+   ]
+  },
+  "not_covered": [
+   "4.4",
+   "7.3",
+   "7.4",
+   "12.3",
+   "16.5",
+   "20.7 (structures appear inside ordinary sentences or exemption lists; shown in full)",
+   "6.6 and 11.8 have no structure-specific text to hide"
+  ],
+  "master_calendar_rows": {
+   "note": "Rows of the Guide 14.4 master date list kept or dropped by structure. A row whose text matches the regex is kept only if one of the structures in show_for is the user's structure or a candidate. Rows matching none of these are always kept. First match wins, in the order listed.",
+   "rules": [
+    {
+     "match": "Community interest company report",
+     "show_for": [
+      "social_other"
+     ]
+    },
+    {
+     "match": "Corporation Tax|Company Tax Return|at Companies House|confirmation statement|director or PSC|Stamp Duty|Personal Self Assessment return if you take dividends",
+     "show_for": [
+      "company",
+      "social_other"
+     ]
+    },
+    {
+     "match": "Register for Self Assessment if new in the tax year",
+     "show_for": [
+      "sole_trader",
+      "partnership",
+      "llp",
+      "company"
+     ]
+    },
+    {
+     "match": "partnership return|SA800|SA400",
+     "unless_matches": "Self Assessment, partnerships",
+     "show_for": [
+      "partnership",
+      "llp"
+     ]
+    }
+   ]
+  }
+ }
+}

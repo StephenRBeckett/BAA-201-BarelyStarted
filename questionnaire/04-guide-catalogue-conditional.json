@@ -1,0 +1,136 @@
+{
+  "version": "0.2",
+  "as_at": "2026-11-19",
+  "how_to_read": "Same format as 03-guide-catalogue-core.json. Conditional sets have a set-level 'when' trigger (from each hub's gate questions); a file is included only when set.when && file.i is true (or a variable used is 'not sure'). Hub text is shown as the section opener whenever the set is included. Guide 24 merged from 06-guide-24-addendum.json on 19 November 2026; its variables (purpose_led, structure_purpose_form, charity_route, purpose_body) are defined in the addendum until 01 is rewritten.",
+  "sets": [
+    {
+      "n": 15, "title": "E-commerce", "dir": "guides/15-e-commerce", "hub": "guides/15-e-commerce.md", "order": 15, "p": 4, "route": "route_15", "when": "online_any || has(offer,'digital')",
+      "files": [
+        {"id": "15.1", "f": "01-e-commerce-overview.md", "t": "E-commerce: how online selling works", "k": "ov", "i": "eq(route_15,'C')"},
+        {"id": "15.2", "f": "02-e-commerce-help-me-decide.md", "t": "Help me decide: own shop, marketplace or both", "k": "dec", "i": "eq(route_15,'B') || eq(online_sales,'none')", "o": ["online_sales", "platform_choice"]},
+        {"id": "15.3", "f": "03-set-up-your-online-shop-how-to.md", "t": "Set up your online shop", "k": "how", "i": "in(online_sales,['own_shop','both'])"},
+        {"id": "15.4", "f": "04-payments-vat-and-tax-on-online-sales-how-to.md", "t": "Payments, VAT and tax on online sales", "k": "how", "i": "online_any"},
+        {"id": "15.5", "f": "05-delivery-returns-and-order-handling-how-to.md", "t": "Delivery, returns and order handling", "k": "how", "i": "sells_physical && online_any"},
+        {"id": "15.6", "f": "06-selling-on-marketplaces-how-to.md", "t": "Selling on marketplaces", "k": "how", "i": "in(online_sales,['marketplaces','both'])"},
+        {"id": "15.7", "f": "07-run-and-grow-your-online-shop-how-to.md", "t": "Run and grow your online shop", "k": "how", "i": "online_any", "p": 7}
+      ]
+    },
+    {
+      "n": 16, "title": "People and employment", "dir": "guides/16-people-and-employment", "hub": "guides/16-people-and-employment.md", "order": 16, "p": 4, "route": "route_16", "when": "uses_workers || needs_payroll || eq(employ,'not_sure') || buying",
+      "files": [
+        {"id": "16.1", "f": "01-people-and-employment-overview.md", "t": "People and employment: what employing involves", "k": "ov", "i": "eq(route_16,'C')"},
+        {"id": "16.2", "f": "02-people-help-me-decide.md", "t": "Help me decide: type of help and affordability", "k": "dec", "i": "eq(route_16,'B') || eq(employ,'not_sure')", "o": ["help_type", "employee_cost", "hire_now"]},
+        {"id": "16.3", "f": "03-recruit-and-right-to-work-how-to.md", "t": "Recruit and check the right to work", "k": "how", "i": "has_employees", "sv": true},
+        {"id": "16.4", "f": "04-contracts-pay-holidays-and-policies-how-to.md", "t": "Contracts, pay, holidays and policies", "k": "how", "i": "has_employees"},
+        {"id": "16.5", "f": "05-payroll-and-pension-auto-enrolment-how-to.md", "t": "Payroll and pension auto-enrolment", "k": "how", "i": "needs_payroll", "sv": true},
+        {"id": "16.6", "f": "06-employment-rights-leave-and-sickness-how-to.md", "t": "Employment rights, leave and sickness", "k": "how", "i": "has_employees", "p": 7},
+        {"id": "16.7", "f": "07-managing-performance-and-ending-employment-how-to.md", "t": "Managing performance and ending employment (including TUPE)", "k": "how", "i": "has_employees || buying", "p": 7},
+        {"id": "16.8", "f": "08-contractors-freelancers-apprentices-and-agency-staff-how-to.md", "t": "Contractors, freelancers, apprentices and agency staff", "k": "how", "i": "!empty(helpers)"}
+      ]
+    },
+    {
+      "n": 17, "title": "Premises and equipment", "dir": "guides/17-premises-and-equipment", "hub": "guides/17-premises-and-equipment.md", "order": 17, "p": 4, "route": "route_17", "when": "premises_based || equipment_significant || eq(premises_status,'looking')",
+      "files": [
+        {"id": "17.1", "f": "01-premises-and-equipment-overview.md", "t": "Premises and equipment: overview", "k": "ov", "i": "eq(route_17,'C')"},
+        {"id": "17.2", "f": "02-premises-help-me-decide.md", "t": "Help me decide: which premises and can I afford them", "k": "dec", "i": "eq(route_17,'B') || eq(premises_status,'not_sure')", "o": ["premises_type", "occupancy_cost_test"]},
+        {"id": "17.3", "f": "03-find-and-check-premises-how-to.md", "t": "Find and check premises", "k": "how", "i": "premises_based && !eq(premises_status,'have')"},
+        {"id": "17.4", "f": "04-negotiate-and-sign-a-lease-how-to.md", "t": "Negotiate and sign a lease", "k": "how", "i": "premises_based && in(premises_tenure,['rent','not_sure'])"},
+        {"id": "17.5", "f": "05-business-rates-and-running-costs-how-to.md", "t": "Business rates and running costs", "k": "how", "i": "premises_based"},
+        {"id": "17.6", "f": "06-fit-out-safety-and-move-in-how-to.md", "t": "Fit-out, safety and move-in", "k": "how", "i": "premises_based"},
+        {"id": "17.7", "f": "07-equipment-buy-lease-or-finance-how-to.md", "t": "Equipment: buy, lease or finance", "k": "how", "i": "equipment_significant || premises_based"},
+        {"id": "17.8", "f": "08-change-assign-or-leave-premises-how-to.md", "t": "Change, assign or leave premises", "k": "how", "i": "premises_based", "p": 7}
+      ]
+    },
+    {
+      "n": 18, "title": "Stock and supply chain", "dir": "guides/18-stock-and-supply-chain", "hub": "guides/18-stock-and-supply-chain.md", "order": 18, "p": 4, "route": "route_18", "when": "sells_physical",
+      "files": [
+        {"id": "18.1", "f": "01-stock-and-supply-chain-overview.md", "t": "Stock and supply chain: overview", "k": "ov", "i": "eq(route_18,'C')"},
+        {"id": "18.2", "f": "02-stock-help-me-decide.md", "t": "Help me decide: sourcing and fulfilment model", "k": "dec", "i": "eq(route_18,'B') || unsure(holds_stock)", "o": ["sourcing_model", "stock_cash_test"]},
+        {"id": "18.3", "f": "03-find-and-set-up-suppliers-how-to.md", "t": "Find and set up suppliers", "k": "how", "i": "true"},
+        {"id": "18.4", "f": "04-landed-cost-pricing-and-buying-quantities-how-to.md", "t": "Landed cost, pricing and buying quantities", "k": "how", "i": "true"},
+        {"id": "18.5", "f": "05-storing-stock-and-fulfilment-partners-how-to.md", "t": "Storing stock and fulfilment partners", "k": "how", "i": "has_stock"},
+        {"id": "18.6", "f": "06-stock-control-counting-and-valuation-how-to.md", "t": "Stock control, counting and valuation", "k": "how", "i": "has_stock"},
+        {"id": "18.7", "f": "07-receiving-shipping-and-compliance-how-to.md", "t": "Receiving, shipping and compliance", "k": "how", "i": "true"},
+        {"id": "18.8", "f": "08-returns-slow-stock-and-supply-problems-how-to.md", "t": "Returns, slow stock and supply problems", "k": "how", "i": "true", "p": 7}
+      ]
+    },
+    {
+      "n": 19, "title": "Regulated sectors (including CIS)", "dir": "guides/19-regulated-sectors", "hub": "guides/19-regulated-sectors.md", "order": 19, "p": 2, "route": "route_19", "when": "is_regulated || handles_food || has(sectors,'construction_trades')",
+      "files": [
+        {"id": "19.1", "f": "01-regulated-sectors-overview.md", "t": "Regulated sectors: how regulation works", "k": "ov", "i": "eq(route_19,'C')"},
+        {"id": "19.2", "f": "02-regulated-sectors-help-me-decide.md", "t": "Help me decide: find my regulators and 'do not trade until' list", "k": "dec", "i": "eq(route_19,'B') || has(sectors,'other_regulated')", "o": ["regulator_list", "do_not_trade_until", "lead_times"]},
+        {"id": "19.3", "f": "03-food-and-drink-how-to.md", "t": "Food and drink", "k": "how", "i": "handles_food"},
+        {"id": "19.4", "f": "04-childcare-and-education-how-to.md", "t": "Childcare and education", "k": "how", "i": "has(sectors,'childcare_education')"},
+        {"id": "19.5", "f": "05-health-care-and-beauty-treatments-how-to.md", "t": "Health, care and beauty treatments", "k": "how", "i": "has(sectors,'health_care_beauty')"},
+        {"id": "19.6", "f": "06-financial-services-and-money-laundering-how-to.md", "t": "Financial services and money-laundering supervision", "k": "how", "i": "has(sectors,'financial_money') || has(sectors,'property')"},
+        {"id": "19.7", "f": "07-construction-trades-and-cis-how-to.md", "t": "Construction, trades and CIS", "k": "how", "i": "has(sectors,'construction_trades')"},
+        {"id": "19.8", "f": "08-other-regulated-activities-how-to.md", "t": "Other regulated activities (security, taxis, animals, waste, gambling, property)", "k": "how", "i": "any(sectors,['security','taxi_transport','animals','waste_scrap','gambling','property','other_regulated'])"},
+        {"id": "19.9", "f": "09-stay-compliant-inspections-renewals-and-changes-how-to.md", "t": "Stay compliant: inspections, renewals and changes", "k": "how", "i": "true", "p": 7}
+      ]
+    },
+    {
+      "n": 20, "title": "Partners and co-founders", "dir": "guides/20-partners-and-co-founders", "hub": "guides/20-partners-and-co-founders.md", "order": 20, "p": 0, "route": "route_20", "when": "multi_owner || has(shares_incentives,'investors') || has(shares_incentives,'staff_options')",
+      "files": [
+        {"id": "20.1", "f": "01-partners-and-co-founders-overview.md", "t": "Partners and co-founders: overview", "k": "ov", "i": "eq(route_20,'C')"},
+        {"id": "20.2", "f": "02-partners-help-me-decide.md", "t": "Help me decide: which agreement and split", "k": "dec", "i": "eq(route_20,'B')", "o": ["agreement_type", "agreement_add_ons", "split_worksheet"]},
+        {"id": "20.3", "f": "03-choose-and-test-your-partners-how-to.md", "t": "Choose and test your partners", "k": "how", "i": "multi_owner"},
+        {"id": "20.4", "f": "04-split-ownership-money-and-roles-how-to.md", "t": "Split ownership, money and roles", "k": "how", "i": "multi_owner || !empty(shares_incentives)"},
+        {"id": "20.5", "f": "05-general-partnership-agreement-and-tax-how-to.md", "t": "General partnership agreement and tax", "k": "how", "i": "multi_owner && (has(structure_candidates,'partnership') || eq(structure,'partnership'))", "p": 2, "sv": true},
+        {"id": "20.6", "f": "06-llp-and-shareholders-agreement-how-to.md", "t": "LLP agreement and shareholders' agreement", "k": "how", "i": "(multi_owner || has(shares_incentives,'investors')) && (any(structure_candidates,['llp','company']) || in(structure,['llp','company']))", "p": 2, "sv": true},
+        {"id": "20.7", "f": "07-issue-transfer-shares-and-incentives-how-to.md", "t": "Issue and transfer shares; incentives", "k": "how", "i": "(has(structure_candidates,'company') || eq(structure,'company')) && (multi_owner || !empty(shares_incentives))", "p": 2, "sv": true},
+        {"id": "20.8", "f": "08-disputes-changes-and-exits-how-to.md", "t": "Disputes, changes and exits", "k": "how", "i": "multi_owner", "p": 7}
+      ]
+    },
+    {
+      "n": 21, "title": "Import and export", "dir": "guides/21-import-and-export", "hub": "guides/21-import-and-export.md", "order": 21, "p": 4, "route": "route_21", "when": "!empty(trade_abroad)",
+      "files": [
+        {"id": "21.1", "f": "01-import-and-export-overview.md", "t": "Import and export: how customs, duty, VAT and origin fit together", "k": "ov", "i": "eq(route_21,'C')"},
+        {"id": "21.2", "f": "02-import-export-help-me-decide.md", "t": "Help me decide: what applies and how to handle customs", "k": "dec", "i": "eq(route_21,'B')", "o": ["trade_rules_apply", "customs_method"]},
+        {"id": "21.3", "f": "03-register-and-set-up-for-trade-how-to.md", "t": "Register and set up for trade (EORI and customs access)", "k": "how", "i": "trades_goods_abroad"},
+        {"id": "21.4", "f": "04-importing-goods-how-to.md", "t": "Importing goods", "k": "how", "i": "has(trade_abroad,'import')"},
+        {"id": "21.5", "f": "05-duty-vat-and-landed-cost-how-to.md", "t": "Duty, VAT and landed cost", "k": "how", "i": "has(trade_abroad,'import') || has(trade_abroad,'export')"},
+        {"id": "21.6", "f": "06-exporting-goods-how-to.md", "t": "Exporting goods", "k": "how", "i": "has(trade_abroad,'export')"},
+        {"id": "21.7", "f": "07-northern-ireland-eu-and-selling-to-consumers-abroad-how-to.md", "t": "Northern Ireland, EU and selling to consumers abroad", "k": "how", "i": "has(trade_abroad,'ni_gb') || has(trade_abroad,'services_abroad') || (has(reach,'international') && has(customers,'consumers'))"},
+        {"id": "21.8", "f": "08-controls-sanctions-and-staying-compliant-how-to.md", "t": "Controls, sanctions and staying compliant", "k": "how", "i": "trades_goods_abroad"}
+      ]
+    },
+    {
+      "n": 22, "title": "Home-based business", "dir": "guides/22-home-based-business", "hub": "guides/22-home-based-business.md", "order": 22, "p": 2, "route": "route_22", "when": "home_based",
+      "files": [
+        {"id": "22.1", "f": "01-home-based-business-overview.md", "t": "Home-based business: overview", "k": "ov", "i": "eq(route_22,'C')", "p": 0},
+        {"id": "22.2", "f": "02-home-business-help-me-decide.md", "t": "Help me decide: is home realistic?", "k": "dec", "i": "eq(route_22,'B')", "p": 0, "o": ["home_rating", "home_applies", "move_out_triggers"]},
+        {"id": "22.3", "f": "03-permissions-mortgage-lease-and-tenancy-how-to.md", "t": "Permissions: mortgage, lease, tenancy and covenants", "k": "how", "i": "!eq(home_extent,'admin_only')"},
+        {"id": "22.4", "f": "04-planning-business-rates-and-council-how-to.md", "t": "Planning, business rates and council", "k": "how", "i": "!eq(home_extent,'admin_only')"},
+        {"id": "22.5", "f": "05-tax-expenses-and-home-costs-how-to.md", "t": "Tax, expenses and home costs", "k": "how", "i": "true", "p": 3},
+        {"id": "22.6", "f": "06-insurance-safety-and-security-how-to.md", "t": "Insurance, safety and security at home", "k": "how", "i": "true", "p": 3},
+        {"id": "22.7", "f": "07-address-privacy-neighbours-and-outgrowing-home-how-to.md", "t": "Address privacy, neighbours and outgrowing home", "k": "how", "i": "!eq(home_extent,'admin_only') || eq(structure,'company')"}
+      ]
+    },
+    {
+      "n": 23, "title": "Franchise or buying an existing business", "dir": "guides/23-franchise-and-buying-a-business", "hub": "guides/23-franchise-and-buying-a-business.md", "order": 23, "p": 0, "route": "route_23", "when": "buying || franchise || eq(start_route,'not_sure')",
+      "files": [
+        {"id": "23.1", "f": "01-franchise-and-buying-a-business-overview.md", "t": "Franchise and buying a business: overview", "k": "ov", "i": "eq(route_23,'C')"},
+        {"id": "23.2", "f": "02-franchise-or-buy-help-me-decide.md", "t": "Help me decide: start, franchise or buy, and how to structure it", "k": "dec", "i": "eq(route_23,'B') || eq(start_route,'not_sure')", "o": ["start_route", "deal_structure", "affordability_test"]},
+        {"id": "23.3", "f": "03-find-and-shortlist-opportunities-how-to.md", "t": "Find and shortlist opportunities", "k": "how", "i": "true"},
+        {"id": "23.4", "f": "04-check-the-numbers-and-value-the-business-how-to.md", "t": "Check the numbers and value the business", "k": "how", "i": "true"},
+        {"id": "23.5", "f": "05-franchise-agreement-and-franchisee-set-up-how-to.md", "t": "Franchise agreement and franchisee set-up", "k": "how", "i": "franchise", "p": 2},
+        {"id": "23.6", "f": "06-legal-and-tax-checks-when-buying-a-business-how-to.md", "t": "Legal and tax checks when buying a business", "k": "how", "i": "buying", "p": 2},
+        {"id": "23.7", "f": "07-negotiate-fund-and-complete-the-purchase-how-to.md", "t": "Negotiate, fund and complete the purchase", "k": "how", "i": "buying", "p": 2},
+        {"id": "23.8", "f": "08-take-over-run-and-exit-how-to.md", "t": "Take over, run and exit", "k": "how", "i": "true", "p": 7}
+      ]
+    },
+    {
+      "n": 24, "title": "Charities, CICs and social enterprises", "dir": "guides/24-charities-cics-and-social-enterprises", "hub": "guides/24-charities-cics-and-social-enterprises.md", "order": 24, "p": 2, "route": "route_24", "when": "purpose_body || eq(purpose_led,'not_sure')",
+      "files": [
+        {"id": "24.1", "f": "01-charities-cics-and-social-enterprises-overview.md", "t": "Charities, CICs and social enterprises: how they work and differ", "k": "ov", "i": "eq(route_24,'C') || eq(purpose_led,'not_sure')"},
+        {"id": "24.2", "f": "02-charities-cics-and-social-enterprises-help-me-decide.md", "t": "Help me decide: which purpose-led structure", "k": "dec", "i": "eq(route_24,'B') || eq(purpose_led,'not_sure')", "o": ["structure_purpose_form", "wants_charity_status", "needs_trading_arm", "conflicts_to_resolve"]},
+        {"id": "24.3", "f": "03-set-up-a-cic-or-not-for-profit-company-how-to.md", "t": "Set up a CIC or not-for-profit company", "k": "how", "i": "any(structure_purpose_form,['cic_guarantee','cic_shares','clg_not_for_profit']) || (unsure(structure_purpose_form) && purpose_body)", "sv": true},
+        {"id": "24.4", "f": "04-set-up-and-register-a-charity-how-to.md", "t": "Set up and register a charity", "k": "how", "i": "any(structure_purpose_form,['cio','scio','charitable_company','charitable_trust','unincorporated_charity']) || (unsure(structure_purpose_form) && purpose_body) || charity_route", "sv": true},
+        {"id": "24.5", "f": "05-co-operative-and-community-benefit-society-how-to.md", "t": "Co-operative or community benefit society", "k": "how", "i": "any(structure_purpose_form,['co_operative_society','community_benefit_society']) || (unsure(structure_purpose_form) && purpose_body)", "sv": true},
+        {"id": "24.6", "f": "06-governance-trustees-directors-and-members-how-to.md", "t": "Governance: trustees, directors and members", "k": "how", "i": "purpose_body"},
+        {"id": "24.7", "f": "07-money-tax-trading-and-funding-how-to.md", "t": "Money, tax, trading and funding", "k": "how", "i": "purpose_body"},
+        {"id": "24.8", "f": "08-reporting-compliance-changes-and-winding-up-how-to.md", "t": "Reporting, compliance, changes and winding up", "k": "how", "i": "purpose_body", "p": 7}
+      ]
+    }
+  ]
+}

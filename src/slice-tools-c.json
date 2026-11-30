@@ -1,0 +1,1352 @@
+{
+  "note": "Prototype copy of tools 17.2 and 18.2 from questionnaire/07-tools-c (v0.3), plus display labels (type_labels, model_labels) and some prototype-only worked examples marked extra:true. Example 2 of 17.2 carries Q9 = Yes (guide fix, 20 November 2026).",
+  "tools": {
+    "17.2": {
+      "id": "17.2",
+      "title": "Premises: help me decide",
+      "type_labels": {
+        "home": "Work from home",
+        "coworking": "Co-working or serviced office",
+        "shared_kitchen": "Shared kitchen, studio or workshop",
+        "popup": "Pop-up, market or temporary space",
+        "lease": "Rented unit, office or shop (lease)",
+        "buy": "Buy premises"
+      },
+      "questions": [
+        {
+          "id": "t17_q1",
+          "text": "Do customers need to visit you in person?",
+          "type": "single",
+          "options": [
+            [
+              "walk_in",
+              "Yes, walk-in trade"
+            ],
+            [
+              "appointment",
+              "Yes, by appointment"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ]
+        },
+        {
+          "id": "t17_q2",
+          "text": "Does the work need special space (kitchen, workshop, treatment room, machinery, storage)?",
+          "type": "single",
+          "options": [
+            [
+              "substantial",
+              "Yes, substantial"
+            ],
+            [
+              "some",
+              "Some"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ]
+        },
+        {
+          "id": "t17_q3",
+          "text": "How many people will work there (including you)?",
+          "type": "single",
+          "options": [
+            [
+              "just_me",
+              "Just me"
+            ],
+            [
+              "2_5",
+              "2 to 5"
+            ],
+            [
+              "6plus",
+              "6 or more"
+            ]
+          ]
+        },
+        {
+          "id": "t17_q4",
+          "text": "How certain is demand?",
+          "type": "single",
+          "options": [
+            [
+              "proven",
+              "Proven (customers waiting or existing sales)"
+            ],
+            [
+              "some_evidence",
+              "Some evidence"
+            ],
+            [
+              "untested",
+              "Untested"
+            ]
+          ]
+        },
+        {
+          "id": "t17_q5",
+          "text": "Monthly budget for all premises costs (rent, rates, utilities, service charge)",
+          "type": "single",
+          "options": [
+            [
+              "lt200",
+              "Under £200"
+            ],
+            [
+              "200_800",
+              "£200 to £800"
+            ],
+            [
+              "800_2500",
+              "£800 to £2,500"
+            ],
+            [
+              "gt2500",
+              "Over £2,500"
+            ]
+          ]
+        },
+        {
+          "id": "t17_q6",
+          "text": "How long are you willing to commit?",
+          "type": "single",
+          "options": [
+            [
+              "none",
+              "No commitment"
+            ],
+            [
+              "lt12m",
+              "Under 12 months"
+            ],
+            [
+              "1_3y",
+              "1 to 3 years"
+            ],
+            [
+              "3y_plus",
+              "3 years or more"
+            ]
+          ]
+        },
+        {
+          "id": "t17_q7",
+          "text": "Do you need to be in a specific location (footfall, close to customers or suppliers)?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "preferably",
+              "Preferably"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ]
+        },
+        {
+          "id": "t17_q8",
+          "text": "Can you provide a personal guarantee or a deposit of several months' rent?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "maybe",
+              "Maybe"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ]
+        },
+        {
+          "id": "t17_q9",
+          "text": "Is the business regulated or premises-licensed (food, alcohol, treatments, childcare)?",
+          "type": "bool"
+        }
+      ],
+      "types": [
+        "home",
+        "coworking",
+        "shared_kitchen",
+        "popup",
+        "lease",
+        "buy"
+      ],
+      "knockouts": [
+        {
+          "id": "K1",
+          "type": "hard",
+          "if": "eq(t17_q4,'untested') && eq(t17_q6,'3y_plus')",
+          "text": "Stop. Test demand first with a short-term or flexible option (pop-up, shared space, market)."
+        },
+        {
+          "id": "K2",
+          "type": "hard",
+          "if": "eq(t17_q5,'lt200') && eq(t17_q1,'walk_in')",
+          "text": "Stop. A walk-in shop is unlikely to be affordable at this budget; consider a market stall, pop-up or shared space."
+        },
+        {
+          "id": "K3",
+          "type": "soft",
+          "if": "eq(t17_q8,'no')",
+          "text": "Many landlords ask for a deposit and a guarantee. Flexible licences or serviced space may suit better."
+        },
+        {
+          "id": "K4",
+          "type": "add",
+          "if": "eq(t17_q9,true)",
+          "effect": "add_guides",
+          "guides": [
+            "5",
+            "19"
+          ],
+          "text": "Make any lease conditional on licences and use-class confirmation."
+        }
+      ],
+      "scoring": {
+        "home": {
+          "fits": [
+            "eq(t17_q1,'no')",
+            "eq(t17_q2,'no')",
+            "eq(t17_q3,'just_me')",
+            "eq(t17_q5,'lt200')"
+          ],
+          "poor": [
+            "eq(t17_q1,'walk_in')",
+            "eq(t17_q2,'substantial')",
+            "eq(t17_q3,'6plus')"
+          ]
+        },
+        "coworking": {
+          "fits": [
+            "in(t17_q1,['appointment','no'])",
+            "eq(t17_q2,'no')",
+            "in(t17_q3,['just_me','2_5'])",
+            "in(t17_q6,['none','lt12m'])",
+            "in(t17_q5,['200_800','800_2500'])"
+          ],
+          "poor": [
+            "eq(t17_q2,'substantial')",
+            "eq(t17_q1,'walk_in')"
+          ]
+        },
+        "shared_kitchen": {
+          "fits": [
+            "in(t17_q2,['substantial','some'])",
+            "in(t17_q4,['untested','some_evidence'])",
+            "in(t17_q6,['none','lt12m'])",
+            "eq(t17_q5,'200_800')"
+          ],
+          "poor": [
+            "eq(t17_q1,'walk_in')",
+            "eq(t17_q3,'6plus')"
+          ]
+        },
+        "popup": {
+          "fits": [
+            "in(t17_q4,['untested','some_evidence'])",
+            "eq(t17_q6,'none')",
+            "eq(t17_q1,'walk_in')",
+            "in(t17_q5,['lt200','200_800'])"
+          ],
+          "poor": [
+            "eq(t17_q2,'substantial')",
+            "eq(t17_q3,'6plus')"
+          ]
+        },
+        "lease": {
+          "fits": [
+            "eq(t17_q4,'proven')",
+            "eq(t17_q6,'3y_plus')",
+            "eq(t17_q7,'yes')",
+            "in(t17_q5,['800_2500','gt2500'])",
+            "in(t17_q3,['2_5','6plus'])"
+          ],
+          "poor": [
+            "eq(t17_q4,'untested')",
+            "eq(t17_q8,'no')",
+            "eq(t17_q6,'none')"
+          ]
+        },
+        "buy": {
+          "fits": [
+            "eq(t17_q4,'proven')",
+            "eq(t17_q6,'3y_plus')",
+            "eq(t17_q5,'gt2500')",
+            "eq(t17_q8,'yes')"
+          ],
+          "poor": [
+            "in(t17_q4,['untested','some_evidence'])",
+            "in(t17_q5,['lt200','200_800'])"
+          ]
+        }
+      },
+      "result_rules": {
+        "type": "first_match_with_effects",
+        "order": [
+          "R3",
+          "R4",
+          "R1",
+          "R2"
+        ],
+        "rules": [
+          {
+            "id": "R4",
+            "if": "all_types_le(0)",
+            "text": "Revisit the business model and pricing (Guides 1.5, 2.4) before taking premises.",
+            "note": "Schema rule 11: tested after R3, so all_types_le(0) looks only at the candidates that remain."
+          },
+          {
+            "id": "R3",
+            "if": "eq(t17_q4,'untested')",
+            "text": "Never lead with a long lease. Use home, shared or pop-up to test first.",
+            "effect": "exclude_as_lead",
+            "types": [
+              "lease",
+              "buy"
+            ]
+          },
+          {
+            "id": "R1",
+            "if": "top_minus_second_ge(4)",
+            "text": "That type."
+          },
+          {
+            "id": "R2",
+            "if": "top_minus_second_le(3)",
+            "text": "Start with the more flexible option (shorter commitment, lower cost), and revisit at a set date (Guide 14.7).",
+            "flexibility_order": [
+              "home",
+              "popup",
+              "coworking",
+              "shared_kitchen",
+              "lease",
+              "buy"
+            ],
+            "min_score_to_win": 1
+          }
+        ]
+      },
+      "affordability_test": {
+        "inputs": [
+          {
+            "id": "t17_rent",
+            "text": "Monthly rent",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t17_rates",
+            "text": "Monthly business rates",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t17_service",
+            "text": "Monthly service charge",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t17_utilities",
+            "text": "Monthly utilities",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t17_insurance",
+            "text": "Monthly insurance",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t17_cleaning",
+            "text": "Monthly cleaning and waste",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t17_margin",
+            "text": "Gross margin (percentage)",
+            "type": "number",
+            "unit": "percent"
+          },
+          {
+            "id": "t17_deposit",
+            "text": "Deposit",
+            "type": "number",
+            "unit": "GBP",
+            "default": 0
+          },
+          {
+            "id": "t17_fitout",
+            "text": "Fit-out",
+            "type": "number",
+            "unit": "GBP",
+            "default": 0
+          }
+        ],
+        "formulas": {
+          "monthly_occupancy": "rent + rates + service + utilities + insurance + cleaning",
+          "break_even_sales": "monthly_occupancy / (margin / 100)",
+          "cash_buffer": "3 * monthly_occupancy + deposit + fitout"
+        }
+      },
+      "warnings": [
+        {
+          "if": "eq(premises_type,'lease') && eq(t17_q4,'some_evidence')",
+          "text": "Ask for a shorter term, a break clause and a rent-free period (17.4)."
+        },
+        {
+          "if": "eq(premises_type,'lease') && in(t17_q8,['maybe','no'])",
+          "text": "Ask about a rent deposit instead of a personal guarantee; take legal advice; know the personal risk (17.4)."
+        },
+        {
+          "if": "eq(premises_type,'home') && eq(t17_q1,'appointment')",
+          "text": "Use Guide 22.2 and check planning, mortgage or tenancy and insurance (Guide 22.3, 22.4, 22.6; summary in Guide 5.6 Part D)."
+        },
+        {
+          "if": "eq(premises_type,'buy')",
+          "text": "Take advice on finance, tax, survey and legal; add Guides 6.5 and 6.6. If buying an existing business or franchise site, see Guide 23."
+        },
+        {
+          "if": "eq(t17_q9,true)",
+          "text": "Confirm licences and use class before committing (Guides 5.2 to 5.8, 19.2)."
+        },
+        {
+          "if": "true",
+          "text": "Add business rates and insurance (17.5, Guide 7.5)."
+        }
+      ],
+      "worked_examples": [
+        {
+          "name": "Freelance designer, works alone",
+          "answers": {
+            "t17_q1": "no",
+            "t17_q2": "no",
+            "t17_q3": "just_me",
+            "t17_q5": "lt200"
+          },
+          "expect": {
+            "scores": {
+              "home": 8,
+              "coworking": 6
+            },
+            "rule": "R2",
+            "premises_type": "home"
+          }
+        },
+        {
+          "name": "Baker needing a licensed kitchen",
+          "answers": {
+            "t17_q2": "substantial",
+            "t17_q4": "some_evidence",
+            "t17_q6": "lt12m",
+            "t17_q5": "200_800",
+            "t17_q9": true
+          },
+          "expect": {
+            "scores": {
+              "shared_kitchen": 8,
+              "popup": 2,
+              "coworking": 2
+            },
+            "rule": "R1",
+            "premises_type": "shared_kitchen",
+            "knockouts": [
+              "K4"
+            ]
+          }
+        },
+        {
+          "name": "Hairdresser wanting a shop",
+          "answers": {
+            "t17_q1": "walk_in",
+            "t17_q4": "proven",
+            "t17_q6": "3y_plus",
+            "t17_q7": "yes",
+            "t17_q5": "800_2500",
+            "t17_q3": "2_5"
+          },
+          "expect": {
+            "scores": {
+              "lease": 10,
+              "buy": 4
+            },
+            "rule": "R1",
+            "premises_type": "lease"
+          }
+        },
+        {
+          "name": "First-time retail shop idea, wants a 10-year lease",
+          "answers": {
+            "t17_q4": "untested",
+            "t17_q6": "3y_plus"
+          },
+          "expect": {
+            "knockout": "K1"
+          }
+        },
+        {
+          "name": "Engineering workshop, 8 staff",
+          "answers": {
+            "t17_q2": "substantial",
+            "t17_q3": "6plus",
+            "t17_q4": "proven",
+            "t17_q5": "gt2500"
+          },
+          "expect": {
+            "scores": {
+              "lease": 6,
+              "buy": 4
+            },
+            "rule": "R2",
+            "premises_type": "lease"
+          }
+        },
+        {
+          "name": "Break-even",
+          "answers": {
+            "monthly_occupancy": 2000,
+            "t17_margin": 50
+          },
+          "expect": {
+            "break_even_sales": 4000
+          }
+        },
+        {
+          "name": "(extra) Untested demand and a 10-year lease: R3 then R2",
+          "extra": true,
+          "answers": {
+            "t17_q4": "untested",
+            "t17_q6": "3y_plus"
+          },
+          "expect": {
+            "scores": {
+              "shared_kitchen": 2,
+              "popup": 2,
+              "lease": 0,
+              "buy": 0
+            },
+            "rules": [
+              "R3",
+              "R2"
+            ],
+            "rule": "R2",
+            "premises_type": "popup",
+            "runner_up": "shared_kitchen",
+            "knockouts": [
+              "K1"
+            ]
+          }
+        },
+        {
+          "name": "(extra) Untested but lease would otherwise lead: R3 removes it",
+          "extra": true,
+          "answers": {
+            "t17_q3": "2_5",
+            "t17_q4": "untested",
+            "t17_q5": "800_2500",
+            "t17_q6": "3y_plus",
+            "t17_q7": "yes"
+          },
+          "expect": {
+            "scores": {
+              "lease": 6,
+              "coworking": 4,
+              "popup": 2,
+              "shared_kitchen": 2,
+              "buy": 0,
+              "home": 0
+            },
+            "rules": [
+              "R3",
+              "R2"
+            ],
+            "rule": "R2",
+            "premises_type": "popup",
+            "runner_up": "coworking",
+            "knockouts": [
+              "K1"
+            ]
+          }
+        },
+        {
+          "name": "(extra) Nothing answered: all types score 0, so R4",
+          "extra": true,
+          "answers": {},
+          "expect": {
+            "rule": "R4",
+            "revisit": true
+          }
+        },
+        {
+          "name": "(extra) R2 will not choose a flexible option that scores 0: pop-up 2 leads home 0",
+          "extra": true,
+          "answers": {
+            "t17_q1": "walk_in",
+            "t17_q2": "substantial",
+            "t17_q3": "just_me",
+            "t17_q4": "proven",
+            "t17_q5": "lt200",
+            "t17_q6": "1_3y",
+            "t17_q7": "preferably",
+            "t17_q8": "no",
+            "t17_q9": false
+          },
+          "expect": {
+            "scores": {
+              "home": 0,
+              "popup": 2,
+              "coworking": -2
+            },
+            "rule": "R2",
+            "premises_type": "popup",
+            "knockouts": [
+              "K2",
+              "K3"
+            ]
+          }
+        }
+      ]
+    },
+    "18.2": {
+      "id": "18.2",
+      "title": "Stock and supply chain: help me decide",
+      "model_labels": {
+        "make": "Make it yourself",
+        "buy_hold": "Buy wholesale and hold",
+        "dropship": "Dropshipping",
+        "pod": "Print on demand or made to order",
+        "three_pl": "Third-party fulfilment (3PL)",
+        "do_own_fulfilment": "Do your own fulfilment first"
+      },
+      "questions": [
+        {
+          "id": "t18_q1",
+          "text": "Do you want to make the product yourself?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "partly",
+              "Partly"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ]
+        },
+        {
+          "id": "t18_q2",
+          "text": "How proven is demand?",
+          "type": "single",
+          "options": [
+            [
+              "proven",
+              "Proven (repeat buyers or pre-orders)"
+            ],
+            [
+              "some_evidence",
+              "Some evidence"
+            ],
+            [
+              "untested",
+              "Untested"
+            ]
+          ]
+        },
+        {
+          "id": "t18_q3",
+          "text": "Cash available for stock and materials",
+          "type": "single",
+          "options": [
+            [
+              "lt500",
+              "Under £500"
+            ],
+            [
+              "500_3k",
+              "£500 to £3,000"
+            ],
+            [
+              "3k_10k",
+              "£3,000 to £10,000"
+            ],
+            [
+              "gt10k",
+              "Over £10,000"
+            ]
+          ]
+        },
+        {
+          "id": "t18_q4",
+          "text": "Expected orders a week at launch",
+          "type": "single",
+          "options": [
+            [
+              "lt10",
+              "Under 10"
+            ],
+            [
+              "10_50",
+              "10 to 50"
+            ],
+            [
+              "gt50",
+              "Over 50"
+            ]
+          ]
+        },
+        {
+          "id": "t18_q5",
+          "text": "How important is controlling quality, packaging and delivery?",
+          "type": "single",
+          "options": [
+            [
+              "essential",
+              "Essential"
+            ],
+            [
+              "important",
+              "Important"
+            ],
+            [
+              "not_critical",
+              "Not critical"
+            ]
+          ]
+        },
+        {
+          "id": "t18_q6",
+          "text": "Where could you store stock?",
+          "type": "single",
+          "options": [
+            [
+              "home",
+              "Home"
+            ],
+            [
+              "small_unit",
+              "Small unit or self-storage"
+            ],
+            [
+              "warehouse",
+              "Warehouse space"
+            ],
+            [
+              "nowhere",
+              "Nowhere"
+            ]
+          ]
+        },
+        {
+          "id": "t18_q7",
+          "text": "Typical gross margin",
+          "type": "single",
+          "options": [
+            [
+              "lt30",
+              "Under 30%"
+            ],
+            [
+              "30_50",
+              "30% to 50%"
+            ],
+            [
+              "gt50",
+              "Over 50%"
+            ]
+          ]
+        },
+        {
+          "id": "t18_q8",
+          "text": "Product shelf life or fashion risk",
+          "type": "single",
+          "options": [
+            [
+              "long",
+              "Long life, stable"
+            ],
+            [
+              "seasonal",
+              "Seasonal or trend-led"
+            ],
+            [
+              "perishable",
+              "Perishable or short life"
+            ]
+          ]
+        },
+        {
+          "id": "t18_q9",
+          "text": "Do you sell to businesses (wholesale) as well?",
+          "type": "bool"
+        },
+        {
+          "id": "t18_q10",
+          "text": "Is the product regulated (food, cosmetics, electrical, toys, chemicals)?",
+          "type": "bool"
+        },
+        {
+          "id": "t18_q11",
+          "text": "Where will the goods come from?",
+          "type": "single",
+          "options": [
+            [
+              "uk",
+              "UK only"
+            ],
+            [
+              "overseas",
+              "Overseas (or both)"
+            ]
+          ]
+        },
+        {
+          "id": "t18_q12",
+          "text": "Are you buying an existing business or franchise that already holds stock?",
+          "type": "bool"
+        },
+        {
+          "id": "t18_cash_available",
+          "text": "Roughly how much cash can you put into stock, in pounds?",
+          "type": "number",
+          "unit": "GBP",
+          "optional": true,
+          "supplementary": true,
+          "prefill": "own_money (approximate)",
+          "help": "Used only by the half-of-cash test. If left blank, the test falls back to the lower bound of the Q3 band. Q3 still scores the models."
+        },
+        {
+          "id": "t18_large_first_order",
+          "text": "Are you planning to buy one large first order?",
+          "type": "bool",
+          "supplementary": true,
+          "show": "eq(t18_q2,'untested') && in(t18_q3,['3k_10k','gt10k'])"
+        }
+      ],
+      "models": [
+        "make",
+        "buy_hold",
+        "dropship",
+        "pod",
+        "three_pl"
+      ],
+      "knockouts": [
+        {
+          "id": "K1",
+          "type": "hard",
+          "if": "eq(t18_q8,'perishable') && eq(t18_q6,'nowhere')",
+          "text": "Stop. Perishable stock needs proper storage; fix this before buying."
+        },
+        {
+          "id": "K2",
+          "type": "hard",
+          "if": "eq(t18_q2,'untested') && in(t18_q3,['3k_10k','gt10k']) && eq(t18_large_first_order,true)",
+          "text": "Stop. Test with a small order, pre-orders or dropship first (18.4)."
+        },
+        {
+          "id": "K3",
+          "type": "soft",
+          "if": "eq(t18_q10,true)",
+          "text": "Add Guide 19 (19.3, 19.5, 19.8) and Guides 5.4, 12.6; dropship and marketplace routes still make you responsible."
+        },
+        {
+          "id": "K4",
+          "type": "soft",
+          "if": "eq(t18_q7,'lt30') && top_is_any(['three_pl','dropship','pod'])",
+          "text": "Fulfilment fees and supplier margins may remove the margin; run the cost test first (18.4, 18.5)."
+        },
+        {
+          "id": "K5",
+          "type": "soft",
+          "if": "eq(t18_q11,'overseas')",
+          "effect": "add_guides",
+          "guides": [
+            "21.2",
+            "21.3",
+            "21.5"
+          ],
+          "text": "Customs registration, lead times and cash tied up in transit change the maths."
+        },
+        {
+          "id": "K6",
+          "type": "soft",
+          "if": "eq(t18_q6,'home') && eq(t18_q4,'gt50')",
+          "text": "Check mortgage or lease, insurance and fire risk (Guide 22.3, 22.6) and plan when to move out (22.7, Guide 17)."
+        },
+        {
+          "id": "K7",
+          "type": "soft",
+          "if": "eq(t18_q12,true)",
+          "text": "Stock is part of the purchase price: value it, count it and test it for age and saleability before completing (Guide 23.4, 23.6, 23.7)."
+        }
+      ],
+      "scoring": {
+        "make": {
+          "fits": [
+            "eq(t18_q1,'yes')",
+            "in(t18_q5,['essential','important'])",
+            "eq(t18_q7,'gt50')",
+            "in(t18_q6,['home','small_unit'])"
+          ],
+          "poor": [
+            "eq(t18_q1,'no')",
+            "eq(t18_q4,'gt50')",
+            "eq(t18_q6,'nowhere')"
+          ]
+        },
+        "buy_hold": {
+          "fits": [
+            "eq(t18_q2,'proven')",
+            "in(t18_q3,['3k_10k','gt10k'])",
+            "eq(t18_q5,'essential')",
+            "in(t18_q6,['small_unit','warehouse'])"
+          ],
+          "poor": [
+            "eq(t18_q2,'untested')",
+            "eq(t18_q3,'lt500')",
+            "in(t18_q8,['seasonal','perishable'])"
+          ]
+        },
+        "dropship": {
+          "fits": [
+            "in(t18_q2,['untested','some_evidence'])",
+            "in(t18_q3,['lt500','500_3k'])",
+            "in(t18_q6,['nowhere','home'])",
+            "eq(t18_q5,'not_critical')"
+          ],
+          "poor": [
+            "eq(t18_q5,'essential')",
+            "eq(t18_q7,'lt30')",
+            "eq(t18_q10,true)"
+          ]
+        },
+        "pod": {
+          "fits": [
+            "in(t18_q2,['untested','some_evidence'])",
+            "in(t18_q3,['lt500','500_3k'])",
+            "in(t18_q1,['no','partly'])",
+            "eq(t18_q8,'seasonal')"
+          ],
+          "poor": [
+            "eq(t18_q4,'gt50')",
+            "eq(t18_q7,'lt30')",
+            "eq(t18_q5,'essential')"
+          ]
+        },
+        "three_pl": {
+          "fits": [
+            "eq(t18_q4,'gt50') || (eq(t18_q4,'10_50') && eq(t18_q6,'nowhere'))",
+            "in(t18_q3,['3k_10k','gt10k'])",
+            "eq(t18_q6,'nowhere')"
+          ],
+          "poor": [
+            "eq(t18_q4,'lt10')",
+            "eq(t18_q7,'lt30')",
+            "eq(t18_q8,'perishable')"
+          ]
+        }
+      },
+      "result_rules": {
+        "type": "ordered",
+        "order": [
+          "R3",
+          "R5",
+          "R4",
+          "R1",
+          "R2"
+        ],
+        "rules": [
+          {
+            "id": "R5",
+            "if": "all_models_le(0)",
+            "text": "Revisit the product and pricing (Guides 1.5, 2.4) before sourcing.",
+            "note": "Schema rule 11: tested after R3, so all_models_le(0) looks only at the candidates that remain."
+          },
+          {
+            "id": "R3",
+            "if": "eq(t18_q2,'untested')",
+            "effect": "exclude_as_lead",
+            "models": [
+              "buy_hold",
+              "make"
+            ],
+            "text": "Never lead with a large stock purchase. Start with pre-orders, a small batch, print on demand or dropship."
+          },
+          {
+            "id": "R4",
+            "if": "eq(t18_q4,'lt10') && top_is('three_pl')",
+            "effect": "replace_lead",
+            "with": "do_own_fulfilment",
+            "text": "Do your own fulfilment first; 3PL minimums and management fees often outweigh the saving at low volume.",
+            "terminal": true
+          },
+          {
+            "id": "R1",
+            "if": "top_minus_second_ge(4)",
+            "text": "That model."
+          },
+          {
+            "id": "R2",
+            "if": "top_minus_second_le(3)",
+            "text": "Start with the lower-cash option, and set a review date (Guide 14.7) to switch once volumes are proven.",
+            "cash_order": [
+              "dropship",
+              "pod",
+              "make",
+              "three_pl",
+              "buy_hold"
+            ],
+            "min_score_to_win": 1
+          }
+        ]
+      },
+      "cash_tied_up_test": {
+        "inputs": [
+          {
+            "id": "t18_units",
+            "text": "Units in the first order",
+            "type": "number"
+          },
+          {
+            "id": "t18_landed_cost",
+            "text": "Landed cost per unit (18.4)",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t18_units_per_week",
+            "text": "Average units sold a week",
+            "type": "number"
+          },
+          {
+            "id": "t18_deposits_shipping_packaging_storage",
+            "text": "Deposits, shipping, packaging, storage and insurance for the weeks of cover",
+            "type": "number",
+            "unit": "GBP",
+            "default": 0
+          }
+        ],
+        "formulas": {
+          "first_order_cost": "units * landed_cost",
+          "weeks_of_cover": "units / units_per_week",
+          "cash_tied_up": "first_order_cost + deposits_shipping_packaging_storage",
+          "max_units_for_cover": "units_per_week * 8"
+        },
+        "rules": [
+          {
+            "if": "weeks_of_cover > 8",
+            "text": "As a guide, aim for no more than 6 to 8 weeks of cover on a first order, and less for trend-led or perishable items. Add the shipping time for overseas orders (Guide 21.4)."
+          },
+          {
+            "if": "cash_tied_up > 0.5 * available_cash",
+            "text": "Cash tied up exceeds about half your available cash: reduce the order or choose a lower-cash model.",
+            "available_cash": "t18_cash_available when given; otherwise a figure taken from the t18_q3 band (500_3k -> 500; 3k_10k -> 3000; gt10k -> 10000). The lt500 band gives no usable floor, so the test is not run for it unless t18_cash_available is given."
+          }
+        ]
+      },
+      "warnings": [
+        {
+          "if": "eq(sourcing_model,'dropship')",
+          "text": "Test the supplier with your own order; check delivery time, packaging, returns handling and who is named on the parcel (18.3)."
+        },
+        {
+          "if": "eq(sourcing_model,'three_pl')",
+          "text": "Get a rate card broken into receiving, storage, pick and pack, packaging, returns and account fees; read the minimums and exit terms (18.5)."
+        },
+        {
+          "if": "eq(sourcing_model,'make')",
+          "text": "Check materials safety, labelling and where you work (Guides 12.6, 5.4, 17; at home: Guide 22; food: Guide 19.3)."
+        },
+        {
+          "if": "eq(sourcing_model,'buy_hold')",
+          "text": "Add stock insurance (Guide 7.5), counting and valuation (18.6)."
+        },
+        {
+          "if": "eq(t18_q11,'overseas')",
+          "text": "Add Guide 21; use a landed cost including duty and import VAT (18.4, 21.5)."
+        },
+        {
+          "if": "eq(t18_q9,true)",
+          "text": "Add wholesale terms, trade pricing and credit control (Guides 11.5, 6.8, 13.5)."
+        },
+        {
+          "if": "eq(t18_q10,true)",
+          "text": "Confirm what rules apply before buying stock (Guides 5.2 to 5.5, 12.6, 19)."
+        }
+      ],
+      "worked_examples": [
+        {
+          "name": "Candle maker, markets and online",
+          "answers": {
+            "t18_q1": "yes",
+            "t18_q2": "some_evidence",
+            "t18_q3": "500_3k",
+            "t18_q4": "10_50",
+            "t18_q5": "essential",
+            "t18_q6": "home",
+            "t18_q7": "gt50"
+          },
+          "expect": {
+            "scores": {
+              "make": 8,
+              "dropship": 4,
+              "buy_hold": 2,
+              "pod": 2
+            },
+            "rule": "R1",
+            "sourcing_model": "make"
+          }
+        },
+        {
+          "name": "Gift shop owner, proven demand",
+          "answers": {
+            "t18_q1": "no",
+            "t18_q2": "proven",
+            "t18_q3": "3k_10k",
+            "t18_q5": "important",
+            "t18_q6": "small_unit"
+          },
+          "expect": {
+            "scores": {
+              "buy_hold": 6,
+              "make": 2,
+              "three_pl": 2,
+              "pod": 2
+            },
+            "rule": "R1",
+            "sourcing_model": "buy_hold"
+          }
+        },
+        {
+          "name": "New online seller testing phone accessories",
+          "answers": {
+            "t18_q1": "no",
+            "t18_q2": "untested",
+            "t18_q3": "lt500",
+            "t18_q5": "not_critical",
+            "t18_q6": "nowhere",
+            "t18_q7": "lt30",
+            "t18_q10": false
+          },
+          "expect": {
+            "scores": {
+              "dropship": 6,
+              "pod": 4,
+              "three_pl": 0,
+              "make": -4,
+              "buy_hold": -4
+            },
+            "rules": [
+              "R3",
+              "R2"
+            ],
+            "sourcing_model": "dropship",
+            "runner_up": "pod",
+            "knockouts": [
+              "K4"
+            ],
+            "not_knockouts": [
+              "K2"
+            ]
+          }
+        },
+        {
+          "name": "Established online brand, 80 orders a week",
+          "answers": {
+            "t18_q4": "gt50",
+            "t18_q3": "gt10k",
+            "t18_q6": "nowhere"
+          },
+          "expect": {
+            "scores": {
+              "three_pl": 6,
+              "buy_hold": 2,
+              "dropship": 2
+            },
+            "rule": "R1",
+            "sourcing_model": "three_pl"
+          }
+        },
+        {
+          "name": "Artist selling prints and mugs",
+          "answers": {
+            "t18_q1": "partly",
+            "t18_q2": "some_evidence",
+            "t18_q3": "lt500",
+            "t18_q8": "seasonal"
+          },
+          "expect": {
+            "scores": {
+              "pod": 8,
+              "dropship": 4,
+              "buy_hold": -4
+            },
+            "rule": "R1",
+            "sourcing_model": "pod"
+          }
+        },
+        {
+          "name": "Importer of homewares from an overseas factory, garage",
+          "answers": {
+            "t18_q1": "no",
+            "t18_q2": "proven",
+            "t18_q3": "3k_10k",
+            "t18_q5": "essential",
+            "t18_q6": "home",
+            "t18_q11": "overseas"
+          },
+          "expect": {
+            "scores": {
+              "buy_hold": 6,
+              "three_pl": 2,
+              "make": 2,
+              "dropship": 0,
+              "pod": 0
+            },
+            "rule": "R1",
+            "sourcing_model": "buy_hold",
+            "knockouts": [
+              "K5"
+            ]
+          }
+        },
+        {
+          "name": "Buyer of a shop with £12,000 stock",
+          "answers": {
+            "t18_q12": true,
+            "t18_q2": "proven"
+          },
+          "expect": {
+            "knockouts": [
+              "K7"
+            ]
+          }
+        },
+        {
+          "name": "Cash tied up",
+          "answers": {
+            "t18_units": 400,
+            "t18_landed_cost": 6,
+            "t18_units_per_week": 25
+          },
+          "expect": {
+            "first_order_cost": 2400,
+            "weeks_of_cover": 16
+          }
+        },
+        {
+          "name": "(extra) Untested demand but making leads: R3 removes make, R2 picks the lower-cash model",
+          "extra": true,
+          "answers": {
+            "t18_q1": "yes",
+            "t18_q2": "untested",
+            "t18_q3": "lt500",
+            "t18_q5": "essential",
+            "t18_q6": "home",
+            "t18_q7": "gt50"
+          },
+          "expect": {
+            "scores": {
+              "make": 8,
+              "dropship": 4,
+              "pod": 2,
+              "three_pl": 0,
+              "buy_hold": -2
+            },
+            "rules": [
+              "R3",
+              "R2"
+            ],
+            "sourcing_model": "dropship",
+            "runner_up": "pod"
+          }
+        },
+        {
+          "name": "(extra) Perishable goods and nowhere to store them: K1",
+          "extra": true,
+          "answers": {
+            "t18_q8": "perishable",
+            "t18_q6": "nowhere"
+          },
+          "expect": {
+            "knockouts": [
+              "K1"
+            ]
+          }
+        },
+        {
+          "name": "(extra) Untested, £3,000 to £10,000 and one large first order: K2",
+          "extra": true,
+          "answers": {
+            "t18_q2": "untested",
+            "t18_q3": "3k_10k",
+            "t18_large_first_order": true
+          },
+          "expect": {
+            "knockouts": [
+              "K2"
+            ]
+          }
+        },
+        {
+          "name": "(extra) Nothing answered: all models score 0, so R5",
+          "extra": true,
+          "answers": {},
+          "expect": {
+            "rule": "R5",
+            "revisit": true
+          }
+        },
+        {
+          "name": "(extra) R2 will not choose a lower-cash model that scores 0: make 2 leads pod 0",
+          "extra": true,
+          "answers": {
+            "t18_q1": "yes",
+            "t18_q2": "proven",
+            "t18_q3": "lt500",
+            "t18_q4": "lt10",
+            "t18_q5": "essential",
+            "t18_q6": "nowhere",
+            "t18_q7": "lt30",
+            "t18_q8": "seasonal",
+            "t18_q10": true
+          },
+          "expect": {
+            "scores": {
+              "make": 2,
+              "buy_hold": 0,
+              "dropship": -2,
+              "pod": 0,
+              "three_pl": -2
+            },
+            "rule": "R2",
+            "sourcing_model": "make",
+            "runner_up": "pod"
+          }
+        }
+      ]
+    }
+  }
+}

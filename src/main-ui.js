@@ -1,0 +1,484 @@
+/* Stage 3 user interface: questionnaire steps and the manual contents screen. */
+(function () {
+  "use strict";
+  const M = window.Main, TU = () => window.ToolUI;
+  const MAINDATA = MAIN;
+  const D = MAINDATA.data, C = MAINDATA.cat;
+  M.init(D, C, DATA.tools, DATA.facts);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const st = M.newState();
+  const ui = { step: "A", structMode: null, g24: null, openTool: null, scenario: "" };
+  const secTitle = {};
+  D.sections.forEach((s) => { secTitle[s.id] = s.title; });
+  secTitle.T = "Decision tools for you";
+  secTitle.R = "Your manual";
+
+  function stepList() {
+    const out = [];
+    ["A", "B", "C", "D", "E", "F", "G", "H"].forEach((sec) => { if (sec === "B" || M.visibleQuestions(st, sec).length) out.push(sec); });
+    out.push("I", "T", "J", "R");
+    return out;
+  }
+
+  // ---------- questions ----------
+  function ns(q) { return q.ns !== false && !(q.opts || []).some((o) => o[0] === "not_sure") && q.type !== "date"; }
+  function helpText(q) {
+    return q.help ? esc(q.help).replace(/\{\{vat_threshold\}\}/g, esc(D.facts.vat_threshold)) : "";
+  }
+  function qHtml(q) {
+    const v = st.a[q.sets], uns = st.u.includes(q.sets), name = "m_" + q.id;
+    let body = "";
+    if (q.type === "multi") {
+      body = q.opts.map((o) => `<label class="opt"><input type="checkbox" name="${name}" value="${esc(o[0])}" ${(v || []).includes(o[0]) ? "checked" : ""}> <span>${esc(o[1])}</span></label>`).join("");
+      if (ns(q)) body += `<label class="opt"><input type="checkbox" name="${name}" value="__ns" ${uns ? "checked" : ""}> <span><em>Not sure</em></span></label>`;
+    } else if (q.type === "date") {
+      body = `<input type="date" name="${name}" value="${v ? esc(v) : ""}" style="font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)">`;
+    } else {
+      const opts = q.type === "bool" ? [["true", "Yes"], ["false", "No"]] : q.opts;
+      const cur = q.type === "bool" ? (v === true ? "true" : v === false ? "false" : "") : (v == null ? "" : v);
+      body = opts.map((o) => `<label class="opt"><input type="radio" name="${name}" value="${esc(o[0])}" ${!uns && cur === o[0] ? "checked" : ""}> <span>${esc(o[1])}</span></label>`).join("");
+      if (ns(q)) body += `<label class="opt"><input type="radio" name="${name}" value="__ns" ${uns ? "checked" : ""}> <span><em>Not sure</em></span></label>`;
+    }
+    return `<fieldset data-q="${q.id}"><legend>${esc(q.text)}</legend>${q.help ? `<div class="meta" style="margin:-2px 0 6px">${helpText(q)}</div>` : ""}${body}</fieldset>`;
+  }
+  function readQuestions(root, sec) {
+    let changed = false;
+    M.visibleQuestions(st, sec).forEach((q) => {
+      if (q.type === "flow" || q.type === "per_decision") return;
+      const els = root.querySelectorAll(`[name="m_${q.id}"]`);
+      if (!els.length) return;
+      const set = (val, uns) => {
+        const before = JSON.stringify([st.a[q.sets], st.u.includes(q.sets)]);
+        if (val === undefined) delete st.a[q.sets]; else st.a[q.sets] = val;
+        st.u = st.u.filter((x) => x !== q.sets);
+        if (uns) st.u.push(q.sets);
+        if (JSON.stringify([st.a[q.sets], st.u.includes(q.sets)]) !== before) changed = true;
+      };
+      if (q.type === "multi") {
+        const arr = Array.from(els).filter((e) => e.checked).map((e) => e.value);
+        if (arr.includes("__ns")) set(undefined, true);
+        else if (arr.length || Array.from(els).some((e) => e.checked)) set(arr, false);
+        else if (st.a[q.sets] !== undefined || st.u.includes(q.sets)) set(undefined, false);
+      } else if (q.type === "date") {
+        const e = els[0]; if (e.value) set(e.value, false); else set(undefined, false);
+      } else {
+        const c = Array.from(els).find((e) => e.checked);
+        if (!c) return;
+        if (c.value === "__ns") set(undefined, true);
+        else set(q.type === "bool" ? c.value === "true" : c.value, false);
+      }
+    });
+    return changed;
+  }
+
+  // ---------- structure flow (section B) ----------
+  const STRUCT_OPTS = [["sole_trader", "Sole trader"], ["partnership", "Partnership"], ["llp", "Limited liability partnership (LLP)"], ["company", "Limited company"], ["social_other", "A purpose-led body (charity, community interest company, co-operative, community benefit society or not-for-profit company)"]];
+  const FORM_OPTS = [["cio", "Charitable incorporated organisation (CIO)"], ["scio", "Scottish CIO (SCIO)"], ["charitable_company", "Charitable company limited by guarantee"], ["charitable_trust", "Charitable trust"], ["unincorporated_charity", "Unincorporated charity"], ["cic_guarantee", "CIC limited by guarantee"], ["cic_shares", "CIC limited by shares"], ["clg_not_for_profit", "Not-for-profit company limited by guarantee"], ["co_operative_society", "Co-operative society"], ["community_benefit_society", "Community benefit society"], ["unsure", "I can't decide on a form yet"]];
+  const radio = (name, opts, cur) => opts.map((o) => `<label class="opt"><input type="radio" name="${name}" value="${esc(o[0])}" ${cur === o[0] ? "checked" : ""}> <span>${esc(o[1])}</span></label>`).join("");
+
+  function toolFormHtml(id) {
+    const T = TU(), tool = T.tools[id];
+    const ans = (st.t[id] && st.t[id].a) || M.prefill(id, st);
+    ui.toolDraft = ui.toolDraft || {};
+    if (!ui.toolDraft[id]) ui.toolDraft[id] = JSON.parse(JSON.stringify(ans));
+    const a = ui.toolDraft[id];
+    const qs = T.qlist(id, tool).filter((q) => T.visibleQ(id, tool, q, a)).map((q) => T.questionHtml(tool, q, a)).join("");
+    return `<form data-tool="${id}" onsubmit="return false">${qs}</form>
+      <div class="meta" style="margin:-4px 0 8px">Answers already given on earlier screens are filled in. Check them and change anything that is wrong.</div>
+      <div class="row"><button class="act primary" data-run="${id}">Show my result</button></div>`;
+  }
+  function readToolForm(root, id) {
+    const T = TU(), tool = T.tools[id], f = root.querySelector(`form[data-tool="${id}"]`);
+    if (f) ui.toolDraft[id] = T.readForm(tool, f);
+  }
+  function resultCard(id) {
+    const r = st.t[id];
+    if (!r) return "";
+    return `<div class="card">${TU().resultHtml(id, r.a)}</div>`;
+  }
+
+  function structPanel() {
+    const S = M.derive(st);
+    let h = "";
+    if (S.stage === "trading_company") {
+      return `<div class="card"><strong>Legal structure</strong><p>You said you are already a limited company, so your structure is set to <strong>limited company</strong>. The manual will cover running a company, not setting one up.</p></div>`;
+    }
+    const cur = st.a.structure_status;
+    h += `<div class="card"><strong>Do you know which legal structure you want for your business?</strong>`;
+    if (S.purpose_led === "yes") h += `<div class="warn">You said this is a purpose-led organisation. Guide 24 covers charities, CICs and co-operatives. Choose "Yes, I know what I want" and pick the purpose-led option.</div>`;
+    h += radio("b1", [["known", "Yes, I know what I want"], ["help", "No, ask me a few questions and recommend one"], ["learn", "I'm not sure, I'd like to understand the options first"]], ui.structMode === "learn2" ? "learn" : ui.structMode) + `</div>`;
+    const mode = ui.structMode;
+    if (mode === "known") {
+      h += `<div class="card"><strong>Which structure?</strong>${radio("b1a", STRUCT_OPTS, st.a.structure === "undecided" ? "" : st.a.structure)}`;
+      if (st.a.structure && st.a.structure !== "undecided") h += M.structureChecks(st, st.a.structure).map((n) => `<div class="warn">${esc(n.x)}</div>`).join("");
+      h += `</div>`;
+      if (st.a.structure === "social_other") h += g24Panel();
+    }
+    if (mode === "learn" || mode === "learn2") {
+      h += `<div class="card"><div class="meta">In your manual, Guide 3.1 sets out the options side by side. Take your time over it, then choose.</div><strong>Ready to choose?</strong>${radio("b2", [["pick", "Yes, I'll pick one now"], ["ask", "Ask me a few questions and recommend one (Guide 3.2)"], ["undecided", "I still can't decide"]], ui.b2)}</div>`;
+      if (ui.b2 === "pick") h += `<div class="card"><strong>Which structure?</strong>${radio("b1a", STRUCT_OPTS, st.a.structure === "undecided" ? "" : st.a.structure)}${st.a.structure && st.a.structure !== "undecided" ? M.structureChecks(st, st.a.structure).map((n) => `<div class="warn">${esc(n.x)}</div>`).join("") : ""}</div>` + (st.a.structure === "social_other" ? g24Panel() : "");
+    }
+    if (mode === "help" || ((mode === "learn" || mode === "learn2") && ui.b2 === "ask")) h += helpPanel(S);
+    if (st.a.structure === "undecided") {
+      const c = M.derive(st).structure_candidates;
+      h += `<div class="card"><strong>That's fine.</strong> Your manual will include the steps for every option that could apply to you, and will show where you need to decide. Options still open: ${c.map((x) => `<span class="tag">${esc(({ sole_trader: "Sole trader", partnership: "Partnership", llp: "LLP", company: "Limited company", social_other: "Purpose-led body" })[x])}</span>`).join("")}</div>`;
+    }
+    return h;
+  }
+  function helpPanel(S) {
+    let h = "";
+    if ((S.purpose_led === "yes" || S.purpose_led === "not_sure") && !ui.skip24) {
+      h += `<div class="card"><strong>Guide 24 may suit you better. Do you want to see it?</strong>${radio("hook24", [["yes", "Yes, show me Guide 24"], ["no", "No, continue with the ordinary business questions"]], ui.hook24)}</div>`;
+      if (ui.hook24 === "yes") { return h + g24Panel(true); }
+      if (ui.hook24 !== "no") return h;
+    }
+    h += `<div class="card"><strong>A few short questions</strong>${toolFormHtml("3.2")}</div>`;
+    const r = st.t["3.2"];
+    if (r) {
+      const x = r.r, nm = { sole_trader: "Sole trader", partnership: "Partnership", llp: "LLP", company: "Limited company" };
+      h += `<div class="card"><strong>Based on your answers we suggest ${esc(nm[x.recommended] || "(none)")}.</strong>${x.runner_up ? ` Also worth considering: ${esc(nm[x.runner_up])}.` : ""}
+        <div class="meta">Before you commit, check with an accountant, especially if you are deciding between sole trader and limited company.</div>
+        ${(x.warnings || []).map((w) => `<div class="warn">${esc(w.text || w)}</div>`).join("")}
+        <div class="row" style="margin-top:10px"><button class="act primary" data-b3="accept">Show me how to set up ${esc(nm[x.recommended] || "")}</button><button class="act" data-b3="other">Choose a different structure</button><button class="act" data-b3="undecided">I still can't decide</button></div></div>`;
+    }
+    return h;
+  }
+  function g24Panel(fromHook) {
+    const S = M.derive(st);
+    let h = `<div class="card"><strong>Guide 24: purpose-led structures. How do you want to proceed?</strong>${radio("g24", [["A", "I know which form I want"], ["B", "Ask me questions and recommend one"], ["C", "Explain the options first (Guide 24.1), then I'll choose"]], ui.g24)}`;
+    if (ui.g24 === "A" || ui.g24 === "C") {
+      h += (ui.g24 === "C" ? `<div class="meta" style="margin:8px 0">Guide 24.1 in your manual explains how charities, CICs and societies differ.</div>` : "") + `<strong style="display:block;margin-top:8px">Which form?</strong>${radio("g24form", FORM_OPTS, st.a.structure_purpose_form)}`;
+    }
+    h += `</div>`;
+    if (ui.g24 === "B") {
+      h += `<div class="card"><strong>Purpose-led structure: a few questions</strong>${toolFormHtml("24.2")}</div>`;
+      const r = st.t["24.2"];
+      if (r) {
+        h += resultCard("24.2");
+        if (r.r.structure_purpose_form === "not_purpose_led") h += `<div class="card"><strong>This looks like an ordinary business after all.</strong> Your answer has been changed to "No" for purpose-led, and the ordinary structure questions will come next.<div class="row" style="margin-top:8px"><button class="act primary" data-g24back="1">Back to the ordinary questions</button></div></div>`;
+      }
+    }
+    return h;
+  }
+
+  function bindStruct(root) {
+    root.querySelectorAll('input[name="b1"]').forEach((e) => e.onchange = () => {
+      ui.structMode = e.value; ui.b2 = null; ui.hook24 = null; ui.skip24 = false;
+      if (e.value === "known" && st.a.structure === "undecided") { delete st.a.structure; delete st.a.structure_status; }
+      st.a.structure_status = e.value === "known" ? (st.a.structure && st.a.structure !== "undecided" ? "known" : undefined) : e.value;
+      if (st.a.structure_status === undefined) delete st.a.structure_status;
+      if (e.value !== "known" && st.a.structure && st.a.structure !== "undecided") { delete st.a.structure; }
+      render();
+    });
+    root.querySelectorAll('input[name="b1a"]').forEach((e) => e.onchange = () => { M.setStructure(st, e.value, "known"); ui.structMode = ui.structMode === "known" ? "known" : ui.structMode; if (e.value === "social_other") ui.g24 = ui.g24 || null; render(); });
+    root.querySelectorAll('input[name="b2"]').forEach((e) => e.onchange = () => { ui.b2 = e.value; if (e.value === "undecided") { M.setStructure(st, "undecided", "undecided"); } else { st.a.structure_status = e.value === "ask" ? "help" : "learn"; if (e.value === "pick" && st.a.structure === "undecided") { delete st.a.structure; } } render(); });
+    root.querySelectorAll('input[name="hook24"]').forEach((e) => e.onchange = () => { ui.hook24 = e.value; if (e.value === "yes") M.setStructure(st, "social_other", "known"); render(); });
+    root.querySelectorAll('input[name="g24"]').forEach((e) => e.onchange = () => { ui.g24 = e.value; st.routes[24] = e.value; render(); });
+    root.querySelectorAll('input[name="g24form"]').forEach((e) => e.onchange = () => { st.a.structure_purpose_form = e.value; if (e.value === "unsure") { /* stays 'unsure' */ } render(); });
+    root.querySelectorAll("[data-b3]").forEach((b) => b.onclick = () => {
+      const r = st.t["3.2"].r;
+      if (b.dataset.b3 === "accept") { M.setStructure(st, r.recommended, "known"); ui.structMode = "known"; }
+      if (b.dataset.b3 === "other") { st.a.structure_status = "known"; delete st.a.structure; ui.structMode = "known"; }
+      if (b.dataset.b3 === "undecided") { M.setStructure(st, "undecided", "undecided"); }
+      render();
+    });
+    root.querySelectorAll("[data-g24back]").forEach((b) => b.onclick = () => { delete st.a.structure; delete st.a.structure_status; ui.structMode = "help"; ui.hook24 = "no"; ui.skip24 = true; ui.g24 = null; render(); });
+  }
+
+  // ---------- section I: guidance ----------
+  function guidanceHtml() {
+    const S = M.derive(st);
+    let h = D.questions.filter((q) => q.sec === "I" && q.type === "single").map(qHtml).join("");
+    const rows = D.decisions.filter((d) => M.derive(st) && eval1(d.show, S));
+    const def = ["A", "B", "C"].includes(st.a.default_route) ? st.a.default_route : null;
+    h += `<fieldset><legend>${esc(D.questions.find((q) => q.type === "per_decision").text)}</legend>
+      <div class="meta" style="margin:-2px 0 8px">${def ? "Each defaults to your answer above. Change any that you want handled differently." : "Choose for each decision."}${st.a.default_route === "ask" ? " (You chose to be asked each time, so please choose for every decision.)" : ""}</div>
+      <table>${rows.map((d) => {
+        const cur = st.routes[d.n] || def || "";
+        return `<tr><td style="width:46%">${esc(d.l)}<div class="meta">Guide ${d.n}</div></td><td>${["A", "B", "C"].map((r) => `<label style="margin-right:12px;white-space:nowrap"><input type="radio" name="r_${d.n}" value="${r}" ${cur === r ? "checked" : ""}> ${r === "A" ? "I know" : r === "B" ? "Help me decide" : "Teach me"}</label>`).join("")}</td></tr>`;
+      }).join("")}</table></fieldset>`;
+    return h;
+  }
+  function eval1(expr, S) { try { return window.Engine.evalExpr(expr, S, { unsure: M.isUns }); } catch (e) { return false; } }
+
+  // ---------- section T: decision tools ----------
+  function toolsHtml() {
+    const man = M.manual(st);
+    const decs = man.items.filter((x) => x.kind === "dec" && x.id !== "3.2");
+    if (!decs.length) return `<div class="card">None of your guides need a decision tool. Carry on to the next screen.</div>`;
+    return `<div class="meta" style="margin-bottom:8px">These are the "help me decide" tools for the decisions you asked for help with, or where you said "not sure". Each is optional here: you can skip any and your manual will still list the guide.</div>` + decs.map((x) => {
+      const done = st.t[x.id], open = ui.openTool === x.id;
+      return `<div class="card"><div class="row" style="margin:0"><strong style="flex:1">${esc(x.id)} ${esc(x.title)}</strong>${x.flags.map((f) => `<span class="tag">${esc(f)}</span>`).join("")}${done ? `<span class="tag" style="color:var(--green)">Done</span>` : ""}<button class="act" data-open="${esc(x.id)}">${open ? "Close" : done ? "View / change" : "Run it"}</button></div>${open ? `<div style="margin-top:12px">${toolFormHtml(x.id)}</div>${done ? resultCard(x.id) : ""}${["16.2", "20.2", "23.2", "17.2", "18.2"].includes(x.id) ? `<div data-calc="${x.id}" style="margin-top:12px"></div>` : ""}` : ""}</div>`;
+    }).join("");
+  }
+
+
+  // ---------- guide text (minimal markdown) ----------
+  function inl(t) {
+    return esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+  function md(src) {
+    const L = src.split("\n"); let h = "", i = 0, list = null;
+    const close = () => { if (list) { h += "</" + list + ">"; list = null; } };
+    while (i < L.length) {
+      const l = L[i];
+      if (/^\s*\|/.test(l) && /^\s*\|[\s:|-]+\|\s*$/.test(L[i + 1] || "")) {
+        close();
+        const row = (x) => x.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+        h += "<table><tr>" + row(l).map((c) => "<th>" + inl(c) + "</th>").join("") + "</tr>"; i += 2;
+        while (i < L.length && /^\s*\|/.test(L[i])) { h += "<tr>" + row(L[i]).map((c) => "<td>" + inl(c) + "</td>").join("") + "</tr>"; i++; }
+        h += "</table>"; continue;
+      }
+      let m;
+      if ((m = /^(#{1,4})\s+(.*)/.exec(l))) { close(); const n = Math.min(m[1].length + 0, 4); h += `<h${n}>${inl(m[2])}</h${n}>`; }
+      else if (/^---+\s*$/.test(l)) { close(); h += "<hr>"; }
+      else if ((m = /^\s*[-*]\s+\[( |x)\]\s+(.*)/.exec(l))) { if (list !== "ul") { close(); h += "<ul style='list-style:none;padding-left:4px'>"; list = "ul"; } h += `<li><input type="checkbox" ${m[1] === "x" ? "checked" : ""}> ${inl(m[2])}</li>`; }
+      else if ((m = /^\s*[-*]\s+(.*)/.exec(l))) { if (list !== "ul") { close(); h += "<ul>"; list = "ul"; } h += `<li>${inl(m[1])}</li>`; }
+      else if ((m = /^\s*\d+\.\s+(.*)/.exec(l))) { if (list !== "ol") { close(); h += "<ol>"; list = "ol"; } h += `<li>${inl(m[1])}</li>`; }
+      else if (!l.trim()) { close(); }
+      else { close(); h += `<p>${inl(l)}</p>`; }
+      i++;
+    }
+    close(); return h;
+  }
+  const NATION = { wal: { name: "Wales", re: /\b(Wales|Welsh|Cymru|Senedd|Natural Resources Wales|Welsh Government)\b/ }, sco: { name: "Scotland", re: /\b(Scotland|Scottish|OSCR|Registers of Scotland|SEPA|Food Standards Scotland|Revenue Scotland|LBTT|Scottish Government)\b/ }, ni: { name: "Northern Ireland", re: /\b(Northern Ireland|NI Protocol|Windsor Framework|CCNI|Land and Property Services|Invest NI)\b/ } };
+  function nationNotes(src, nations) {
+    const out = [];
+    (nations || []).forEach((n) => {
+      const def = NATION[n]; if (!def) return;
+      const seen = new Set(), lines = [];
+      src.split("\n").forEach((l) => {
+        const t = l.trim();
+        if (!t || /^#/.test(t) || /^\|[\s:|-]+\|$/.test(t) || /^\*?General information only/.test(t)) return;
+        if (/^\*\*(Jurisdiction|Figures and law)/.test(t)) return;
+        if (!def.re.test(t)) return;
+        const clean = t.replace(/^[-*]\s+(\[[ x]\]\s+)?/, "").replace(/^\d+\.\s+/, "").replace(/^\|/, "").replace(/\|\s*$/, "").replace(/\s*\|\s*/g, "; ");
+        const k = clean.slice(0, 80); if (seen.has(k)) return; seen.add(k);
+        lines.push(clean.length > 320 ? clean.slice(0, 317) + "..." : clean);
+      });
+      if (lines.length) out.push({ nation: def.name, lines: lines.slice(0, 5), more: Math.max(0, lines.length - 5) });
+    });
+    return out;
+  }
+  function nationHtml(src, nations) {
+    const nn = nationNotes(src, nations);
+    if (!nn.length) return "";
+    return nn.map((n) => `<div class="warn"><strong>Notes for ${esc(n.nation)} in this guide.</strong> This guide is written mainly for England. These lines mention ${esc(n.nation)}; check the full text and the official ${esc(n.nation)} source.<ul>${n.lines.map((l) => "<li>" + inl(l) + "</li>").join("")}</ul>${n.more ? "<div class=\"meta\">and " + n.more + " more in the text below</div>" : ""}</div>`).join("");
+  }
+  function calRefs(cell) {
+    const refs = [], c = cell.replace(/Part [A-Z]/g, "");
+    const re = /(\d+)(?:\.(\d+))?(?:\s+to\s+(\d+)(?:\.(\d+))?)?/g; let k;
+    while ((k = re.exec(c))) {
+      if (k[2] == null) refs.push({ set: +k[1] });
+      else if (k[4] != null && +k[3] === +k[1]) { for (let i = +k[2]; i <= +k[4]; i++) refs.push({ id: k[1] + "." + i }); }
+      else refs.push({ id: k[1] + "." + k[2] });
+    }
+    return refs;
+  }
+  function calendarAppendix(m) {
+    const src = GUIDES["14.4"]; if (!src) return "";
+    const a = src.indexOf("## Master date list"), b = src.indexOf("\n## Common mistakes");
+    if (a < 0 || b < 0) return "";
+    const ids = new Set(m.files.map((x) => x.id)), sets = new Set(m.files.map((x) => String(x.id).split(".")[0]));
+    const inc = (q) => q.id ? ids.has(q.id) : sets.has(String(q.set));
+    const grp = (q) => { const s = q.id ? q.id.split(".")[0] : String(q.set); return s === "23" || s === "24"; };
+    const keep = (cell) => { const r = calRefs(cell); if (!r.length) return true; const g = r.filter(grp); if (g.length) return g.some(inc); return r.some(inc); };
+    const SS = m.S.structure, poss = SS === "undecided" ? (m.candidates || []) : SS ? [SS] : [];
+    const CO = ["company", "social_other"], SA = ["sole_trader", "partnership", "llp"];
+    const structOK = (row) => {
+      if (!poss.length) return true;
+      let need = null;
+      if (/Community interest company report/.test(row)) need = ["social_other"];
+      else if (/Corporation Tax|Company Tax Return|at Companies House|confirmation statement|director or PSC|Stamp Duty|Personal Self Assessment return if you take dividends/.test(row)) need = CO;
+      else if (/Register for Self Assessment if new in the tax year/.test(row)) need = SA.concat(["company"]);
+      else if (/partnership return|SA800|SA400/.test(row) && !/Self Assessment, partnerships/.test(row)) need = ["partnership", "llp"];
+      return !need || poss.some((p) => need.includes(p));
+    };
+    const parts = src.slice(a, b).split(/\n(?=### )/).slice(1);
+    let out = "", rows = 0;
+    parts.forEach((p) => {
+      const lines = p.split("\n"), head = lines[0], intro = [], tbl = [];
+      lines.slice(1).forEach((l) => { if (/^\|/.test(l)) tbl.push(l); else if (l.trim() && l.trim() !== "---") intro.push(l); });
+      if (tbl.length < 3) return;
+      const kept = tbl.slice(2).filter((l) => { const c = l.split("|"); return keep(c[c.length - 2] || "") && structOK(l); });
+      if (!kept.length) return;
+      rows += kept.length;
+      out += head + "\n\n" + (intro.length ? intro.join("\n") + "\n\n" : "") + tbl.slice(0, 2).concat(kept).join("\n") + "\n\n";
+    });
+    if (!rows) return "";
+    return `<div class="gd card" id="master-calendar"><h1 style="font-size:1.3rem">Your master calendar</h1><p>This is the starter date list from Guide 14.4, cut down to the guides in your manual (${rows} entries)${SS === "undecided" ? ", shown for every legal structure you are still considering" : SS ? ", and to your legal structure" : ""}. Enter each one in your calendar with reminders at 90, 30 and 7 days, then replace the usual dates with your own from your letters, accounts and licences. Guide 14.4 explains how to set it up.</p>${md(out)}</div>`;
+  }
+  const SA3 = ["sole_trader", "partnership", "llp"], CO3 = ["company", "social_other"];
+  const BOLD_END = /^\*\*[^*\n]+\*\*\s*:?\s*$|^\*\*[^*\n]+:\*\*|^#{1,6} |^---/;
+  const VARIANTS = {
+    "4.1": [{ s: /^### Sole trader \/ partner \/ LLP member/, lvl: 3, keep: SA3 }, { s: /^### Limited company\s*$/, lvl: 3, keep: CO3 }],
+    "14.6": [{ s: /^## Part A: Sole traders and partners/, lvl: 2, keep: SA3 }, { s: /^## Part B: Limited companies/, lvl: 2, keep: CO3.concat(["llp"]) }],
+    "20.6": [{ s: /^## Part A: LLP/, lvl: 2, keep: ["llp"] }, { s: /^## Part B: Limited company/, lvl: 2, keep: CO3 }],
+    "4.5": [{ s: /^## Paying yourself from a limited company/, lvl: 2, keep: CO3 }],
+    "14.8": [{ s: /^\*\*Sole trader or partnership:\*\*/, bold: true, keep: SA3 }, { s: /^\*\*Limited company:\*\*/, bold: true, keep: CO3.concat(["llp"]) }],
+    "6.1": [
+      { s: /^- \*\*Limited company, LLP:\*\*/, one: true, keep: CO3.concat(["llp"]) }, { s: /^- \*\*Partnership:\*\* strongly/, one: true, keep: ["partnership"] }, { s: /^- \*\*Sole trader:\*\* not a legal/, one: true, keep: ["sole_trader"] },
+      { s: /^- \*\*Limited company or LLP:\*\*/, one: true, keep: CO3.concat(["llp"]) }, { s: /^- \*\*Partnership:\*\* partnership agreement/, one: true, keep: ["partnership"] }, { s: /^- \*\*Sole trader:\*\* your UTR/, one: true, keep: ["sole_trader"] }],
+    "6.7": [{ s: /^\s+- \*\*Sole trader or partner:\*\*/, one: true, keep: ["sole_trader", "partnership"] }, { s: /^\s+- \*\*Limited company:\*\*/, one: true, keep: CO3 }],
+    "4.6": [{ s: /^- Sole traders and partners: at least/, one: true, keep: SA3 }, { s: /^- Limited companies: at least/, one: true, keep: CO3.concat(["llp"]) }],
+    "8.6": [{ s: /^\*\*Sole trader using your own name\*\*/, bold: true, keep: ["sole_trader"] }, { s: /^\*\*Sole trader or partnership using a different/, bold: true, keep: ["sole_trader", "partnership"] }, { s: /^\*\*Limited company:\*\*/, bold: true, keep: CO3 }, { s: /^\*\*LLP:\*\*/, bold: true, keep: ["llp"] }],
+    "8.3": [{ s: /^\*\*Sole traders and partnerships\*\*/, bold: true, keep: ["sole_trader", "partnership"] }, { s: /^\*\*Limited companies and LLPs\*\*/, bold: true, keep: CO3.concat(["llp"]) }]
+  };
+  function variantText(id, src, m) {
+    const rules = VARIANTS[id], SS = m.S.structure;
+    const poss = SS === "undecided" ? (m.candidates || []) : SS ? [SS] : [];
+    if (!rules || !poss.length) return { text: src, hidden: 0 };
+    const lines = src.split("\n"), drop = new Array(lines.length).fill(false); let hidden = 0;
+    rules.forEach((r) => {
+      if (r.keep.some((k) => poss.includes(k))) return;
+      for (let i = 0; i < lines.length; i++) {
+        if (!r.s.test(lines[i])) continue;
+        if (r.one) { drop[i] = true; hidden++; break; }
+        let j = i + 1;
+        while (j < lines.length) {
+          if (r.bold ? BOLD_END.test(lines[j]) : (/^(#{1,6}) /.test(lines[j]) && RegExp.$1.length <= r.lvl)) break;
+          j++;
+        }
+        for (let k = i; k < j; k++) drop[k] = true;
+        hidden++; break;
+      }
+    });
+    return { text: lines.filter((_, i) => !drop[i]).join("\n"), hidden };
+  }
+  function figuresOf(src) {
+    const m = /^#{2,3}\s*Figures to verify[^\n]*\n([\s\S]*?)(?=\n\*General information|\n## |\n---|(?![\s\S]))/m.exec(src);
+    return m ? m[1].trim() : "";
+  }
+  function figuresAppendix(m) {
+    let h = "", n = 0;
+    m.phases.forEach((p) => p.items.forEach((x) => {
+      if (x.kind === "hub" || !GUIDES[x.id]) return;
+      const f = figuresOf(GUIDES[x.id]);
+      if (!f) return;
+      n++;
+      h += `<h3 style="font-size:1rem;margin:14px 0 4px">${esc(x.id)} ${esc(x.title)}</h3>${md(f)}`;
+    }));
+    if (!n) return "";
+    return `<div class="gd card" id="figures-to-check"><h1 style="font-size:1.3rem">Figures to check before you rely on this manual</h1><p>Every figure, threshold, fee and date in this manual was correct on the date shown in each guide, and several change every year. This list gathers the ${n} "Figures to verify" notes from the guides in your manual, so you can check each one against the official source (GOV.UK, your regulator or your council) before you act. Where a note says "not researched" or "one source", treat the figure as unconfirmed.</p>${h}</div>`;
+  }
+  function fullManualHtml() {
+    const m = M.manual(st); let have = 0, miss = 0, body = "";
+    m.phases.forEach((p) => {
+      body += `<h1 class="gd" style="font-size:1.4rem">Phase ${p.phase}: ${esc(p.name)}</h1>`;
+      p.items.forEach((x) => {
+        if (x.kind === "hub") { body += `<h2 style="margin-top:18px">${esc(x.title)}</h2>`; return; }
+        const flags = x.flags.length ? `<div class="warn">${x.flags.map(esc).join(" · ")}${x.flags.includes("Structure needed") ? ". Decide your legal structure first (Guide 3.2). This step differs by structure." : ""}</div>` : "";
+        if (GUIDES[x.id]) { have++; const vt = variantText(x.id, GUIDES[x.id], m);
+      body += `<div class="gd card">${flags}${nationHtml(GUIDES[x.id], m.S.nation)}${vt.hidden ? `<div class="meta noprint">Sections for other legal structures are hidden in this guide because they do not apply to your structure. Change your structure to see them.</div>` : ""}${md(vt.text)}</div>`; }
+        else { miss++; body += `<div class="card">${flags}<strong>${esc(x.id)} ${esc(x.title)}</strong><div class="meta">Full text is not loaded into this preview yet. It is in the Project as the guide file for ${esc(x.id)}.</div></div>`; }
+      });
+    });
+    return `<div class="row noprint"><button class="act" data-full="0">Back to contents</button><button class="act primary" onclick="window.print()">Print or save as PDF</button></div>
+      <div class="card"><strong>Your business manual</strong><div class="meta">${have} guide pages with full text in this preview, ${miss} still to load. ${m.provisional ? "Provisional: some answers are \"not sure\" or the structure is undecided." : ""}</div></div>` + m.banners.map((b) => `<div class="warn">${esc(b)}</div>`).join("") + (have ? `<p class="meta noprint"><a href="#figures-to-check">Jump to the list of figures to check</a>${GUIDES["14.4"] ? " · <a href=\"#master-calendar\">Jump to your master calendar</a>" : ""}</p>` : "") + body + calendarAppendix(m) + figuresAppendix(m);
+  }
+
+  // ---------- result: manual contents ----------
+  const KIND = { ov: "Overview", dec: "Decision tool", how: "How-to", hub: "Section", checkpoint: "Checkpoint" };
+  function manualHtml() {
+    const m = M.manual(st), S = m.S;
+    let h = `<div class="card"><div class="big">${m.ids.length}</div><div><strong>guide pages in your manual</strong>${m.provisional ? `<span class="tag" style="color:var(--amber)">Provisional</span>` : ""}</div>
+      <p class="meta" style="margin:6px 0 0">${m.provisional ? "Some of your answers are \"not sure\" or your structure is undecided, so this list includes more than you may need. Pages added for that reason are marked \"Check whether this applies\". Change an answer and the list updates." : "Built from your answers. Change any answer and the list updates."}</p></div>`;
+    m.banners.forEach((b) => { h += `<div class="warn">${esc(b)}</div>`; });
+    if (m.blockers.length) h += `<div class="card"><strong>Do not trade until</strong><ul class="items">${m.blockers.map((b) => `<li>${esc(b.text)}<div class="meta">From tool ${esc(b.from)}</div></li>`).join("")}</ul></div>`;
+    m.phases.forEach((p) => {
+      h += `<div class="card"><strong>Phase ${p.phase}: ${esc(p.name)}</strong><ul class="items">`;
+      p.items.forEach((x) => {
+        const isHub = x.kind === "hub";
+        h += `<li style="${isHub ? "font-weight:600;" : "padding-left:14px;"}">${isHub ? "" : `<span class="meta">${esc(x.id)}</span> `}${esc(x.title)}<span class="tag">${esc(KIND[x.kind] || x.kind)}</span>${x.flags.map((f) => `<span class="tag" style="${f === "Do this first" || f === "Structure needed" ? "color:var(--amber);border-color:var(--amber)" : ""}">${esc(f)}</span>`).join("")}${x.reason === "tool result" ? `<span class="tag">added by a tool result</span>` : ""}${x.variants ? `<div class="meta">Shows each option still open: ${x.variants.map((v) => esc(v.replace("_", " "))).join(", ")}</div>` : ""}</li>`;
+      });
+      h += `</ul></div>`;
+    });
+    h += `<div class="row"><button class="act primary" data-full="1">Build my full manual</button><button class="act" data-goto="start">Change my answers</button></div>`;
+    return h;
+  }
+
+  // ---------- scenarios ----------
+  function loadScenario(i) {
+    const s = MAINDATA.scenarios[i];
+    st.a = JSON.parse(JSON.stringify(s.a)); st.u = s.u.slice(); st.routes = Object.assign({}, s.routes); st.t = {};
+    ui.toolDraft = {}; ui.structMode = st.a.structure_status === "help" ? "help" : st.a.structure_status === "undecided" ? "learn" : st.a.structure_status ? "known" : null;
+    if (st.a.structure_status === "undecided") ui.b2 = "undecided";
+    (s.runs || []).forEach((r) => { try { M.applyTool(st, r.id, r.a); } catch (e) {} });
+    ui.step = "R";
+  }
+
+  // ---------- main render ----------
+  let container = null, curTab = "start";
+  function render(tab, el) {
+    if (tab) curTab = tab;
+    if (el) container = el;
+    if (!container) return;
+    if (ui.full) { container.innerHTML = fullManualHtml(); bind(); return; }
+    if (curTab === "manual") { container.innerHTML = manualHtml(); bind(); return; }
+    const steps = stepList();
+    if (!steps.includes(ui.step)) ui.step = steps[0];
+    const idx = steps.indexOf(ui.step);
+    let body = "";
+    if (ui.step === "B") body = structPanel();
+    else if (ui.step === "I") body = guidanceHtml();
+    else if (ui.step === "T") body = toolsHtml();
+    else if (ui.step === "R") body = manualHtml();
+    else body = `<div class="card">${M.visibleQuestions(st, ui.step).map(qHtml).join("")}</div>`;
+    const prog = steps.map((s, i) => `<span class="tag" style="${s === ui.step ? "background:var(--accent);color:var(--accent-ink);border-color:var(--accent)" : ""};cursor:pointer;margin:0 4px 4px 0" data-step="${s}">${i + 1}</span>`).join("");
+    const scenOpts = MAINDATA.scenarios.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join("");
+    container.innerHTML = `<div class="row"><select id="scen" aria-label="Load an example business"><option value="">Load an example business…</option>${scenOpts}</select><button class="act" id="reset">Start again</button></div>
+      <div style="margin-bottom:8px">${prog}</div>
+      ${ui.step !== "R" ? `<h2 style="font-size:1.1rem;margin:4px 0 10px">${esc(secTitle[ui.step])}</h2>` : ""}
+      <div id="stepbody" data-step-body="${ui.step}">${body}</div>
+      ${ui.step !== "R" ? `<div class="row"><button class="act" id="back" ${idx === 0 ? "disabled" : ""}>Back</button><button class="act primary" id="next">${steps[idx + 1] === "R" ? "Show my manual" : "Next"}</button></div>` : `<div class="row"><button class="act" id="back">Back</button></div>`}`;
+    bind();
+  }
+  function bind() {
+    const root = container;
+    const T = TU();
+    const steps = stepList();
+    const sc = root.querySelector("#scen");
+    if (sc) sc.onchange = (e) => { if (e.target.value !== "") { loadScenario(+e.target.value); if (curTab !== "start") T.setTab("start"); else render(); } };
+    const rs = root.querySelector("#reset");
+    if (rs) rs.onclick = () => { st.a = {}; st.u = []; st.routes = {}; st.t = {}; ui.step = "A"; ui.structMode = null; ui.b2 = null; ui.g24 = null; ui.hook24 = null; ui.toolDraft = {}; ui.openTool = null; render(); };
+    root.querySelectorAll("[data-full]").forEach((b) => b.onclick = () => { ui.full = b.dataset.full === "1"; render(); window.scrollTo(0, 0); });
+    root.querySelectorAll("[data-goto]").forEach((b) => b.onclick = () => T.setTab(b.dataset.goto));
+    root.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => { ui.step = b.dataset.step; render(); });
+    const next = root.querySelector("#next"), back = root.querySelector("#back");
+    const go = (d) => { const i = steps.indexOf(ui.step); ui.step = steps[Math.max(0, Math.min(steps.length - 1, i + d))]; render(); window.scrollTo(0, 0); };
+    if (next) next.onclick = () => go(1);
+    if (back) back.onclick = () => { if (ui.step === "R") ui.step = "J"; else go(-1); if (ui.step !== "R") render(); window.scrollTo(0, 0); };
+    const body = root.querySelector("#stepbody");
+    if (!body) return;
+    const sec = ui.step;
+    if (sec === "B") { bindStruct(body); bindToolForms(body); return; }
+    if (sec === "I") {
+      body.addEventListener("change", () => {
+        readQuestions(body, "I");
+        D.decisions.forEach((d) => { const c = Array.from(body.querySelectorAll(`[name="r_${d.n}"]`)).find((e) => e.checked); if (c) st.routes[d.n] = c.value; });
+        render();
+      });
+      return;
+    }
+    if (sec === "T") {
+      body.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => { ui.openTool = ui.openTool === b.dataset.open ? null : b.dataset.open; render(); });
+      bindToolForms(body); if (T.mountCalcs) T.mountCalcs(body); return;
+    }
+    if (sec === "R") return;
+    body.addEventListener("change", () => { if (readQuestions(body, sec)) render(); });
+  }
+  function bindToolForms(root) {
+    root.querySelectorAll("form[data-tool]").forEach((f) => {
+      const id = f.dataset.tool;
+      f.addEventListener("change", () => { readToolForm(root, id); render(); });
+    });
+    root.querySelectorAll("[data-run]").forEach((b) => b.onclick = () => {
+      const id = b.dataset.run; readToolForm(root, id);
+      const r = M.applyTool(st, id, ui.toolDraft[id]);
+      if (id === "24.2" && r.structure_purpose_form !== "not_purpose_led") { /* structure already social_other */ }
+      render();
+    });
+  }
+
+  window.MainUI = { render, st, ui, loadScenario };
+})();

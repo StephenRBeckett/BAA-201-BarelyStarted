@@ -1,0 +1,616 @@
+{
+  "version": "0.5",
+  "as_at": "2026-11-23",
+  "updated": "2026-11-23 (v0.5: 19.2 T1 changed from a hard stop to a soft warning, owner decision; v0.4 2026-11-21, stage 5 clean-up after the stage 2 replay: negated tests rewritten as positive tests per schema rule 1 in 19.2 S7 and the nation override, 20.2 C1, 22.2 R4 and A6, 23.2 buy_assets and 24.2 K2, K7 and ALT3; 23.2 route_filter 'not_yet' given the same keys as the other targets; 20.2 worksheet test values replaced by the recomputed ones; 23.2 example 6 corrected (franchise_resale scores 4, so it is shown). v0.3 (2026-11-20): 23.2 example 6 corrected; 24.2 Q8 re-banded around 40,000 pounds)",
+  "schema": "07-tools-00-schema.md",
+  "tools_in_file": ["19.2", "20.2", "21.2", "22.2", "23.2", "24.2"],
+  "tools": {
+
+    "19.2": {
+      "id": "19.2",
+      "title": "Regulated sectors: help me decide",
+      "guide_file": "guides/19-regulated-sectors/02-regulated-sectors-help-me-decide.md",
+      "source_as_at": "2026-11-14 (T1 and T1b revised 2026-11-20)",
+      "style": "additive sector rules S1 to S18; 'do not trade until' rules T1 to T8 (hard and soft); overrides; order of work; lead-time table",
+      "questions": [
+        {"id": "t19_q1", "text": "Which nation of the UK will you operate in?", "type": "multi", "options": [["eng", "England"], ["sco", "Scotland"], ["wal", "Wales"], ["ni", "Northern Ireland"]], "prefill": "nation", "prefill_mode": "auto"},
+        {"id": "t19_q2", "text": "What will you do or sell? (tick all)", "type": "multi", "options": [["food", "Food or drink"], ["childcare", "Childcare or tutoring"], ["health", "Health, care or wellbeing"], ["beauty", "Beauty or body treatments (including piercing, tattoo, injectables, lasers)"], ["financial", "Financial products, advice, credit, payments or money handling for others"], ["professional", "Accountancy, bookkeeping, tax, legal or property services"], ["construction", "Construction, building or maintenance trades"], ["gas_electric", "Gas, electrical or heating work"], ["security", "Security (door staff, guarding, CCTV)"], ["taxi", "Taxi, private hire or passenger transport"], ["animals", "Animals (boarding, breeding, pet sales, riding)"], ["waste", "Waste, scrap metal or recycling collection"], ["gambling", "Gambling, lotteries or gaming"], ["alcohol_ent", "Alcohol, entertainment or music for the public"], ["hazardous", "Fireworks, chemicals, fuels or other hazardous goods"], ["other", "Something else"]], "prefill": "sectors (food_drink->food; childcare_education->childcare; health_care_beauty->health and beauty, ask which; financial_money->financial; property and regulated_profession->professional; construction_trades->construction, ask about gas and electrical; security; taxi_transport->taxi; animals; waste_scrap->waste; gambling; alcohol_entertainment->alcohol_ent; other_regulated->other)"},
+        {"id": "t19_q3", "text": "Will you work with children or vulnerable adults?", "type": "bool"},
+        {"id": "t19_q4", "text": "Will you pay or be paid under a construction contract?", "type": "single", "options": [["pay", "Pay subcontractors"], ["paid", "Be paid as a subcontractor"], ["both", "Both"], ["no", "No"]], "show": "has(t19_q2,'construction') || has(t19_q2,'gas_electric')", "default_if_hidden": "no"},
+        {"id": "t19_q5", "text": "Where will you work?", "type": "single", "options": [["public_premises", "Own or rented premises open to the public"], ["private_premises", "Premises not open to the public"], ["mobile", "Customers' premises or mobile"], ["home", "Home"], ["online", "Online only"]], "prefill": "places (premises with site_visitors -> public_premises)", "build_note": "The guide shows one answer, but a business can do both; multi-select is allowed if the engine can combine them. Rules below use has() on a list."},
+        {"id": "t19_q6", "text": "Will the business employ staff or use volunteers?", "type": "bool", "prefill": "has_employees || !empty(helpers)"},
+        {"id": "t19_q7", "text": "Do you or your staff hold, or need to hold, professional registration or qualifications?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]]},
+        {"id": "t19_q8", "text": "When do you want to start trading?", "type": "single", "options": [["lt4w", "Within 4 weeks"], ["1_3m", "1 to 3 months"], ["3_6m", "3 to 6 months"], ["later", "Later"]]},
+        {"id": "t19_q9", "text": "Will anyone else own part of the business (partner, co-founder, investor)?", "type": "bool", "prefill": "multi_owner || has(shares_incentives,'investors')", "prefill_mode": "auto"},
+        {"id": "t19_q10", "text": "Will you import or export the goods or equipment involved?", "type": "bool", "prefill": "!empty(trade_abroad)"},
+        {"id": "t19_q11", "text": "Are you buying an existing business or franchise?", "type": "bool", "prefill": "buying || franchise", "prefill_mode": "auto"},
+        {"id": "t19_dbs_done", "text": "Have the right DBS checks and regulator approvals been completed?", "type": "bool", "show": "any_matched(['S2','S3'])", "supplementary": true, "help": "Needed for T2; not one of the 11 guide questions."},
+        {"id": "t19_lease", "text": "Is a lease being signed for premises open to the public?", "type": "bool", "show": "has(t19_q5,'public_premises')", "supplementary": true, "help": "Needed for T8; the guide's condition mentions a lease being signed."}
+      ],
+      "sector_rules": {
+        "type": "additive",
+        "items": [
+          {"id": "S1", "if": "has(t19_q2,'food')", "regulator": "council_food", "adds": "Council food business registration (at least 28 days before trading; Guide 5.4), food safety system, allergens, labelling, hygiene rating; alcohol licence if serving or selling alcohol (Guide 5.5)", "guides": ["19.3", "5.4", "5.5"]},
+          {"id": "S2", "if": "has(t19_q2,'childcare') && eq(t19_q3,true)", "regulator": "ofsted_or_equivalent", "adds": "Ofsted (England) or the national equivalent, enhanced DBS for everyone connected, first aid, safeguarding. Tutoring or clubs that are not childcare may fall outside registration; check.", "guides": ["19.4"]},
+          {"id": "S3", "if": "has(t19_q2,'health')", "regulator": "cqc_and_registers", "adds": "CQC scope check (England) and professional registers; DBS where you work with vulnerable people", "guides": ["19.5"]},
+          {"id": "S4", "if": "has(t19_q2,'beauty')", "regulator": "council_special_treatments", "adds": "Special treatment licence or registration from the council (piercing, tattoo, acupuncture, electrolysis, some lasers), hygiene standards, insurance; injectables and cosmetic procedures: check the new rules", "guides": ["19.5"]},
+          {"id": "S5", "if": "has(t19_q2,'financial')", "regulator": "fca", "adds": "FCA authorisation or appointed-representative status, financial promotions rules, anti-money-laundering registration", "guides": ["19.6"]},
+          {"id": "S6", "if": "has(t19_q2,'professional')", "regulator": "aml_supervisor", "adds": "Anti-money-laundering supervision (HMRC or a professional body), professional body rules, property redress scheme and client money rules for agents", "guides": ["19.6", "19.8"]},
+          {"id": "S7", "if": "has(t19_q2,'construction') || in(t19_q4,['pay','paid','both'])", "regulator": "hmrc_cis", "adds": "CIS registration and monthly routine; health and safety and building control; domestic reverse charge VAT flag", "guides": ["19.7"], "note": "Rewritten as a positive test in v0.4 (was !eq(t19_q4,'no'), which was true when Q4 was shown but unanswered)."},
+          {"id": "S8", "if": "has(t19_q2,'gas_electric')", "regulator": "gas_safe_competent_person", "adds": "Gas Safe (gas), competent-person scheme or building control notification (electrical), qualifications and insurance", "guides": ["19.7"]},
+          {"id": "S9", "if": "has(t19_q2,'security')", "regulator": "sia", "adds": "SIA licence (training, licence fee, renewals) and, for companies supplying security, the approved contractor route", "guides": ["19.8"]},
+          {"id": "S10", "if": "has(t19_q2,'taxi')", "regulator": "council_taxi", "adds": "Council driver, vehicle and operator licences, insurance, vehicle tests", "guides": ["19.8"]},
+          {"id": "S11", "if": "has(t19_q2,'animals')", "regulator": "council_animal", "adds": "Animal activity licence from the council (England) or national equivalent, vet inspection, record-keeping", "guides": ["19.8"]},
+          {"id": "S12", "if": "has(t19_q2,'waste')", "regulator": "environment_agency_waste", "adds": "Waste carrier registration (Environment Agency in England) and duty-of-care paperwork; scrap metal dealer licence from the council", "guides": ["19.8"]},
+          {"id": "S13", "if": "has(t19_q2,'gambling')", "regulator": "gambling_commission", "adds": "Gambling Commission and/or council licence, age verification, social responsibility duties", "guides": ["19.8"]},
+          {"id": "S14", "if": "has(t19_q2,'alcohol_ent')", "regulator": "council_licensing", "adds": "Premises licence and personal licence, music licensing, temporary event notices", "guides": ["5.5"]},
+          {"id": "S15", "if": "has(t19_q2,'hazardous')", "regulator": "hazardous_goods", "adds": "Storage and sales licences, hazardous-substance rules, carriage rules", "guides": ["19.8", "12.6"]},
+          {"id": "S16", "if": "has(t19_q2,'other') || eq(t19_q7,'not_sure')", "regulator": "ask_the_regulator", "adds": "Use the Guide 5.2 licence finder, contact the council licensing team and write down the answer", "guides": ["19.9", "5.2"]},
+          {"id": "S17", "if": "eq(t19_q9,true) && any_matched(['S2','S3','S4','S5','S6','S9','S10','S11','S13'])", "regulator": "fit_and_proper", "adds": "Owners may need to be 'fit and proper' and approved or notified to the regulator; put it in the owners' agreement", "guides": ["20.3", "20.6"]},
+          {"id": "S18", "if": "eq(t19_q10,true) && (any_matched(['S1','S4','S12','S15']) || has(t19_q2,'other'))", "regulator": "import_export_controls", "adds": "Import and export controls on top of the sector rules: certificates, notifications, restricted or controlled goods", "guides": ["21.2", "21.4", "21.8"]}
+        ],
+        "build_note": "The guide's S17 lists 'S2 to S6, S9 to S11 or S13'. S7 and S8 are not in it; coded as written. The S18 'Something else with goods' is coded as t19_q2 has 'other'."
+      },
+      "do_not_trade_until": [
+        {"id": "T1", "type": "soft", "if": "any_matched(['S2','S3','S5','S10']) && eq(t19_q8,'lt4w')", "text": "Check the date before you commit. The lead-time table shows these approvals take several weeks to several months, so a start within 4 weeks is unlikely. Reset the start date or confirm the lead time with the regulator.", "note": "Changed from hard to soft on 23 November 2026 (owner decision: all sectors get soft warnings only)."},
+        {"id": "T1b", "type": "soft", "if": "any_matched(['S1','S4','S6','S7','S8','S9','S11','S12','S13','S14','S15']) && !any_matched(['S2','S3','S5','S10']) && eq(t19_q8,'lt4w')", "title": "Check the date before you commit", "text": "Compare your start date with the lead-time table for each approval you need. Food business registration must be made at least 28 days before you trade (Guide 5.4), so a food-only business can start in 4 weeks only if it registers now and sets the start date at least 28 days after registering. Where the table says 'weeks' (SIA, animal licence) the date may not be achievable; where a lead time is not in the table (beauty treatments, alcohol and entertainment, gambling, hazardous goods, AML supervision, Gas Safe), ask the regulator or council and write down the answer.", "note": "Revised 2026-11-20. The hard group (S2, S3, S5, S10) is a judgement from the lead-time table; confirm S4, S9, S11, S13 and S14 once 19.4 to 19.8 lead times are checked. S7 and S12 (CIS and waste carrier, 'days to weeks') stay soft. The negation !any_matched tests rule matches, not an unanswered question, so it is acceptable under schema rule 1."},
+        {"id": "T2", "type": "hard", "if": "any_matched(['S2','S3']) && eq(t19_dbs_done,false)", "text": "Do not work with children or vulnerable adults until the right DBS checks and regulator approvals are in place."},
+        {"id": "T3", "type": "hard", "if": "any_matched(['S5','S6'])", "text": "Do not give regulated advice, arrange credit or handle client money until authorised or supervised."},
+        {"id": "T4", "type": "hard", "if": "any_matched(['S9','S10','S11'])", "text": "Do not start the activity until the licence is granted (not just applied for)."},
+        {"id": "T5", "type": "soft", "if": "matched('S7') && in(t19_q4,['pay','both'])", "text": "Register as a CIS contractor and verify each subcontractor before the first payment."},
+        {"id": "T6", "type": "soft", "if": "has(t19_q5,'home') && any_matched(['S1','S2','S3','S4','S11'])", "text": "Check mortgage, tenancy, planning, business rates and insurance (Guide 22.2 to decide, 22.3, 22.4, 22.6; short version in Guide 5.6 Part D). Some regimes will not licence a home address."},
+        {"id": "T7", "type": "soft", "if": "eq(t19_q11,true)", "text": "Licences and registrations do not transfer; plan a new or varied application and make completion conditional on it (Guide 23.6, 23.7)."},
+        {"id": "T8", "type": "soft", "if": "has(t19_q5,'public_premises') && eq(t19_lease,true)", "text": "Make the lease conditional on the licence or registration (Guide 17.3, 17.4)."}
+      ],
+      "overrides": [
+        {"if": "has(t19_q1,'sco') || has(t19_q1,'wal') || has(t19_q1,'ni')", "effect": "note", "text": "Use the national regulator named in 19.1; do not assume England fees and rules apply.", "note": "Rewritten as a positive test in v0.4 (was !eq(t19_q1,['eng']), which was true when Q1 was unanswered). England plus another nation also gives the note."},
+        {"if": "eq(t19_q6,true) && any_matched(['S2','S3','S9','S10','S11'])", "effect": "add_guides", "guides": ["16", "16.3", "16.8"], "text": "Add staff checks and training and plan DBS or licensing for each person. Self-employed or agency workers: status check."},
+        {"if": "has(t19_q5,'public_premises')", "effect": "add_first", "guides": ["17", "5.6", "12.4", "7.5"], "text": "Premises approvals first: use class and planning, fire risk assessment, accessibility, insurance."},
+        {"if": "in(t19_q8,['3_6m','later'])", "effect": "note", "text": "Use the lead time to complete training, qualifications and premises works."},
+        {"if": "eq(t19_q9,true)", "effect": "note", "guides": ["20.4", "20.5", "20.6"], "text": "Agree the owners' split and agreement before applying, because the regulator will ask who owns and controls the business."}
+      ],
+      "order_of_work": ["Confirm regulators (this tool; Guide 5.2) and write to any you are unsure about", "Fix the legal structure and premises position (Guides 3, 17, 5.6; owners: Guide 20; home: Guide 22)", "Complete training, qualifications, DBS and fit-and-proper checks", "Apply (registration, licence or authorisation) and book inspections", "Arrange insurance and policies the regulator expects (Guides 7, 12)", "Pass inspections; receive the approval; display it where required", "Start trading; diary renewals, fees and inspection cycles (19.9)"],
+      "lead_times": {
+        "as_at": "2026-11-14",
+        "note": "Indicative; verify against 19.3 to 19.8, 5.4 and 5.5.",
+        "rows": [
+          ["Food business registration", "At least 28 days before trading; inspection soon after opening"],
+          ["Ofsted childcare registration", "Weeks to a few months, with DBS and visit"],
+          ["CQC registration", "Several months; backlogs reported"],
+          ["FCA authorisation", "Several months; a complete application can be assessed in about four months, but preparation alone can take 6 to 9 weeks"],
+          ["SIA licence", "Training first, then application; weeks"],
+          ["Taxi and private hire", "Weeks to months with knowledge tests and medicals"],
+          ["Animal activity licence", "Weeks, with a vet or council inspection"],
+          ["Waste carrier registration", "Days to weeks"],
+          ["CIS registration", "Days to weeks; gross payment status needs a qualifying history"]
+        ],
+        "comparison": "For each matched regulator with a row in the table, compare its lead time with t19_q8 and show a green, amber or 'ask the regulator' marker (no formula in the guide; build decision)."
+      },
+      "outputs": {
+        "regulator_list": "the regulator codes of every matched sector rule, with the text, guides and lead time",
+        "do_not_trade_until": "matched T rules, hard first",
+        "lead_times": "lead-time rows for the matched regulators"
+      },
+      "feeds": "Adds 19.3 to 19.8 for each regulator found; 'do not trade until' items become blockers in 14.2 and the calendar. S17 adds the fit-and-proper clause in 20.6.",
+      "outcome_screen": ["Regulators and approvals with links", "'Do not trade until' list with dates", "Order of work and lead-time estimate against your start date", "Warnings (people checks, premises, home, owners, imports, buying an existing business)", "Buttons: Show me how to do this / Add to my manual"],
+      "worked_examples": [
+        {"name": "Home baker", "answers": {"t19_q2": ["food"], "t19_q5": ["home"], "t19_q8": "1_3m"}, "expect": {"matched": ["S1"], "t_rules": ["T6"]}},
+        {"name": "Home baker wanting to start within 4 weeks", "answers": {"t19_q2": ["food"], "t19_q5": ["home"], "t19_q8": "lt4w"}, "expect": {"t_rules": ["T1b", "T6"], "not": ["T1"]}},
+        {"name": "Plumber and heating engineer with subcontractors", "answers": {"t19_q2": ["construction", "gas_electric"], "t19_q4": "both"}, "expect": {"matched": ["S7", "S8"], "t_rules": ["T5"]}},
+        {"name": "Mobile beautician", "answers": {"t19_q2": ["beauty"], "t19_q5": ["mobile"]}, "expect": {"matched": ["S4"]}},
+        {"name": "Bookkeeper holding client money", "answers": {"t19_q2": ["professional"]}, "expect": {"matched": ["S6"], "t_rules": ["T3"]}},
+        {"name": "Dog day care at home", "answers": {"t19_q2": ["animals"], "t19_q5": ["home"]}, "expect": {"matched": ["S11"], "t_rules": ["T4", "T6"]}},
+        {"name": "Small security firm", "answers": {"t19_q2": ["security"], "t19_q6": true}, "expect": {"matched": ["S9"], "t_rules": ["T4"], "overrides": ["staff checks"]}},
+        {"name": "Two friends opening a nursery in rented premises", "answers": {"t19_q2": ["childcare"], "t19_q3": true, "t19_q5": ["public_premises"], "t19_q9": true, "t19_lease": true}, "expect": {"matched": ["S2", "S17"], "t_rules": ["T8"]}},
+        {"name": "Nursery wanting to open within 4 weeks", "answers": {"t19_q2": ["childcare"], "t19_q3": true, "t19_q8": "lt4w"}, "expect": {"t_rules": ["T1"]}},
+        {"name": "Buyer of a cafe importing coffee", "answers": {"t19_q2": ["food"], "t19_q10": true, "t19_q11": true}, "expect": {"matched": ["S1", "S18"], "t_rules": ["T7"]}},
+        {"name": "Electrician with construction and gas work, CIS question left blank (added v0.4 to test the positive S7 rule)", "answers": {"t19_q2": ["gas_electric"]}, "expect": {"matched": ["S8"], "not_matched": ["S7"]}}
+      ],
+      "build_notes": [
+        "T2 needs the supplementary t19_dbs_done answer; the guide gives no question for it.",
+        "Rule order is additive, not first-match. T1 and T1b are mutually exclusive by construction.",
+        "'Q5 = Home' is coded with has() so a multi-select can include it; if the screen is single-select, use eq().",
+        "T1 (S2, S3, S5, S10) is now a soft warning like T1b, so there is no hard stop on start date (owner decision 2026-11-23); the S2, S3, S5, S10 grouping only decides which warning wording is shown.",
+        "v0.4: example 11 added. With Q2 = gas and electrical work and Q4 hidden (default 'no'), S7 must not match; the old negated test could match if Q4 was shown and left blank."
+      ]
+    },
+
+    "20.2": {
+      "id": "20.2",
+      "title": "Partners and co-founders: help me decide",
+      "guide_file": "guides/20-partners-and-co-founders/02-partners-help-me-decide.md",
+      "source_as_at": "2026-11-14",
+      "style": "three parts: knock-outs K1 to K9; first-match agreement rules A1 to A5; additive add-on clauses C1 to C12; weighted contribution worksheet",
+      "questions": [
+        {"id": "t20_q1", "text": "Which structure are you using?", "type": "single", "options": [["partnership", "General partnership"], ["llp", "LLP"], ["company", "Limited company"], ["undecided", "Not decided"]], "prefill": "structure (sole_trader is not offered; social_other leaves Guide 24 to decide)", "prefill_mode": "auto"},
+        {"id": "t20_q2", "text": "How many owners?", "type": "single", "options": [["2", "2"], ["3_5", "3 to 5"], ["6plus", "6 or more"]], "prefill": "owner_count (4plus is split; ask)"},
+        {"id": "t20_q3", "text": "Planned split?", "type": "single", "options": [["equal", "Equal (50/50 or equal shares)"], ["unequal_majority", "Unequal, one person holds over 50%"], ["unequal_no_majority", "Unequal, nobody holds over 50%"], ["not_decided", "Not decided"]]},
+        {"id": "t20_q4", "text": "Will every owner work in the business?", "type": "single", "options": [["all_ft", "All full time"], ["some_pt", "Some part time or not at all"], ["mixed", "Mixed"]]},
+        {"id": "t20_q5", "text": "Is any owner putting in money, property or IP rather than time?", "type": "bool"},
+        {"id": "t20_q6", "text": "Will you seek outside investment, or give staff shares or options?", "type": "single", "options": [["within12", "Within 12 months"], ["later", "Possibly later"], ["no", "No"]], "prefill": "has(shares_incentives,'investors') || has(shares_incentives,'staff_options') ? null : 'no'"},
+        {"id": "t20_q7", "text": "Do any owners have a business or job that could compete or overlap?", "type": "bool"},
+        {"id": "t20_q8", "text": "Is any owner a company, trust, or based outside the UK?", "type": "bool", "prefill": "owner_abroad_or_entity", "prefill_mode": "auto"},
+        {"id": "t20_q9", "text": "Are any owners spouses, family or close friends?", "type": "bool"},
+        {"id": "t20_q10", "text": "Do you already have a written agreement?", "type": "single", "options": [["yes", "Yes"], ["draft", "Draft"], ["no", "No"]]},
+        {"id": "t20_commit", "text": "Are you about to commit money, stock or contracts?", "type": "bool", "show": "eq(t20_q10,'no')", "supplementary": true, "help": "Needed for knock-out K1."},
+        {"id": "t20_q11", "text": "Does the business need a lease, loan or licence that owners will have to guarantee or be approved for?", "type": "single", "options": [["guarantee", "Lease or loan guarantee"], ["regulated", "Regulated licence (owners checked)"], ["both", "Both"], ["no", "No"]]},
+        {"id": "t20_q12", "text": "Are you buying into or buying an existing business or franchise together?", "type": "bool", "prefill": "buying || franchise", "prefill_mode": "auto"},
+        {"id": "t20_q13", "text": "Will the business run from an owner's home, or will an owner's home or property be used as security?", "type": "bool", "prefill": "home_based ? true : null"}
+      ],
+      "knockouts": [
+        {"id": "K1", "type": "hard", "if": "eq(t20_q10,'no') && eq(t20_commit,true)", "text": "Stop. Sign at least a short heads-of-terms or interim agreement before spending money or trading (20.3, 20.5, 20.6)."},
+        {"id": "K2", "type": "hard", "if": "eq(t20_q1,'undecided')", "text": "Go to Guide 3 first, then return."},
+        {"id": "K3", "type": "soft", "if": "eq(t20_q3,'equal') && eq(t20_q2,'2')", "text": "Deadlock warning: add a deadlock clause (20.6, 20.8)."},
+        {"id": "K4", "type": "soft", "if": "eq(t20_q3,'not_decided')", "text": "Complete the split worksheet before agreeing anything."},
+        {"id": "K5", "type": "soft", "if": "eq(t20_q5,true)", "text": "Record contributions and assign IP to the business (Guide 12.5)."},
+        {"id": "K6", "type": "soft", "if": "in(t20_q11,['guarantee','both'])", "text": "Agree who guarantees, how much, and how the guarantors are protected (contribution between guarantors, release on exit) before anyone signs (Guide 17.4, 6.6, 20.4)."},
+        {"id": "K7", "type": "soft", "if": "in(t20_q11,['regulated','both'])", "text": "Every owner may need to be fit and proper and approved or notified to the regulator; make cooperation a condition of ownership (Guide 19.2, 19.4 to 19.8)."},
+        {"id": "K8", "type": "soft", "if": "eq(t20_q12,true)", "text": "Use Guide 23 (23.2 to decide, 23.6 and 23.7) alongside this guide: the buying agreement and the owners' agreement are separate documents and should be signed in the right order."},
+        {"id": "K9", "type": "soft", "if": "eq(t20_q13,true)", "text": "Check the mortgage, lease and insurance first, and keep home ownership and business ownership separate in writing (Guide 22.3, 22.6; 22.5 for the tax trap)."}
+      ],
+      "agreement_rules": {
+        "type": "first_match",
+        "rules": [
+          {"id": "A1", "if": "eq(t20_q1,'partnership')", "agreement_type": "partnership_agreement", "text": "Written partnership agreement (20.5) plus HMRC partnership registration (20.5 Part B)"},
+          {"id": "A2", "if": "eq(t20_q1,'llp')", "agreement_type": "llp_agreement", "text": "LLP agreement (20.6 Part A), designated members, Companies House"},
+          {"id": "A3", "if": "eq(t20_q1,'company') && eq(t20_q2,'2') && eq(t20_q4,'all_ft')", "agreement_type": "founders_agreement", "text": "Founders' agreement or short shareholders' agreement with vesting, leaver and deadlock terms (20.6 Part B)"},
+          {"id": "A4", "if": "eq(t20_q1,'company') && (in(t20_q2,['3_5','6plus']) || eq(t20_q6,'within12') || in(t20_q4,['some_pt','mixed']))", "agreement_type": "full_shareholders_agreement", "text": "Full shareholders' agreement (20.6 Part B) and a matching set of articles"},
+          {"id": "A5", "if": "eq(t20_q1,'company')", "agreement_type": "shareholders_agreement", "text": "Shareholders' agreement (20.6 Part B)"}
+        ],
+        "note": "Q4 'Mixed' is treated like 'Some part time or not at all' in A4 (the guide's A4 names only the second). Confirm."
+      },
+      "add_on_rules": {
+        "type": "additive",
+        "items": [
+          {"id": "C1", "if": "in(t20_q4,['some_pt','mixed'])", "adds": "Time commitment, pay for working owners, remedies for non-performance", "note": "Rewritten as a positive test in v0.4 (was !eq(t20_q4,'all_ft'), which fired whenever Q4 was unanswered)."},
+          {"id": "C2", "if": "eq(t20_q6,'within12')", "adds": "Pre-emption rights, anti-dilution, drag-along and tag-along, rules for option pool (20.7)"},
+          {"id": "C3", "if": "in(t20_q6,['later','within12'])", "adds": "Share classes, EMI check (20.7)"},
+          {"id": "C4", "if": "eq(t20_q7,true)", "adds": "Non-compete, conflicts of interest and outside-work rules (reasonable scope only)"},
+          {"id": "C5", "if": "eq(t20_q8,true)", "adds": "Tax and residence advice, corporate owner rules, PSC and identity verification checks (20.6); where goods or customers cross a border, see Guide 21"},
+          {"id": "C6", "if": "eq(t20_q9,true)", "adds": "Relationship breakdown and death clauses; consider independent advice for each person"},
+          {"id": "C7", "if": "eq(t20_q3,'unequal_majority')", "adds": "Minority protections (reserved matters list)"},
+          {"id": "C8", "if": "eq(t20_q3,'unequal_no_majority')", "adds": "Voting and tie-break rules"},
+          {"id": "C9", "if": "true", "adds": "Vesting (for company founders), leaver terms, IP assignment, confidentiality, dispute process, exit terms (20.4, 20.6, 20.8)", "build_note": "Vesting applies to company founders only; the engine should drop the word 'vesting' unless t20_q1 = company."},
+          {"id": "C10", "if": "in(t20_q11,['guarantee','both'])", "adds": "Guarantor protection clause: share of liability, indemnity between owners, release on leaving (20.4, 20.8)"},
+          {"id": "C11", "if": "in(t20_q11,['regulated','both'])", "adds": "Fit-and-proper cooperation, notification and removal of an owner who loses approval (20.6, 20.8; Guide 19.9)"},
+          {"id": "C12", "if": "eq(t20_q12,true)", "adds": "Warranties and price-adjustment terms are in the purchase documents (Guide 23.7); add a clause on how the owners fund any shortfall or deferred payments (20.4)"}
+        ],
+        "note": "05 lists the add-ons as C1 to C12 (updated in 05 v0.3)."
+      },
+      "split_worksheet": {
+        "note": "A starting point for discussion, not a rule. Each owner is scored 0 to 5 on each row.",
+        "per_owner_inputs": "owner name plus six scores (0 to 5)",
+        "factors": [
+          {"id": "idea", "label": "Idea and early work already done", "weight": 0.15},
+          {"id": "cash", "label": "Cash invested", "weight": 0.20, "note": "valued as cash (or as a loan if repayable)"},
+          {"id": "commitment", "label": "Full-time commitment going forward", "weight": 0.25},
+          {"id": "skills", "label": "Skills critical to the business", "weight": 0.20},
+          {"id": "contacts", "label": "Contacts, customers, reputation", "weight": 0.10},
+          {"id": "assets", "label": "Assets or IP contributed", "weight": 0.10}
+        ],
+        "weights_editable": true,
+        "weights_must_sum_to": 1.0,
+        "formula": {"owner_score": "sum(weight_i * score_i)", "suggested_share": "owner_score / sum(owner_scores)", "rounding": "round to simple figures (nearest 5 per cent; proposed)"},
+        "checks": [
+          {"if": "all shares are within 3 percentage points of equal (proposed reading of 'a few points')", "text": "Ask whether equal plus a tie-break is simpler."},
+          {"if": "an owner's cash factor score is at least 4 and the other factors are 1 or lower (proposed reading of 'mostly cash')", "text": "Consider a loan or preferred shares instead of equity (20.4)."},
+          {"if": "an owner's commitment score is high and cash and assets are low (proposed reading of 'mostly future work')", "text": "Use vesting, not an immediate full share."}
+        ],
+        "test": {"owners": {"A": {"idea": 5, "cash": 0, "commitment": 5, "skills": 3, "contacts": 2, "assets": 0}, "B": {"idea": 0, "cash": 5, "commitment": 3, "skills": 4, "contacts": 3, "assets": 2}}, "expect": {"A_score": 2.8, "B_score": 3.05, "A_share": 0.48, "B_share": 0.52}, "note": "Recomputed: A = 0.75 + 0 + 1.25 + 0.6 + 0.2 + 0 = 2.8; B = 0 + 1.0 + 0.75 + 0.8 + 0.3 + 0.2 = 3.05. Shares 2.8 / 5.85 = 0.479 and 3.05 / 5.85 = 0.521, shown as 0.48 and 0.52 (v0.4: the earlier expect values 2.6, 3.45, 0.43 and 0.57 were wrong and are replaced)."}
+      },
+      "outputs": {
+        "agreement_type": "partnership_agreement | llp_agreement | founders_agreement | full_shareholders_agreement | shareholders_agreement",
+        "agreement_add_ons": "list of matched C rules and their clause text",
+        "split_worksheet": "owner scores and suggested shares"
+      },
+      "output_values": {"agreement_type": ["partnership_agreement", "llp_agreement", "founders_agreement", "full_shareholders_agreement", "shareholders_agreement"]},
+      "feeds": "agreement_type selects 20.5 (partnership agreement) or 20.6 (LLP or shareholders' agreement). K6 to K9 add Guides 17.4, 19, 22 and 23.",
+      "outcome_screen": ["The agreement(s) to prepare and the clauses list", "Warnings (deadlock, no vesting, IP not assigned, no agreement before spending, guarantees, regulator checks, home use)", "A suggested split to discuss", "Links: 20.3 to 20.8; Guides 17.4, 19, 22 and 23 where K6 to K9 applied", "Buttons: Show me how to do this / Add to my manual"],
+      "worked_examples": [
+        {"name": "Two friends, company, both full time, equal split", "answers": {"t20_q1": "company", "t20_q2": "2", "t20_q3": "equal", "t20_q4": "all_ft", "t20_q6": "no"}, "expect": {"agreement_type": "founders_agreement", "knockouts": ["K3"], "add_ons": ["C9"]}},
+        {"name": "Plumber and electrician, general partnership", "answers": {"t20_q1": "partnership", "t20_q2": "2", "t20_q7": true}, "expect": {"agreement_type": "partnership_agreement", "add_ons": ["C4", "C9"]}},
+        {"name": "Founder, part-time developer and investor friend", "answers": {"t20_q1": "company", "t20_q2": "3_5", "t20_q3": "unequal_no_majority", "t20_q4": "some_pt", "t20_q5": true, "t20_q6": "within12"}, "expect": {"agreement_type": "full_shareholders_agreement", "add_ons": ["C1", "C2", "C3", "C8", "C9"], "knockouts": ["K5"]}},
+        {"name": "Couple, parents lending money", "answers": {"t20_q1": "company", "t20_q2": "2", "t20_q4": "all_ft", "t20_q9": true}, "expect": {"agreement_type": "founders_agreement", "add_ons": ["C6", "C9"], "note": "The guide says 'A5 or A1'; by the rules A3 applies if both work full time, otherwise A4 or A5."}},
+        {"name": "Three-person LLP of consultants", "answers": {"t20_q1": "llp", "t20_q2": "3_5"}, "expect": {"agreement_type": "llp_agreement"}},
+        {"name": "Two partners, nursery, rented premises", "answers": {"t20_q1": "partnership", "t20_q2": "2", "t20_q11": "both"}, "expect": {"agreement_type": "partnership_agreement", "knockouts": ["K6", "K7"], "add_ons": ["C10", "C11", "C9"]}},
+        {"name": "Two friends buying a franchise together", "answers": {"t20_q1": "company", "t20_q2": "2", "t20_q4": "all_ft", "t20_q12": true}, "expect": {"agreement_type": "founders_agreement", "knockouts": ["K8"], "add_ons": ["C12", "C9"]}}
+      ],
+      "build_notes": [
+        "K1 needs the supplementary question t20_commit; the guide's condition is 'money, stock or contracts are about to be committed'.",
+        "The guide's own worksheet has no worked numbers; the test above is a recomputation for the engine.",
+        "v0.4: C1 is now a positive test. Example 2 (Q4 unanswered) expects C4 and C9 only, which the old negated test could not produce."
+      ]
+    },
+
+    "21.2": {
+      "id": "21.2",
+      "title": "Import and export: help me decide",
+      "guide_file": "guides/21-import-and-export/02-import-export-help-me-decide.md",
+      "source_as_at": "2026-11-14",
+      "style": "knock-outs K1 to K6; additive 'what applies' A1 to A11; first-match customs-handling H1 to H6",
+      "questions": [
+        {"id": "t21_q1", "text": "What will you do? (tick all)", "type": "multi", "options": [["import", "Import goods"], ["export", "Export goods"], ["digital", "Sell digital products or services abroad"], ["gb_ni", "Move goods between Great Britain and Northern Ireland"], ["consumers_abroad", "Sell to consumers abroad online"]], "prefill": "trade_abroad (import, export; digital from offer = digital and reach international)"},
+        {"id": "t21_q2", "text": "Where will goods come from or go to? (tick all)", "type": "multi", "options": [["eu", "EU"], ["ni", "Northern Ireland"], ["row", "Rest of the world"], ["not_sure", "Not sure"]]},
+        {"id": "t21_q3", "text": "VAT status", "type": "single", "options": [["registered", "VAT-registered"], ["will_register", "Will register"], ["not_registered", "Not registered and below the threshold"]], "prefill": "vat_expectation"},
+        {"id": "t21_q4", "text": "What goods? (tick all)", "type": "multi", "options": [["general", "General goods"], ["food_animal", "Food, drink or animal products"], ["plants_wood", "Plants or wood"], ["chemicals", "Chemicals, fuel or hazardous"], ["electrical", "Electronics or electrical"], ["cosmetics_medical", "Cosmetics, medicines or medical devices"], ["textiles", "Textiles or footwear"], ["alcohol_tobacco", "Alcohol or tobacco"], ["controlled_tech", "Technology, software or equipment that could be controlled"], ["not_goods", "Not goods (services or digital only)"]], "prefill": "regulated_goods"},
+        {"id": "t21_q5", "text": "How often?", "type": "single", "options": [["one_off", "One-off or trial"], ["few_year", "A few times a year"], ["monthly", "Monthly"], ["weekly", "Weekly or more"]]},
+        {"id": "t21_q6", "text": "Who arranges shipping and customs?", "type": "single", "options": [["supplier", "Supplier or customer delivers and clears (DDP or similar)"], ["forwarder", "A freight forwarder or courier"], ["broker", "A customs broker"], ["not_sure", "I am not sure"]]},
+        {"id": "t21_q7", "text": "Customers or sellers abroad", "type": "single", "options": [["businesses", "Businesses"], ["consumers", "Consumers"], ["both", "Both"]], "build_note": "No rule uses Q7 directly; kept because the guide asks it (it informs A7 and the consumer-rights pointers). Consider using it to gate A7."},
+        {"id": "t21_q8", "text": "Do you sell through a marketplace that handles customs and VAT?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["partly", "Partly"]], "prefill": "has(online_sales,'marketplaces') || eq(online_sales,'both') ? null : 'no'"}
+      ],
+      "knockouts": [
+        {"id": "K1", "type": "hard", "if": "has(t21_q4,'controlled_tech')", "text": "Stop. Check the UK Strategic Export Control Lists and sanctions rules before quoting or shipping (21.8)."},
+        {"id": "K2", "type": "hard", "if": "has(t21_q4,'alcohol_tobacco')", "text": "Stop. Excise rules, licences and duty suspension apply; take specialist advice (21.8; Guide 5.5)."},
+        {"id": "K3", "type": "hard", "if": "any(t21_q4,['food_animal','plants_wood','chemicals']) && has(t21_q1,'import')", "text": "Stop. Import conditions, certificates or notifications may apply before the goods leave the supplier (21.4 Step 5; Guide 19)."},
+        {"id": "K4", "type": "soft", "if": "eq(t21_q3,'not_registered') && has(t21_q1,'export')", "text": "You cannot zero-rate in the same way; check whether registration is needed or worthwhile (Guides 4.2 to 4.4; 21.6)."},
+        {"id": "K5", "type": "soft", "if": "has(t21_q2,'not_sure')", "text": "Decide the countries first; rules differ sharply between the EU, Northern Ireland and other countries."},
+        {"id": "K6", "type": "soft", "if": "has(t21_q1,'import') && eq(t21_q5,'one_off')", "text": "Start with a full-service route (21.4 Step 3) rather than learning CDS on a live shipment."}
+      ],
+      "what_applies": {
+        "type": "additive",
+        "items": [
+          {"id": "A1", "if": "has(t21_q1,'import')", "adds": "EORI, customs handling, commodity codes, duty and import VAT, landed cost", "guides": ["21.3", "21.4", "21.5", "18.4"]},
+          {"id": "A2", "if": "has(t21_q1,'import') && in(t21_q3,['registered','will_register'])", "adds": "Postponed VAT accounting", "guides": ["21.5", "4.2"]},
+          {"id": "A3", "if": "has(t21_q1,'import') && has(t21_q2,'eu')", "adds": "Origin check for zero or reduced duty; EU supplier statement on origin", "guides": ["21.5"]},
+          {"id": "A4", "if": "has(t21_q1,'export')", "adds": "EORI, export declarations, proof of export, VAT zero-rating, destination rules", "guides": ["21.3", "21.6"]},
+          {"id": "A5", "if": "has(t21_q1,'export') && has(t21_q2,'eu')", "adds": "Statement on origin for zero tariff, EU VAT scheme check for consumers", "guides": ["21.6", "21.7"]},
+          {"id": "A6", "if": "has(t21_q1,'gb_ni') || has(t21_q2,'ni')", "adds": "XI EORI, UK Internal Market Scheme and Trader Support Service check", "guides": ["21.7"]},
+          {"id": "A7", "if": "has(t21_q1,'consumers_abroad') && has(t21_q2,'eu')", "adds": "IOSS or EU VAT registration and EU duty check", "guides": ["21.7"]},
+          {"id": "A8", "if": "has(t21_q1,'digital')", "adds": "Place-of-supply VAT rules and overseas VAT schemes", "guides": ["21.7", "4.2"]},
+          {"id": "A9", "if": "in(t21_q8,['yes','partly'])", "adds": "Marketplace customs and VAT role check; keep your own records", "guides": ["21.7", "15.6"]},
+          {"id": "A10", "if": "any(t21_q4,['electrical','cosmetics_medical','textiles'])", "adds": "Product safety, labelling and approvals; check import conditions", "guides": ["12.6", "19", "21.4"]},
+          {"id": "A11", "if": "true", "adds": "Sanctions screening and records", "guides": ["21.8"]}
+        ]
+      },
+      "handling_rules": {
+        "type": "first_match",
+        "rules": [
+          {"id": "H1", "if": "eq(t21_q6,'supplier') && has(t21_q1,'import')", "customs_method": "check_importer_of_record", "text": "Check who is the importer of record. Under DDP the seller clears and pays duty and import VAT, and you may not be able to reclaim VAT if the paperwork is in their name (21.4 Step 3)."},
+          {"id": "H2", "if": "in(t21_q5,['one_off','few_year'])", "customs_method": "full_service_forwarder", "text": "Full-service freight forwarder with customs brokerage (door to door quote including duty and VAT estimates)"},
+          {"id": "H3", "if": "eq(t21_q5,'monthly')", "customs_method": "broker_standing_instruction", "text": "Customs broker or forwarder with a standing instruction; consider PVA and a deferment account (21.3)"},
+          {"id": "H4", "if": "eq(t21_q5,'weekly')", "customs_method": "broker_or_in_house", "text": "Compare a broker's per-declaration price with doing declarations in-house through CDS-compatible software; keep a broker for complex goods"},
+          {"id": "H5", "if": "eq(t21_q8,'yes')", "customs_method": "marketplace_programme", "text": "Marketplace programme may handle part of customs and VAT; read its terms and keep your own EORI and VAT records"},
+          {"id": "H6", "if": "true", "customs_method": "courier_plus_broker", "text": "Courier or forwarder quote plus a broker and review after the first shipment"}
+        ],
+        "note": "H1 only applies to imports, so an exporter with Q6 = Supplier falls through to H2 to H6. H5 (marketplace) is after H2 to H4 in the guide, so a marketplace seller with one-off shipments gets H2, not H5; confirm intended."
+      },
+      "do_not_ship_until": ["EORI (A1, A4)", "Commodity codes", "Any licences or certificates (K1 to K3)", "Sanctions check (A11)", "Insurance", "Landed cost worked out (A1)"],
+      "outputs": {
+        "trade_rules_apply": "the A rules matched, with guides",
+        "customs_method": "check_importer_of_record | full_service_forwarder | broker_standing_instruction | broker_or_in_house | marketplace_programme | courier_plus_broker",
+        "do_not_ship_until": "the list above filtered by what applies"
+      },
+      "output_values": {"customs_method": ["check_importer_of_record", "full_service_forwarder", "broker_standing_instruction", "broker_or_in_house", "marketplace_programme", "courier_plus_broker"]},
+      "feeds": "Switches 21.3 to 21.8 on or off; customs_method chooses between own declarations, a broker, a forwarder or a marketplace.",
+      "outcome_screen": ["What applies and the modules to follow", "Customs-handling method and what to ask the broker or forwarder", "'Do not ship until' list (EORI, codes, licences, sanctions check, insurance)", "Buttons: Show me how to do this / Add to my manual"],
+      "worked_examples": [
+        {"name": "500 mugs from China, one-off", "answers": {"t21_q1": ["import"], "t21_q2": ["row"], "t21_q3": "registered", "t21_q4": ["general"], "t21_q5": "one_off"}, "expect": {"applies": ["A1", "A2", "A11"], "knockouts": ["K6"], "customs_method": "full_service_forwarder"}},
+        {"name": "Bike parts importer, monthly from the EU", "answers": {"t21_q1": ["import"], "t21_q2": ["eu"], "t21_q3": "registered", "t21_q5": "monthly"}, "expect": {"applies": ["A1", "A2", "A3", "A11"], "customs_method": "broker_standing_instruction"}},
+        {"name": "Ceramics maker exporting weekly to Germany and France", "answers": {"t21_q1": ["export", "consumers_abroad"], "t21_q2": ["eu"], "t21_q5": "weekly"}, "expect": {"applies": ["A4", "A5", "A7", "A11"], "customs_method": "broker_or_in_house"}},
+        {"name": "Plumbing supplies, Birmingham to Belfast", "answers": {"t21_q1": ["gb_ni"], "t21_q2": ["ni"]}, "expect": {"applies": ["A6", "A11"]}},
+        {"name": "Software company selling to EU consumers", "answers": {"t21_q1": ["digital"], "t21_q4": ["not_goods"]}, "expect": {"applies": ["A8", "A11"]}},
+        {"name": "Engineering firm, machine parts abroad", "answers": {"t21_q1": ["export"], "t21_q4": ["controlled_tech"]}, "expect": {"knockouts": ["K1"]}}
+      ],
+      "build_notes": [
+        "Example 3's guide text says 'check the EU €3 duty on low-value parcels'. That is a fact; it belongs in 21.7 and the facts registry, not in this tool.",
+        "Q7 is asked but not used by any rule."
+      ]
+    },
+
+    "22.2": {
+      "id": "22.2",
+      "title": "Home-based business: help me decide",
+      "guide_file": "guides/22-home-based-business/02-home-business-help-me-decide.md",
+      "source_as_at": "2026-11-14 (R5, example 3 and example 6 fixed in the guide 2026-11-20)",
+      "style": "knock-outs K1 to K5 ('do not start until'); first-match traffic light R1 to R6; additive 'what applies' A1 to A12; move-out triggers",
+      "questions": [
+        {"id": "t22_q1", "text": "What will you do at home? (tick all)", "type": "multi", "options": [["desk", "Desk or computer work only"], ["make", "Make or produce goods"], ["store", "Store stock or equipment"], ["see_customers", "See customers or clients at home"], ["classes_treatments", "Run classes, treatments or lessons"], ["care", "Care for children or others"], ["workshop", "Repair, workshop or machinery"], ["food", "Prepare or sell food"], ["pack", "Pack and send online orders"]], "prefill": "sectors (childcare_education -> care or classes; food_drink -> food; health_care_beauty -> classes_treatments); home_visitors -> see_customers; has_stock -> store"},
+        {"id": "t22_q2", "text": "Your home", "type": "single", "options": [["mortgage", "Own with a mortgage"], ["outright", "Own outright"], ["leasehold", "Own a leasehold flat or house"], ["private_rent", "Rent privately"], ["social_rent", "Rent from a council or housing association"], ["someone_else", "Live in someone else's home"]], "prefill": "tenure (owned_mortgage, owned_outright, leasehold, private_rent, social_rent); 'someone_else' is not in the main vocabulary and is asked here"},
+        {"id": "t22_q3", "text": "Visitors", "type": "single", "options": [["never", "Never"], ["occasionally", "Occasionally, by appointment"], ["regularly", "Regularly or daily"]], "prefill": "home_visitors ? null : 'never'"},
+        {"id": "t22_q4", "text": "People working at your home", "type": "single", "options": [["only_me", "Only me"], ["family", "A family member who lives with me"], ["non_resident", "One or more people who do not live with me"]], "prefill": "has_employees || any(helpers,['freelancers','contractors']) ? null : (has(helpers,'unpaid_family') ? 'family' : 'only_me')"},
+        {"id": "t22_q5", "text": "Stock or equipment", "type": "single", "options": [["none", "Almost none"], ["shelving", "A cupboard or shelving"], ["room_garage", "A whole room or garage"], ["outbuilding", "A garden building or outbuilding"], ["deliveries", "Regular large deliveries"]]},
+        {"id": "t22_q6", "text": "Noise, smells, waste, chemicals or machinery", "type": "single", "options": [["none", "None"], ["some", "Some (for example hobby-level tools, cooking smells)"], ["yes", "Yes (power tools, fumes, waste)"]]},
+        {"id": "t22_q7", "text": "Vehicles", "type": "single", "options": [["car", "A normal car"], ["van", "A van kept at home or on the street"], ["goods_vehicles", "Goods vehicle or several vehicles"]], "prefill": "vehicle ? null : 'car'"},
+        {"id": "t22_q8", "text": "Business type", "type": "single", "options": [["sole_partnership", "Sole trader or partnership"], ["company", "Limited company"]], "prefill": "in(structure,['company','llp']) ? 'company' : (in(structure,['sole_trader','partnership']) ? 'sole_partnership' : null)", "build_note": "An LLP is treated as a company for A10 (registered office and director address rules apply to LLP members); confirm."},
+        {"id": "t22_q9", "text": "Do you want your home address kept private?", "type": "bool"},
+        {"id": "t22_q10", "text": "Will any room be used only for the business, never for anything else?", "type": "bool"}
+      ],
+      "knockouts": [
+        {"id": "K1", "type": "hard", "if": "in(t22_q2,['mortgage','leasehold','private_rent','social_rent','someone_else'])", "text": "Do not start (beyond occasional admin) until you have checked the mortgage, lease, tenancy or the owner's permission in writing (22.3)."},
+        {"id": "K2", "type": "hard", "if": "any(t22_q1,['care','food','classes_treatments'])", "text": "Do not start until you have checked the regulated-sector rules and council permissions (Guide 19; Guides 5.4 to 5.7). These often add inspections and extra permission points."},
+        {"id": "K3", "type": "hard", "if": "eq(t22_q7,'goods_vehicles')", "text": "Home is unlikely to be suitable. Check operator licensing, parking and planning with the council, or look at Guide 17."},
+        {"id": "K4", "type": "soft", "if": "eq(t22_q6,'yes')", "text": "Neighbour and planning risk is high. Speak to the council before starting (22.4) and consider other premises (Guide 17)."},
+        {"id": "K5", "type": "soft", "if": "eq(t22_q3,'regularly') || eq(t22_q4,'non_resident')", "text": "Planning and insurance checks are needed (22.4, 22.6) and rates risk rises."}
+      ],
+      "rating_rules": {
+        "type": "first_match",
+        "rules": [
+          {"id": "R1", "if": "matched('K3')", "home_rating": "red", "text": "Red: probably needs other premises. Go to Guide 17."},
+          {"id": "R2", "if": "eq(t22_q6,'yes') && (eq(t22_q3,'regularly') || eq(t22_q4,'non_resident') || in(t22_q5,['outbuilding','deliveries']))", "home_rating": "red", "text": "Red: probably needs other premises or planning permission first."},
+          {"id": "R3", "if": "eq(t22_q3,'regularly') && eq(t22_q4,'non_resident')", "home_rating": "red", "text": "Red."},
+          {"id": "R4", "if": "has(t22_q1,'workshop') && in(t22_q2,['mortgage','leasehold','private_rent','social_rent','someone_else'])", "home_rating": "red", "text": "Red unless the lease or lender and the council agree in writing.", "note": "Rewritten as a positive test in v0.4 (was !eq(t22_q2,'outright'), which was true when Q2 was unanswered)."},
+          {"id": "R5", "if": "in(t22_q3,['occasionally','regularly']) || in(t22_q4,['family','non_resident']) || in(t22_q5,['shelving','room_garage','outbuilding','deliveries']) || eq(t22_q6,'some') || eq(t22_q7,'van') || any(t22_q1,['make','store','pack']) || matched('K2')", "home_rating": "amber", "text": "Amber: workable with permissions, insurance and conditions.", "note": "Widened in the guide 2026-11-20. It now also catches regular visitors alone, non-resident staff alone, outbuildings and large deliveries without noise, and any regulated-sector activity (K2). Before, these fell through to Green."},
+          {"id": "R6", "if": "true", "home_rating": "green", "text": "Green: usually straightforward. Still check the mortgage, lease and insurance."}
+        ],
+        "gaps": "None known after the 2026-11-20 fix. K2 on its own now gives at least amber via R5. 'Someone else's home' still does not change the rating by itself (only K1 and A5)."
+      },
+      "what_applies": {
+        "type": "additive",
+        "items": [
+          {"id": "A1", "if": "eq(t22_q2,'mortgage')", "adds": "Ask the mortgage lender about business use", "guides": ["22.3"]},
+          {"id": "A2", "if": "eq(t22_q2,'leasehold')", "adds": "Check the lease and any freeholder or management company rules", "guides": ["22.3"]},
+          {"id": "A3", "if": "eq(t22_q2,'private_rent')", "adds": "Ask the landlord for written consent; home business tenancy position", "guides": ["22.3"]},
+          {"id": "A4", "if": "eq(t22_q2,'social_rent')", "adds": "Check the tenancy agreement and landlord's home-business policy", "guides": ["22.3"]},
+          {"id": "A5", "if": "eq(t22_q2,'someone_else')", "adds": "Get the owner's written agreement and check their mortgage or lease", "guides": ["22.3"]},
+          {"id": "A6", "if": "in(t22_q3,['occasionally','regularly'])", "adds": "Planning check, public liability cover, parking and access plan", "guides": ["22.4", "22.6", "22.7"], "note": "Rewritten as a positive test in v0.4 (was !eq(t22_q3,'never'))."},
+          {"id": "A7", "if": "eq(t22_q4,'non_resident')", "adds": "Employers' liability insurance, health and safety, right-to-work and employment rules, and planning and rates check", "guides": ["7.3", "12.4", "16", "22.4"]},
+          {"id": "A8", "if": "in(t22_q5,['room_garage','outbuilding','deliveries'])", "adds": "Business rates check, building and planning if you alter or build, and insurance for outbuildings and stock", "guides": ["22.4", "22.6", "18.5"]},
+          {"id": "A9", "if": "eq(t22_q10,true)", "adds": "Capital gains tax warning and plan for dual use", "guides": ["22.5"]},
+          {"id": "A10", "if": "eq(t22_q8,'company')", "adds": "Registered office and director address rules, company rules for home costs", "guides": ["22.5", "22.7"]},
+          {"id": "A11", "if": "eq(t22_q9,true)", "adds": "Address privacy steps", "guides": ["22.7"]},
+          {"id": "A12", "if": "true", "adds": "Tax expense method choice, insurance disclosure, review and move-out triggers", "guides": ["22.5", "22.6", "22.7"]}
+        ]
+      },
+      "move_out_triggers": ["Customers or staff are at your home more than a few times a week", "You need more than a room or a garage for stock or equipment", "Deliveries or collections block the street or annoy neighbours", "You receive a council, lender, landlord or insurer complaint", "You want to hire a second non-resident employee", "Business rates, planning or licensing rules start to apply", "The business costs you more in lost family space and stress than a rented unit would"],
+      "outputs": {
+        "home_rating": "green | amber | red",
+        "home_applies": "matched A rules with guides",
+        "do_not_start_until": "matched hard knock-outs",
+        "move_out_triggers": "the list above"
+      },
+      "output_values": {"home_rating": ["green", "amber", "red"]},
+      "feeds": "Red rating moves the user to Guide 17 (premises); amber and green set which of 22.3 to 22.7 matter most.",
+      "outcome_screen": ["Rating: green, amber or red, with the reasons", "Permissions to check, in order, with who to contact", "'Do not start until' list", "Costs and timing for the checks", "Move-out triggers", "Buttons: Show me how to do this / Add to my manual"],
+      "worked_examples": [
+        {"name": "Copywriter, mortgage, laptop only", "answers": {"t22_q1": ["desk"], "t22_q2": "mortgage", "t22_q3": "never", "t22_q4": "only_me", "t22_q5": "none", "t22_q6": "none", "t22_q7": "car", "t22_q8": "sole_partnership", "t22_q9": false, "t22_q10": false}, "expect": {"knockouts": ["K1"], "home_rating": "green", "applies": ["A1", "A12"]}},
+        {"name": "Craft seller, rents privately, room of stock", "answers": {"t22_q1": ["make", "store", "pack"], "t22_q2": "private_rent", "t22_q3": "never", "t22_q5": "room_garage", "t22_q6": "some", "t22_q7": "car"}, "expect": {"knockouts": ["K1"], "home_rating": "amber", "applies": ["A3", "A8", "A12"]}},
+        {"name": "Hairdresser in converted garage, owns outright", "answers": {"t22_q1": ["classes_treatments"], "t22_q2": "outright", "t22_q3": "regularly", "t22_q4": "only_me", "t22_q5": "outbuilding", "t22_q6": "some", "t22_q10": true}, "expect": {"knockouts": ["K2", "K5"], "home_rating": "amber", "rule": "R5", "applies": ["A6", "A8", "A9", "A12"], "red_variant": {"answers": {"t22_q6": "yes"}, "home_rating": "red", "rule": "R2"}, "note": "Guide 2026-11-20: Q10 = Yes (added) so A9 applies. R1 to R4 do not match (R2 needs Q6 = Yes), so R5 gives Amber. If the noise or chemicals answer is Yes, R2 matches and the rating is Red. Treatment-registration rules for special treatments: Guide 19.5."}},
+        {"name": "Limited-company IT consultant, council flat", "answers": {"t22_q1": ["desk"], "t22_q2": "social_rent", "t22_q3": "occasionally", "t22_q8": "company", "t22_q9": true}, "expect": {"knockouts": ["K1"], "home_rating": "amber", "applies": ["A4", "A6", "A10", "A11", "A12"]}},
+        {"name": "Joinery workshop, van, two non-resident employees, owns home", "answers": {"t22_q1": ["workshop"], "t22_q2": "mortgage", "t22_q4": "non_resident", "t22_q6": "yes", "t22_q7": "van"}, "expect": {"knockouts": ["K4", "K5"], "home_rating": "red", "rule": "R2", "note": "Guide says 'owns home'; Q2 is coded here as mortgage so K1 also applies. With 'outright', R4 would not fire and R2 still applies."}},
+        {"name": "Childminder in her own home, owns outright, no staff, no stock", "answers": {"t22_q1": ["care"], "t22_q2": "outright", "t22_q3": "regularly", "t22_q4": "only_me", "t22_q5": "none", "t22_q6": "none", "t22_q7": "car"}, "expect": {"knockouts": ["K2", "K5"], "home_rating": "amber", "rule": "R5", "applies": ["A6", "A12"], "adds": ["19 (childcare registration)"], "note": "Added with the 2026-11-20 guide fix. R1 to R4 do not match; R5 gives Amber (through regular visitors and K2). Before the fix, only the visitors answer would have kept it out of Green."}}
+      ],
+      "build_notes": [
+        "Rating gaps were closed by the R5 widening (guide 2026-11-20); rating_rules.gaps records the remaining point.",
+        "'Someone else's home' is not in the main questionnaire's tenure vocabulary; asked inside the tool.",
+        "v0.4: R4 and A6 are positive tests, so an unanswered Q2 or Q3 no longer turns on a red rating or a visitors check."
+      ]
+    },
+
+    "23.2": {
+      "id": "23.2",
+      "title": "Franchise or buy: help me decide",
+      "guide_file": "guides/23-franchise-and-buying-a-business/02-franchise-or-buy-help-me-decide.md",
+      "source_as_at": "2026-11-14 (route filter and recomputed examples added in the guide 2026-11-20)",
+      "style": "knock-outs K1 to K6; route filter by Q9; points ranking of the routes that remain (+2 fits, -2 poor); affordability test; first-match deal-structure D1 to D5 for purchases",
+      "questions": [
+        {"id": "t23_q1", "text": "What matters most? (tick up to two)", "type": "multi", "max": 2, "options": [["independence", "Independence and freedom"], ["proven_support", "A proven model and support"], ["speed", "Speed to income"], ["lowest_cost", "Lowest cost"], ["own_brand", "Keeping my own brand"]]},
+        {"id": "t23_q2", "text": "Your experience in this sector", "type": "single", "options": [["none", "None"], ["some", "Some"], ["strong", "Strong"]]},
+        {"id": "t23_q3", "text": "Budget available in total (own money plus borrowing)", "type": "band", "options": [["lt25k", "Under £25,000"], ["25k_100k", "£25,000 to £100,000"], ["100k_500k", "£100,000 to £500,000"], ["gt500k", "Over £500,000"]], "prefill": "start_cost (approximate)"},
+        {"id": "t23_q4", "text": "Your own cash (not borrowed) as a share of total need", "type": "band", "options": [["lt30", "Under 30%"], ["30_50", "30% to 50%"], ["gt50", "Over 50%"]]},
+        {"id": "t23_q5", "text": "Will you work in the business full time?", "type": "bool"},
+        {"id": "t23_q6", "text": "Appetite for risk and setup work", "type": "single", "options": [["low", "Low"], ["medium", "Medium"], ["high", "High"]]},
+        {"id": "t23_q7", "text": "Employees and premises", "type": "single", "options": [["none", "None"], ["few_or_lease", "A few staff or a lease"], ["many_sites", "Many staff and several sites"]]},
+        {"id": "t23_q8", "text": "Regulated or licensed activity?", "type": "bool", "prefill": "is_regulated"},
+        {"id": "t23_q9", "text": "A target already in mind?", "type": "single", "options": [["franchise_brand", "A franchise brand"], ["franchise_outlet", "A franchise outlet for sale"], ["independent", "An independent business"], ["not_yet", "Not yet"]], "prefill": "start_route (franchise_new -> franchise_brand; franchise_resale -> franchise_outlet; buy_business -> independent)"},
+        {"id": "t23_q10", "text": "If buying an independent business: is it a company or a sole trader or partnership?", "type": "single", "options": [["company", "Company"], ["sole_partnership", "Sole trader or partnership"], ["not_sure", "Not sure"], ["not_buying", "Not buying"]], "show": "eq(t23_q9,'independent') || eq(start_route,'buy_business')"},
+        {"id": "t23_q11", "text": "Will the seller stay to help for a handover?", "type": "single", "options": [["yes", "Yes (at least 3 months)"], ["briefly", "Briefly"], ["no", "No"]]},
+        {"id": "t23_adviser", "text": "Have you appointed a solicitor or accountant for the purchase?", "type": "bool", "show": "in(t23_q9,['independent','franchise_outlet'])", "supplementary": true, "help": "Needed for K3."},
+        {"id": "t23_bank_funded_franchise", "text": "Is the plan a franchise funded by a bank?", "type": "bool", "show": "in(t23_q9,['franchise_brand','franchise_outlet'])", "supplementary": true, "help": "Needed for K1."}
+      ],
+      "routes": ["scratch", "franchise_new", "franchise_resale", "buy_assets", "buy_shares"],
+      "knockouts": [
+        {"id": "K1", "type": "hard", "if": "eq(t23_q4,'lt30') && eq(t23_bank_funded_franchise,true)", "text": "Stop and check lender rules. Guidance reported from the British Business Bank is that you provide at least 30% of total set-up costs for established brands (23.4).", "verify": "Reported guidance, not a rule; see the guide's verify section."},
+        {"id": "K2", "type": "hard", "if": "eq(t23_q8,true)", "text": "Do not commit until you know which licences and registrations do not transfer and how long they take (Guide 19.9; Guides 5.2 to 5.8)."},
+        {"id": "K3", "type": "hard", "if": "in(t23_q9,['independent','franchise_outlet']) && eq(t23_adviser,false)", "text": "Do not pay a deposit or sign until advisers are in place (23.6)."},
+        {"id": "K4", "type": "soft", "if": "eq(t23_q2,'none') && eq(t23_q5,false)", "text": "Higher risk of failure. Consider a manager you trust, training, or a route with more support (franchise)."},
+        {"id": "K5", "type": "soft", "if": "in(t23_q7,['few_or_lease','many_sites'])", "text": "Employment and lease checks are mandatory (23.6; Guides 16.7, 17.4)."},
+        {"id": "K6", "type": "soft", "if": "eq(t23_q11,'no')", "text": "Handover risk. Build in a longer training period, a customer introduction plan, or a lower price (23.7)."}
+      ],
+      "route_filter": {
+        "applies": "before scoring; a route that is filtered out is not scored or ranked (guide 2026-11-20)",
+        "by_q9": {
+          "franchise_brand": {"shown": ["scratch", "franchise_new"], "hidden": ["franchise_resale", "buy_assets", "buy_shares"]},
+          "franchise_outlet": {"shown": ["scratch", "franchise_resale"], "hidden": ["franchise_new", "buy_assets", "buy_shares"]},
+          "independent": {"shown": ["scratch", "buy_assets", "buy_shares"], "hidden": ["franchise_new", "franchise_resale"]},
+          "not_yet": {"shown": ["scratch", "franchise_new"], "hidden": [], "conditional": {"routes": ["franchise_resale", "buy_assets", "buy_shares"], "shown_only_if_score_at_least": 4}}
+        },
+        "also": [
+          {"if": "eq(t23_q10,'sole_partnership')", "hide": ["buy_shares"], "why": "No company whose shares can be bought (rule D1)."}
+        ],
+        "expression_hint": "visible(route) = in(route, by_q9[q9].shown) || (q9 = 'not_yet' && route in conditional.routes && score(route) >= conditional.shown_only_if_score_at_least); then remove buy_shares if t23_q10 = 'sole_partnership'. If t23_q9 is unanswered, treat it as 'not_yet'.",
+        "note": "v0.4: 'not_yet' now uses the same keys (shown, hidden) as the other targets, with the score-gated routes under 'conditional'. Before, it used the different keys 'always_shown' and 'shown_only_if_score_at_least', so a reader looking up .shown for every target found nothing for 'not_yet'. An unanswered Q9 is treated as 'not_yet' (proposed)."
+      },
+      "scoring": {
+        "scratch": {"fits": ["any(t23_q1,['independence','lowest_cost','own_brand'])", "in(t23_q2,['some','strong'])", "in(t23_q3,['lt25k','25k_100k'])", "eq(t23_q6,'high')"], "poor": ["has(t23_q1,'speed')", "eq(t23_q2,'none') && eq(t23_q6,'low')", "eq(t23_q8,true) && eq(t23_q2,'none')"]},
+        "franchise_new": {"fits": ["has(t23_q1,'proven_support')", "in(t23_q2,['none','some'])", "in(t23_q3,['25k_100k','100k_500k'])", "in(t23_q4,['30_50','gt50'])", "in(t23_q6,['low','medium'])", "eq(t23_q9,'franchise_brand')"], "poor": ["any(t23_q1,['independence','own_brand'])", "eq(t23_q3,'lt25k') && !low_cost_home_franchise", "eq(t23_q4,'lt30')"]},
+        "franchise_resale": {"fits": ["eq(t23_q9,'franchise_outlet')", "any(t23_q1,['speed','proven_support'])", "in(t23_q3,['100k_500k','gt500k'])", "eq(t23_q5,true)"], "poor": ["eq(t23_q4,'lt30')", "eq(t23_q2,'none') && eq(t23_q11,'no')", "has(t23_q1,'lowest_cost')"]},
+        "buy_assets": {"fits": ["has(t23_q1,'speed')", "in(t23_q2,['some','strong'])", "in(t23_q3,['25k_100k','100k_500k','gt500k'])", "eq(t23_q5,true)", "eq(t23_q9,'independent')", "in(t23_q10,['sole_partnership','not_sure'])", "eq(t23_q11,'yes')"], "poor": ["has(t23_q1,'proven_support') && eq(t23_q2,'none')", "eq(t23_q4,'lt30')", "eq(t23_q8,true) && eq(t23_q2,'none')", "eq(t23_q11,'no')"]},
+        "buy_shares": {"fits": ["in(t23_q3,['100k_500k','gt500k'])", "eq(t23_q10,'company')", "eq(t23_q2,'strong')", "eq(t23_q7,'many_sites')", "eq(t23_q11,'yes')"], "poor": ["eq(t23_q10,'sole_partnership')", "eq(t23_q6,'low')", "in(t23_q3,['lt25k','25k_100k'])", "eq(t23_q4,'lt30')"]},
+        "points": "+2 for each fits expression true, -2 for each poor expression true; unanswered counts as false. Score only the routes the filter leaves. Take the top two; if two routes score within 2 points, show both and say why.",
+        "low_cost_home_franchise": "a build flag: set when the user's franchise shortlist is home-based or mobile (the guide says 'unless a low-cost home-based franchise'); default false. It is always set (never unanswered), so the negation in franchise_new's second 'poor' expression is acceptable.",
+        "build_note": "The guide's 'Q3 = £25,000 to £500,000 or more' for buy_assets is coded as the three bands from £25,000 up (positive test, v0.4; it was '!eq(t23_q3,'lt25k')', which scored a point when Q3 was unanswered)."
+      },
+      "affordability_test": {
+        "inputs": [
+          {"id": "t23_price", "text": "Price or franchise fee", "type": "number", "unit": "GBP"},
+          {"id": "t23_startup", "text": "Start-up costs (equipment, stock, fit-out, vehicles)", "type": "number", "unit": "GBP", "default": 0},
+          {"id": "t23_fees", "text": "Legal and adviser fees", "type": "number", "unit": "GBP", "default": 0},
+          {"id": "t23_working_capital", "text": "Working capital for at least three months (Guide 6.3)", "type": "number", "unit": "GBP"},
+          {"id": "t23_own_cash", "text": "Your own cash (not borrowed)", "type": "number", "unit": "GBP"},
+          {"id": "t23_fee_pct", "text": "Franchise: ongoing fees and levies as a percentage of sales", "type": "number", "unit": "percent", "show": "in(start_route,['franchise_new','franchise_resale'])"},
+          {"id": "t23_cost_pct", "text": "Franchise: other costs as a percentage of sales", "type": "number", "unit": "percent", "show": "in(start_route,['franchise_new','franchise_resale'])"},
+          {"id": "t23_normalised_profit", "text": "Purchase: normalised annual profit (owner pay at a fair market wage)", "type": "number", "unit": "GBP", "show": "buying"},
+          {"id": "t23_loan_repayments", "text": "Purchase: annual loan repayments", "type": "number", "unit": "GBP", "show": "buying"},
+          {"id": "t23_term_years", "text": "Franchise term or lease length", "type": "number", "unit": "years"},
+          {"id": "t23_owner_earnings", "text": "Annual owner earnings after a fair wage", "type": "number", "unit": "GBP"}
+        ],
+        "tests": [
+          {"id": "total_need", "formula": "price + startup + fees + working_capital", "status": "info"},
+          {"id": "own_cash_share", "formula": "own_cash / total_need", "status": "fail_if < 0.30 for franchise lending (K1); warning for any purchase"},
+          {"id": "fee_test", "formula": "fee_pct / (100 - cost_pct)", "status": "info (share of pre-fee profit taken by fees)", "test": {"fee_pct": 10, "cost_pct": 60, "expect": 0.25}},
+          {"id": "earnings_test", "formula": "price / normalised_profit", "status": "warning if the multiple is well above the sector's typical range (23.1 and 23.4 give about 1.5 to 3 times for high street and hospitality, 3 to 5 times for B2B services; rough quotes)"},
+          {"id": "debt_cover", "formula": "normalised_profit / loan_repayments", "status": "pass if >= 1.25 (rule of thumb; the lender sets its own test)"},
+          {"id": "payback", "formula": "own_cash / owner_earnings", "status": "compare with term_years; warn if payback_years > term_years"}
+        ],
+        "result": "pass, warning or fail for each line"
+      },
+      "deal_structure_rules": {
+        "type": "first_match",
+        "applies_if": "eq(start_route,'buy_business') || eq(t23_q9,'independent')",
+        "rules": [
+          {"id": "D1", "if": "eq(t23_q10,'sole_partnership')", "deal_structure": "asset_purchase", "text": "Asset purchase (there is no company to buy)."},
+          {"id": "D2", "if": "eq(t23_q10,'company') && (eq(t23_seller_keeps_assets,true) || eq(t23_big_liabilities,true))", "deal_structure": "asset_purchase", "text": "Asset purchase, taking the business, goodwill, chosen contracts, stock and equipment."},
+          {"id": "D3", "if": "eq(t23_q10,'company') && eq(t23_contracts_tied_to_company,true)", "deal_structure": "share_purchase", "text": "Share purchase, with strong warranties, indemnities, a tax covenant and a retention."},
+          {"id": "D4", "if": "eq(t23_q10,'company') && in(t23_q7,['few_or_lease','many_sites']) && eq(t23_tupe_concern,true)", "deal_structure": "share_purchase", "text": "Share purchase (employer does not change; TUPE usually does not apply), with employment due diligence."},
+          {"id": "D5", "if": "eq(t23_q10,'not_sure')", "deal_structure": "ask_sellers_accountant", "text": "Ask the seller's accountant what the legal entity is, then apply D1 to D4."}
+        ],
+        "extra_questions": [
+          {"id": "t23_seller_keeps_assets", "text": "Does the seller want to keep premises, property or other assets outside the sale?", "type": "bool", "show": "eq(t23_q10,'company')", "supplementary": true},
+          {"id": "t23_big_liabilities", "text": "Are there big unknown liabilities?", "type": "bool", "show": "eq(t23_q10,'company')", "supplementary": true},
+          {"id": "t23_contracts_tied_to_company", "text": "Are many contracts, licences, permits or customer relationships tied to the company and hard to move?", "type": "bool", "show": "eq(t23_q10,'company')", "supplementary": true},
+          {"id": "t23_tupe_concern", "text": "Are staff numbers high enough that TUPE is a concern?", "type": "bool", "show": "eq(t23_q10,'company')", "supplementary": true}
+        ],
+        "order_note": "D2 and D3 can both be true; the guide's order makes asset purchase win. Flag the conflict to the user when both are true. For a company purchase where none of the four extra answers is true, no rule matches; proposed: 'Ask an adviser: depends on liabilities and contracts'.",
+        "d_not_buying": "t23_q10 = not_buying gives no deal structure."
+      },
+      "warnings_always": [
+        "Never pay a deposit, sign heads of terms or sign a franchise agreement without a solicitor who specialises in this.",
+        "A franchisor's earnings claims, a broker's accounts and a seller's figures are all claims until you have verified them.",
+        "Buying shares means buying every liability the company has.",
+        "A franchise can be harder to sell than you expect: transfer needs the franchisor's approval and fees."
+      ],
+      "outputs": {
+        "start_route": "scratch | franchise_new | franchise_resale | buy_business (01's vocabulary): buy_assets and buy_shares both map to buy_business; the top two routes are kept as start_route_ranking",
+        "deal_structure": "asset_purchase | share_purchase | ask_sellers_accountant | none",
+        "affordability_test": "per-line pass, warning or fail"
+      },
+      "output_values": {"start_route": ["scratch", "franchise_new", "franchise_resale", "buy_business"], "deal_structure": ["asset_purchase", "share_purchase", "ask_sellers_accountant"]},
+      "feeds": "Sets start_route (switches 23.5 to 23.7 and Guide 1 treatment). The deal_structure decides which legal-check path 23.6 shows.",
+      "outcome_screen": ["Top two routes, with reasons", "Affordability result and what to fix", "Suggested deal structure (if buying)", "'Do not proceed until' list and adviser checklist", "Buttons: Show me how to do this / Add to my manual"],
+      "worked_examples": [
+        {"name": "First-time owner, £60,000 (£25,000 own), wants support", "answers": {"t23_q1": ["proven_support"], "t23_q2": "none", "t23_q3": "25k_100k", "t23_q4": "30_50", "t23_q5": false, "t23_q6": "low", "t23_q8": false, "t23_q9": "franchise_brand"}, "expect": {"routes_shown": ["scratch", "franchise_new"], "scores": {"franchise_new": 12, "scratch": 0}, "top_two": ["franchise_new", "scratch"], "knockouts": ["K4"], "note": "Guide 2026-11-20: Q5 = No, Q8 = No and Q9 = a franchise brand were added. Filter leaves scratch and new franchise only."}},
+        {"name": "Experienced chef with £300,000 buying a restaurant, seller will stay six months", "answers": {"t23_q1": ["speed"], "t23_q2": "strong", "t23_q3": "100k_500k", "t23_q4": "30_50", "t23_q5": true, "t23_q7": "few_or_lease", "t23_q8": true, "t23_q9": "independent", "t23_q10": "sole_partnership", "t23_q11": "yes"}, "expect": {"routes_shown": ["scratch", "buy_assets"], "scores": {"buy_assets": 14, "scratch": 0}, "top_two": ["buy_assets", "scratch"], "knockouts": ["K2", "K5"], "deal_structure": "asset_purchase", "rule": "D1", "note": "Franchise routes hidden by Q9; shares hidden because Q10 = sole trader. The old 'proposed filter' note is now a guide rule."}},
+        {"name": "Manager buying the family-run engineering company he works for", "answers": {"t23_q1": ["own_brand"], "t23_q2": "strong", "t23_q3": "gt500k", "t23_q4": "30_50", "t23_q5": true, "t23_q7": "many_sites", "t23_q9": "independent", "t23_q10": "company", "t23_q11": "yes", "t23_tupe_concern": true}, "expect": {"routes_shown": ["scratch", "buy_assets", "buy_shares"], "scores": {"buy_assets": 10, "buy_shares": 10, "scratch": 4}, "top_two": ["buy_assets", "buy_shares"], "deal_structure": "share_purchase", "rule": "D4", "note": "The two purchase routes tie, so both are shown and D4 chooses the share purchase (many staff, TUPE a concern)."}},
+        {"name": "Buying an existing franchised hair salon from another franchisee", "answers": {"t23_q1": ["proven_support", "speed"], "t23_q2": "some", "t23_q3": "100k_500k", "t23_q5": true, "t23_q8": true, "t23_q9": "franchise_outlet"}, "expect": {"routes_shown": ["scratch", "franchise_resale"], "scores": {"franchise_resale": 8, "scratch": 0}, "top_two": ["franchise_resale", "scratch"], "knockouts": ["K2"], "note": "Check franchisor approval, transfer fee, remaining term, lease assignment, and DBS or treatment checks (Guide 19.5)."}},
+        {"name": "Cash-poor founder wanting to buy a profitable cafe with 15% own money", "answers": {"t23_q1": ["speed"], "t23_q2": "some", "t23_q3": "25k_100k", "t23_q4": "lt30", "t23_q5": true, "t23_q9": "independent", "t23_q10": "sole_partnership", "t23_q11": "briefly"}, "expect": {"routes_shown": ["scratch", "buy_assets"], "scores": {"buy_assets": 10, "scratch": 2}, "top_two": ["buy_assets", "scratch"], "note": "Own cash under 30% costs buy_assets 2 points and is a risk on the affordability test (K1 does not apply: not a franchise). Seller stays only briefly, so no K6 and no +2."}},
+        {"name": "Not yet decided, wants support and a low risk route", "answers": {"t23_q1": ["proven_support"], "t23_q2": "none", "t23_q3": "25k_100k", "t23_q4": "30_50", "t23_q5": true, "t23_q6": "low", "t23_q9": "not_yet"}, "expect": {"routes_shown": ["scratch", "franchise_new", "franchise_resale"], "scores": {"franchise_new": 10, "franchise_resale": 4, "scratch": 0, "buy_assets": 2}, "top_two": ["franchise_new", "franchise_resale"], "note": "Corrected in v0.4 from the stage 2 prototype replay (slice-4 finding 1). Scratch and new franchise are always shown; resale and purchase routes appear only if they score 4 or more. franchise_new scores 10: support +2, no experience +2, budget +2, own cash +2, low appetite +2. franchise_resale scores 4: support +2 and full time +2 (no poor expression matches), so it is shown. buy_assets scores 2: budget +2 and full time +2, then -2 for wanting support with no experience; that is below 4, so it stays hidden. buy_shares scores 0 and stays hidden. Earlier versions said only scratch and franchise_new were shown; that counted buy_assets only."}},
+        {"name": "Fee test", "answers": {"t23_fee_pct": 10, "t23_cost_pct": 60}, "expect": {"fee_test": 0.25}}
+      ],
+      "build_notes": [
+        "The guide's examples were recomputed and given added answers on 2026-11-20 (marked '(added)' in the guide). The earlier 'reproducible: false' notes are removed.",
+        "Example 6 is not in the guide; it is added here to test the 'not yet' filter. Its arithmetic is in the example's note (corrected in v0.4: franchise_resale scores 4 and is shown).",
+        "Four supplementary questions are needed for the deal-structure rules (D2 to D4); the guide's conditions are plain English.",
+        "K1 and K3 each need a supplementary yes or no.",
+        "v0.4: the buy_assets budget fit is a positive test; the 'not_yet' route filter uses the same keys as the other targets."
+      ]
+    },
+
+    "24.2": {
+      "id": "24.2",
+      "title": "Charities, CICs and social enterprises: help me decide",
+      "guide_file": "guides/24-charities-cics-and-social-enterprises/02-charities-cics-and-social-enterprises-help-me-decide.md",
+      "source_as_at": "2026-11-19 (rule A4 revised, rule order and example 8 added, Q8 re-banded: all 2026-11-20)",
+      "style": "knock-outs K1 to K7; first-match recommendation rules in the stated order R1, R2, R11, R3 to R10, R12; additive 'what applies' A1 to A10; alternative suggestions",
+      "main_variable_names": {"t24_q1": "purpose_main", "t24_q3": "wants_charity_status", "t24_q4": "main_income", "t24_q5": "return_to_investors", "t24_q6": "control_style", "t24_q7": "pay_people", "t24_q8": "income_band_24", "t24_q9": "starting_point_24", "t24_q10": "holds_assets_or_staff"},
+      "questions": [
+        {"id": "t24_q1", "text": "What is the main purpose?", "type": "single", "options": [["A", "A charitable purpose for public benefit (for example relief of poverty, education, health, environment, community development, arts, heritage, amateur sport)"], ["B", "Benefit to a community that is real but may not be strictly charitable (for example a community shop, hub or local enterprise)"], ["C", "Benefit to the members who own it (a co-operative of workers, producers or customers)"], ["D", "Mainly profit for the owners, with some social aim"]]},
+        {"id": "t24_q2", "text": "Where will the organisation be based?", "type": "single", "options": [["ew", "England or Wales"], ["sco", "Scotland"], ["ni", "Northern Ireland"]], "prefill": "nation (eng or wal -> ew; sco; ni)", "prefill_mode": "auto"},
+        {"id": "t24_q3", "text": "Do you want to be a registered charity?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]]},
+        {"id": "t24_q4", "text": "Where will most income come from?", "type": "single", "options": [["donations_grants", "Donations and grants"], ["mix", "A mix"], ["trading", "Mostly trading (selling goods or services)"]]},
+        {"id": "t24_q5", "text": "Will anyone receive a financial return on money they put in?", "type": "single", "options": [["none", "No, none"], ["limited", "Limited interest or a capped dividend"], ["share_of_surplus", "A share of surplus to members"]]},
+        {"id": "t24_q6", "text": "How should control work?", "type": "single", "options": [["board", "A board of trustees or directors decides"], ["one_member_one_vote", "Members each get one vote"]]},
+        {"id": "t24_q7", "text": "Will anyone be paid?", "type": "single", "options": [["no_one", "No one"], ["staff", "Staff only"], ["director_trustee", "A director or trustee will be paid for their work"]]},
+        {"id": "t24_q8", "text": "Expected income in years 1 to 3", "type": "band", "options": [["lt5k", "Under £5,000"], ["5k_25k", "£5,000 to £25,000"], ["25k_40k", "£25,000 to £40,000"], ["40k_250k", "£40,000 to £250,000"], ["gt250k", "Over £250,000"]], "build_note": "Re-banded in v0.3 (2026-11-20): the old £25,000 to £250,000 band is split at £40,000 to match the independent examination threshold in the facts registry (charity_independent_exam_threshold, owned by 24.8). Assumption, not yet confirmed by the user. If 24.8 changes the figure, change the band edge and the guide text. A4 never states a figure."},
+        {"id": "t24_q9", "text": "Starting point", "type": "single", "options": [["new", "Brand new"], ["unincorporated", "An existing unincorporated group"], ["company", "An existing company"], ["trust", "An existing trust"]], "prefill": "stage and structure (new -> stage idea/researching/ready; trading_company -> company)"},
+        {"id": "t24_q10", "text": "Will the organisation hold land, employ staff, borrow, or sign contracts or leases in its own name?", "type": "bool", "prefill": "has_employees || premises_based || !eq(start_cost,'none')", "build_note": "Prefill is approximate; ask to confirm."}
+      ],
+      "effective_answers": {
+        "q3_effective": "R11 and K7 can change Q3: K7 treats 'not_sure' with a return as 'no'; R11 treats 'not_sure' or 'no' with Q1 = A as 'yes'. Define t24_q3_eff = t24_q3, then apply K7 (not_sure and Q5 in limited or share_of_surplus -> no), then R11 after R1 and R2 (the evaluation order below) so that R3 to R6 see the effective answer."
+      },
+      "knockouts": [
+        {"id": "K1", "type": "hard", "if": "eq(t24_q1,'D')", "text": "This is not a purpose-led structure. Go to Guide 3 and consider an ordinary limited company with a clear social-impact policy, or a CIC only if you will accept an asset lock and a dividend cap."},
+        {"id": "K2", "type": "hard", "if": "eq(t24_q3,'yes') && in(t24_q5,['limited','share_of_surplus'])", "text": "Conflict. A charity cannot pay a return to investors or members. Choose: drop charity status, or drop the return.", "note": "Rewritten as a positive test in v0.4 (was !eq(t24_q5,'none'), which fired for every charity answer when Q5 was unanswered; examples 5 and 6 would have shown a false conflict)."},
+        {"id": "K3", "type": "hard", "if": "eq(t24_q3,'yes') && eq(t24_q7,'director_trustee')", "text": "Do not proceed until checked. Trustees generally cannot be paid for being a trustee. Payment needs clear legal authority and the Commission's rules; it is often better to employ a non-trustee or choose a CIC. (24.6 Part D)"},
+        {"id": "K4", "type": "hard", "if": "eq(t24_q1,'C') && eq(t24_q3,'yes')", "text": "Conflict. Benefit to the members themselves is not a charitable purpose. Choose a co-operative (no charity status) or change the purpose."},
+        {"id": "K5", "type": "hard", "if": "eq(t24_q10,true) && eq(t24_q9,'unincorporated')", "text": "Incorporate first. People who sign contracts for an unincorporated group are personally liable. The recommendation will be an incorporated form."},
+        {"id": "K6", "type": "soft", "if": "eq(t24_q2,'ni')", "text": "CIO is not available yet. The recommendation will use a company limited by guarantee (charitable) or another form. All charities in Northern Ireland must register with the Charity Commission for Northern Ireland.", "verify": "Unconfirmed in 24.1's verify list."},
+        {"id": "K7", "type": "soft", "if": "eq(t24_q3,'not_sure') && in(t24_q5,['limited','share_of_surplus'])", "text": "Decide: if you want a return, you cannot be a charity. Treated as Q3 = No.", "effect": "set t24_q3_eff = 'no'", "note": "Rewritten as a positive test in v0.4 (was !eq(t24_q5,'none'))."}
+      ],
+      "recommendation_rules": {
+        "type": "first_match",
+        "evaluation_order": ["R1", "R2", "R11", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R12"],
+        "order_note": "Stated in the guide on 2026-11-20 (rule ids unchanged). R11 is evaluated straight after R1 and R2 because it sets Q3 = Yes when the purpose is charitable (Q1 = A), so R3 to R6 can then match. If R11 were last, those people would be caught earlier by R7 to R10, or reach R12 and be shown a CIC.",
+        "rules": [
+          {"id": "R1", "if": "matched('K1')", "structure_purpose_form": "not_purpose_led", "text": "Not a purpose-led body. Use Guide 3."},
+          {"id": "R2", "if": "any_matched(['K2','K3','K4'])", "structure_purpose_form": "resolve_conflict", "text": "Resolve the conflict first (shown on screen), then re-run."},
+          {"id": "R11", "if": "in(t24_q3_eff,['not_sure','no']) && eq(t24_q1,'A')", "effect": "set t24_q3_eff = 'yes' and continue to R3 to R6", "text": "Charity is likely right. Treat as Q3 = Yes and go to R3 to R6.", "suggestion_if_no": {"if": "eq(t24_q3,'no')", "text": "Show as a suggestion with a clear 'keep my choice' option (the outcome screen's 'I disagree' button) and show the CIC alternative.", "on_keep_my_choice": "set t24_q3_eff = 'no' and continue at R7"}, "note": "Evaluated third (guide 2026-11-20). For a person who answered Not sure this is a plain recommendation; for a person who answered No it is a suggestion they can decline."},
+          {"id": "R3", "if": "eq(t24_q3_eff,'yes') && eq(t24_q2,'ew') && in(t24_q9,['new','unincorporated','trust'])", "structure_purpose_form": "cio", "text": "Charitable incorporated organisation (CIO).", "guide": "24.4 Part B"},
+          {"id": "R4", "if": "eq(t24_q3_eff,'yes') && eq(t24_q2,'ew') && eq(t24_q9,'company')", "structure_purpose_form": "charitable_company", "text": "Charitable company limited by guarantee (or convert to a CIO later).", "guide": "24.4 Part C"},
+          {"id": "R5", "if": "eq(t24_q3_eff,'yes') && eq(t24_q2,'sco')", "structure_purpose_form": "scio", "text": "Scottish CIO (SCIO), which needs at least three trustees. If you have a company already, a charitable company is possible.", "guide": "24.4 Part D", "verify": "Three-trustee minimum is from 24.4's verify list."},
+          {"id": "R6", "if": "eq(t24_q3_eff,'yes') && eq(t24_q2,'ni')", "structure_purpose_form": "charitable_company", "text": "Charitable company limited by guarantee, with registration at the Charity Commission for Northern Ireland.", "guide": "24.4 Part E"},
+          {"id": "R7", "if": "eq(t24_q1,'C')", "structure_purpose_form": "co_operative_society", "text": "Co-operative society (members' benefit).", "guide": "24.5"},
+          {"id": "R8", "if": "eq(t24_q6,'one_member_one_vote') && eq(t24_q1,'B')", "structure_purpose_form": "community_benefit_society", "text": "Community benefit society.", "guide": "24.5"},
+          {"id": "R9", "if": "eq(t24_q5,'limited')", "structure_purpose_form": "cic_shares_or_cbs", "text": "CIC limited by shares if the investors will be a small group; community benefit society with withdrawable shares if many local people will invest.", "guide": "24.3 or 24.5", "build_note": "Ask 'a few investors or many local people?' as a supplementary question (t24_investor_scale) to choose between the two. Until it is answered, 02 v0.4 keeps cic_shares_or_cbs and includes 24.3 and 24.5 together.", "supplementary_question": {"id": "t24_investor_scale", "text": "Will the investors be a small group or many local people?", "type": "single", "options": [["small_group", "A small group"], ["many_local", "Many local people"]]}},
+          {"id": "R10", "if": "eq(t24_q1,'B') && eq(t24_q5,'none')", "structure_purpose_form": "cic_guarantee", "text": "CIC limited by guarantee.", "guide": "24.3"},
+          {"id": "R12", "if": "true", "structure_purpose_form": "cic_guarantee", "text": "CIC limited by guarantee."}
+        ],
+        "gaps_and_notes": [
+          "R5 and R6 do not branch on Q9 (existing company), as R3 and R4 do. Treated as written.",
+          "A Q3 = Yes answer with Q9 = 'company' in Scotland gets R5 (SCIO) by order, although the guide says a charitable company is possible. Show the alternative.",
+          "K5 (incorporate first) does not change the recommendation by itself; it adds a warning and, for 'unincorporated', excludes any unincorporated form from the alternatives."
+        ]
+      },
+      "alternatives": [
+        {"id": "ALT1", "if": "eq(t24_q8,'lt5k') && eq(t24_q10,false)", "text": "Very small and temporary: an unincorporated association or a simple club is legal, but warn that members are personally liable. A CIO (England and Wales) can be registered even with income under £5,000 and is only slightly more work.", "verify": "The £5,000 charity registration threshold is owned by 24.4."},
+        {"id": "ALT2", "if": "eq(t24_q3_eff,'yes') && eq(t24_q4,'trading')", "text": "A charity that wants to trade a lot: the charity plus a trading subsidiary (24.7 Part D). The subsidiary may itself be a CIC or an ordinary company.", "output": "needs_trading_arm = yes"},
+        {"id": "ALT3", "if": "eq(t24_q1,'B') && in(t24_q5,['limited','share_of_surplus'])", "text": "A social enterprise wanting outside investors and the ability to leave the sector later: an ordinary company with a social purpose in its articles, not a CIC. Discuss with an adviser.", "build_note": "The guide's wording ('wanting outside investors AND the ability to leave the sector later') has no matching question; shown as a text suggestion when a return is wanted (proposed). Positive test since v0.4 (was !eq(t24_q5,'none'))."},
+        {"id": "ALT_R11_DECLINED", "if": "R11 applied and the person answered Q3 = No", "text": "Show the CIC alternative next to the charity suggestion (guide 2026-11-20): a CIC limited by guarantee is the usual non-charity choice for this purpose."}
+      ],
+      "what_applies": {
+        "type": "additive",
+        "items": [
+          {"id": "A1", "if": "in(t24_q4,['trading','mix']) && eq(t24_q3_eff,'yes')", "adds": "Primary purpose trading, small trading exemption and trading subsidiary", "guides": ["24.7"]},
+          {"id": "A2", "if": "in(t24_q7,['staff','director_trustee'])", "adds": "Employment, payroll and pension, and payment of directors or trustees", "guides": ["16", "24.6"]},
+          {"id": "A3", "if": "eq(t24_q5,'limited') && in(structure_purpose_form,['cic_shares_or_cbs','cic_shares','cic_guarantee','community_benefit_society','co_operative_society'])", "adds": "Share offer, dividend cap, community shares", "guides": ["24.3", "24.5"]},
+          {"id": "A4", "if": "in(t24_q8,['25k_40k','40k_250k','gt250k'])", "adds": "Accounts, annual reporting and the accounts-scrutiny route (24.8). The tool does not decide whether an independent examination or an audit is needed: it shows the 24.8 thresholds and asks the user to check their expected income against them.", "guides": ["24.8"], "note": "Revised 2026-11-20; band edges updated in v0.3. Threshold figures come from the facts registry (24.8 owns them); this rule must not state a figure itself. The 40k edge is the examination threshold; the audit threshold is above the top band edge, so 24.8 covers it."},
+          {"id": "A5", "if": "eq(t24_q2,'sco')", "adds": "OSCR registration and Scottish charity rules", "guides": ["24.4"]},
+          {"id": "A6", "if": "eq(t24_q2,'ni')", "adds": "Charity Commission for Northern Ireland registration", "guides": ["24.4"]},
+          {"id": "A7", "if": "in(t24_q4,['donations_grants','mix'])", "adds": "Grants, Gift Aid and fundraising rules", "guides": ["24.7"]},
+          {"id": "A8", "if": "eq(t24_q10,true)", "adds": "Insurance, premises and leases, contracts", "guides": ["7", "17", "11"]},
+          {"id": "A9", "if": "in(t24_q9,['company','trust','unincorporated'])", "adds": "Conversion", "guides": ["24.4", "24.8"]},
+          {"id": "A10", "if": "true", "adds": "Governance, bank account, reporting calendar and data protection", "guides": ["24.6", "24.8", "12.3"]}
+        ],
+        "note": "A1 and A3 say 'AND charity' / 'AND CIC or society' in the guide; coded against the effective charity answer and the recommended form. A3 also accepts cic_shares (02 v0.4) alongside cic_shares_or_cbs."
+      },
+      "outputs": {
+        "structure_purpose_form": "cio | scio | charitable_company | co_operative_society | community_benefit_society | cic_shares_or_cbs | cic_guarantee | not_purpose_led | resolve_conflict",
+        "needs_trading_arm": "yes | no (set by ALT2)",
+        "applies_24": "matched A rules",
+        "r11_suggestion_shown": "true when R11 changed a 'No' to 'Yes' (so the screen shows the 'keep my choice' option); proposed variable"
+      },
+      "output_values": {"structure_purpose_form": ["cio", "scio", "charitable_company", "co_operative_society", "community_benefit_society", "cic_shares_or_cbs", "cic_guarantee", "not_purpose_led", "resolve_conflict"], "needs_trading_arm": ["yes", "no"]},
+      "feeds": "Sets structure_purpose_form, which selects 24.3, 24.4 or 24.5. needs_trading_arm adds 24.7 Part D. 05 and the 06-guide-24-addendum.json already list these outputs. The value list was reconciled with 02-structure-decision.json in v0.4 of that file.",
+      "outcome_screen": ["Recommended structure (and one alternative), with a plain-English reason", "Conflicts to resolve (from the knock-out checks), if any", "'What applies' list with links to the right guide files", "Costs and timescales (24.1 Part 4 and the how-to)", "Buttons: Show me how to set this up / Add to my manual / I disagree: let me choose another"],
+      "worked_examples": [
+        {"name": "Community food bank, England", "answers": {"t24_q1": "A", "t24_q2": "ew", "t24_q3": "yes", "t24_q4": "donations_grants", "t24_q5": "none", "t24_q6": "board", "t24_q7": "staff", "t24_q8": "40k_250k", "t24_q9": "new", "t24_q10": true}, "expect": {"structure_purpose_form": "cio", "rule": "R3", "applies": ["A2", "A4", "A7", "A8", "A10"], "note": "A1 needs trading income; this example is donations and grants, so A1 does not match. Q8 band changed from 25k_250k to 40k_250k in v0.3; the matched rules are unchanged."}},
+        {"name": "Repair cafe, Wales, no charity status", "answers": {"t24_q1": "B", "t24_q2": "ew", "t24_q3": "no", "t24_q4": "trading", "t24_q5": "none", "t24_q7": "staff", "t24_q8": "40k_250k", "t24_q10": true}, "expect": {"structure_purpose_form": "cic_guarantee", "rule": "R10", "applies": ["A2", "A4", "A8", "A10"], "note": "Q10 = Yes added for A8 (the guide lists A8). Q8 band changed from 25k_250k to 40k_250k in v0.3."}},
+        {"name": "Village shop, community shares", "answers": {"t24_q1": "B", "t24_q3": "no", "t24_q4": "trading", "t24_q5": "limited", "t24_q6": "one_member_one_vote", "t24_q8": "gt250k", "t24_q10": true}, "expect": {"structure_purpose_form": "community_benefit_society", "rule": "R8", "applies": ["A3", "A4", "A8", "A10"], "note": "The guide lists A2, which needs staff or a paid director; Q7 is not given."}},
+        {"name": "Charity wanting a social investor", "answers": {"t24_q3": "yes", "t24_q5": "limited"}, "expect": {"knockouts": ["K2"], "structure_purpose_form": "resolve_conflict", "rule": "R2"}},
+        {"name": "Scottish youth project", "answers": {"t24_q1": "A", "t24_q2": "sco", "t24_q3": "yes", "t24_q8": "5k_25k", "t24_q10": true}, "expect": {"structure_purpose_form": "scio", "rule": "R5", "applies": ["A5", "A8", "A10"], "note": "The guide also lists A7 (grant income); Q4 is not given. Q5 is unanswered, so K2 must not fire (v0.4 positive test)."}},
+        {"name": "Northern Ireland arts group", "answers": {"t24_q2": "ni", "t24_q3": "yes", "t24_q10": true, "t24_q7": "staff"}, "expect": {"knockouts": ["K6"], "structure_purpose_form": "charitable_company", "rule": "R6", "applies": ["A2", "A6", "A8", "A10"]}},
+        {"name": "Co-operative of five designers, Wales", "answers": {"t24_q1": "C", "t24_q2": "ew", "t24_q3": "no", "t24_q5": "share_of_surplus", "t24_q6": "one_member_one_vote"}, "expect": {"structure_purpose_form": "co_operative_society", "rule": "R7", "applies": ["A10"], "note": "R9 does not fire first because R7 is earlier."}},
+        {"name": "Local environment group, England, not sure about charity status, no return, no land or staff", "answers": {"t24_q1": "A", "t24_q2": "ew", "t24_q3": "not_sure", "t24_q5": "none", "t24_q9": "new", "t24_q10": false}, "expect": {"knockouts": [], "structure_purpose_form": "cio", "rule": "R11 then R3", "note": "Guide example 8 (2026-11-20). No knock-outs (K7 needs a return). R11 is evaluated before R3, so charity is likely right: Q3 is treated as Yes and R3 gives a CIO. If R11 had come after R7 to R10, this group could have been sent to R12 and shown a CIC."}},
+        {"name": "Charitable purpose, person said No to charity status (R11 as a declinable suggestion)", "answers": {"t24_q1": "A", "t24_q2": "ew", "t24_q3": "no", "t24_q9": "new"}, "expect": {"structure_purpose_form": "cio", "r11_suggestion_shown": true, "alternatives": ["ALT_R11_DECLINED"], "note": "R11 flips Q3 to Yes before R3, shown as a suggestion with a 'keep my choice' option and the CIC alternative. If the person keeps their choice, t24_q3_eff = no and the flow continues at R7 (no match here), then R12: CIC limited by guarantee."}},
+        {"name": "Band edge check, income between £25,000 and £40,000", "answers": {"t24_q1": "B", "t24_q3": "no", "t24_q5": "none", "t24_q8": "25k_40k"}, "expect": {"structure_purpose_form": "cic_guarantee", "rule": "R10", "applies": ["A4", "A10"], "note": "Added in v0.3. The new middle band still triggers A4 (check 24.8), because the examination threshold sits at its upper edge and the thresholds are not decided by this tool."}}
+      ],
+      "build_notes": [
+        "R11 is evaluated as a pre-step after R1 and R2 (guide 2026-11-20); it is not unreachable any more because the order is stated. The engine must follow evaluation_order, not the array order of the rules.",
+        "R11 for a 'No' answer must be presented as a suggestion the person can decline (the 'I disagree' button); for 'Not sure' it is a plain recommendation.",
+        "Worked examples 3, 5 and 6 list A rules that need answers the example does not state (see each note); the engine's output is correct once the answers are added.",
+        "The A4 revision means the tool never states a threshold. The facts registry holds 24.8's thresholds.",
+        "Q8 now has five bands (v0.3). The questionnaire variable income_band_24 in 01 v0.3 matches: lt5k, 5k_25k, 25k_40k, 40k_250k, gt250k. The re-band is an assumption the user has not confirmed.",
+        "v0.4: K2, K7 and ALT3 test Q5 with in(...,['limited','share_of_surplus']) instead of !eq(...,'none'), so an unanswered Q5 no longer makes a conflict."
+      ]
+    }
+  }
+}

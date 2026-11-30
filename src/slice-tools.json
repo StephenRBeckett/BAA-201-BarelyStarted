@@ -1,0 +1,159 @@
+{
+  "note": "Slice data: tools 1.2, 3.2 and 11.2 transcribed from 07-tools-a v0.2, 02-structure-decision v0.4 (tool_3_2) and 07-tools-b v0.3. Prose-only fields (outcome screens, build notes) are left out; everything the engine reads is kept as in the source.",
+  "facts": {
+    "subscription_regime_date": {"value": "January 2027 (announced; regulations awaited)", "as_at": "2026-11-21"}
+  },
+  "tools": {
+    "1.2": {
+      "id": "1.2",
+      "title": "Idea and viability: help me decide",
+      "questions": [
+        {"id": "t1_q1", "area": "customers", "text": "Customer clarity: can you describe your ideal customer specifically (who, where, what problem)?", "type": "single", "options": [["0", "\"Everyone\", or not sure"], ["2", "A rough idea"], ["4", "A specific profile, based on conversations"]], "fix_with": ["1.3"]},
+        {"id": "t1_q2", "area": "customers", "text": "Customer conversations: how many potential customers (not friends or family) have you spoken to about their problem?", "type": "single", "options": [["0", "None"], ["2", "1 to 9"], ["4", "10 or more"]], "fix_with": ["1.3"]},
+        {"id": "t1_q3", "area": "customers", "text": "Evidence of demand: what proof is there that people want this?", "type": "single", "options": [["0", "None"], ["2", "Survey answers, interest, or competitors are busy"], ["4", "Strangers have paid, pre-ordered or committed"]], "fix_with": ["1.3", "1.6"]},
+        {"id": "t1_q4", "area": "customers", "text": "Market size and reach: are there enough buyers you can actually reach?", "type": "single", "options": [["0", "Not sure"], ["2", "Probably, not measured"], ["4", "Estimated from data and I know how to reach them"]], "fix_with": ["1.3"]},
+        {"id": "t1_q5", "area": "competitors", "text": "Competitor knowledge: do you know who your direct and indirect competitors are and what they charge?", "type": "single", "options": [["0", "No"], ["2", "Some"], ["4", "Mapped at least 5, with prices and weaknesses"]], "fix_with": ["1.4"]},
+        {"id": "t1_q6", "area": "competitors", "text": "Difference (USP): can you say in one sentence why customers would choose you?", "type": "single", "options": [["0", "No"], ["2", "Vague"], ["4", "Clear, specific and customers agree"]], "fix_with": ["1.4"]},
+        {"id": "t1_q7", "area": "pricing", "text": "Pricing: do you know what you will charge, and have you checked customers will pay it?", "type": "single", "options": [["0", "No"], ["2", "Rough price, untested"], ["4", "Priced from costs and market, and tested"]], "fix_with": ["1.5"]},
+        {"id": "t1_q8", "area": "pricing", "text": "Profit per sale: do you know your cost per sale and the margin?", "type": "single", "options": [["0", "No"], ["2", "Rough idea"], ["4", "Calculated, with a margin that works"]], "fix_with": ["1.5"]},
+        {"id": "t1_q9", "area": "test", "text": "Staying power: can you cover living costs and losses for at least 6 months without profit?", "type": "single", "options": [["0", "No"], ["2", "3 to 6 months"], ["4", "More than 6 months, or I have other income"]], "fix_with": ["1.6", "2.4"]},
+        {"id": "t1_q10", "area": "test", "text": "Your fit: do you have the skills, time and commitment, and have you tried the work?", "type": "single", "options": [["0", "Not really"], ["2", "Mostly"], ["4", "Yes, with experience or a trial"]], "fix_with": ["1.6"]},
+        {"id": "t1_spend", "text": "Do you plan to spend more than you can afford to lose (for example a lease, stock, borrowing)?", "type": "bool", "show": "eq(t1_q3,'0')", "supplementary": true}
+      ],
+      "scored_questions": ["t1_q1", "t1_q2", "t1_q3", "t1_q4", "t1_q5", "t1_q6", "t1_q7", "t1_q8", "t1_q9", "t1_q10"],
+      "verdict_bands": [
+        {"min": 30, "max": 40, "verdict": "ready_to_plan", "label": "Ready to plan", "next": "Go to Guide 2 (Business planning). Keep testing the lowest areas."},
+        {"min": 18, "max": 29, "verdict": "test_further", "label": "Test further", "next": "Work on every question scoring 0 or 2. Run a cheap test (1.6) before spending significant money."},
+        {"min": 0, "max": 17, "verdict": "rethink", "label": "Rethink", "next": "Do 1.3 and 1.4 first. Consider changing the customer, offer or price. Do not borrow or sign leases yet."}
+      ],
+      "overrides": [
+        {"id": "O1", "if": "eq(t1_q3,'0') && t1_spend", "effect": "cap_verdict", "cap": "test_further", "note": "Verdict is capped at Test further, whatever the total."},
+        {"id": "O2", "if": "eq(t1_q8,'0') && eq(t1_q7,'0')", "effect": "cap_verdict", "cap": "rethink", "note": "Verdict is capped at Rethink until price and costs are worked out."},
+        {"id": "O3", "if": "eq(t1_q9,'0')", "effect": "warn", "text": "You may not be able to survive the early months. Consider starting part-time or building savings first."},
+        {"id": "O4", "if": "eq(t1_q2,'0')", "effect": "warn", "text": "Talk to potential customers before building anything."}
+      ],
+      "cap_order": ["rethink", "test_further", "ready_to_plan"],
+      "warnings_always": [
+        "Friends and family are not evidence of demand. Strangers paying is.",
+        "A high score on enthusiasm but a low score on customers and profit is the most common pattern in failed start-ups.",
+        "Avoid committing to leases, stock, long contracts or borrowing before you have real evidence.",
+        "Check whether your idea needs licences, insurance or permissions early (Guides 5 and 7), as they can change the costs."
+      ],
+      "worked_examples": [
+        {"name": "Mobile dog groomer", "answers": {"t1_q1": "4", "t1_q2": "4", "t1_q3": "4", "t1_q4": "2", "t1_q5": "4", "t1_q6": "2", "t1_q7": "2", "t1_q8": "2", "t1_q9": "2", "t1_q10": "4"}, "expect": {"viability_score": 30, "viability_verdict": "ready_to_plan"}},
+        {"name": "Eco homeware online shop idea", "answers": {"t1_q1": "2", "t1_q2": "0", "t1_q3": "0", "t1_q4": "0", "t1_q5": "2", "t1_q6": "2", "t1_q7": "0", "t1_q8": "0", "t1_q9": "2", "t1_q10": "2"}, "expect": {"viability_score": 10, "viability_verdict": "rethink", "warnings": ["O4"]}},
+        {"name": "Freelance bookkeeper", "answers": {"t1_q1": "2", "t1_q2": "2", "t1_q3": "2", "t1_q4": "2", "t1_q5": "2", "t1_q6": "2", "t1_q7": "2", "t1_q8": "2", "t1_q9": "4", "t1_q10": "4"}, "expect": {"viability_score": 24, "viability_verdict": "test_further"}},
+        {"name": "Cafe with a lease and no evidence beyond friends", "answers": {"t1_q1": "4", "t1_q2": "2", "t1_q3": "0", "t1_spend": true, "t1_q4": "4", "t1_q5": "4", "t1_q6": "4", "t1_q7": "4", "t1_q8": "4", "t1_q9": "4", "t1_q10": "4"}, "expect": {"viability_score": 34, "viability_verdict": "test_further"}}
+      ]
+    },
+
+    "3.2": {
+      "id": "3.2",
+      "title": "Help me choose a legal structure",
+      "structures": ["sole_trader", "partnership", "llp", "company"],
+      "structure_labels": {"sole_trader": "Sole trader", "partnership": "Partnership", "llp": "Limited liability partnership (LLP)", "company": "Limited company"},
+      "questions": [
+        {"id": "q3_2_q1", "text": "Will anyone else own part of the business with you?", "type": "single", "options": [["just_me", "Just me"], ["with_others", "Me plus one or more partners or co-owners"]]},
+        {"id": "q3_2_q2", "text": "If something went wrong (a customer claim, a debt, a lawsuit), how serious could it be?", "type": "single", "options": [["low", "Low (small jobs, low-value, little risk)"], ["medium", "Medium"], ["high", "High (advice, construction or physical work, products, large contracts, borrowing, leasing)"]]},
+        {"id": "q3_2_q3", "text": "How much profit (after costs) do you expect in your first two years?", "type": "single", "options": [["lt12570", "Under £12,570"], ["12570_30000", "£12,570 to £30,000"], ["30000_50000", "£30,000 to £50,000"], ["gt50000", "Over £50,000"], ["not_sure", "Not sure"]]},
+        {"id": "q3_2_q4", "text": "Will you need to take most of the profit out to live on?", "type": "single", "options": [["most", "Yes, most of it"], ["some", "Some, leaving some in the business"], ["leave", "No, I'll leave most in"]]},
+        {"id": "q3_2_q5", "text": "Will customers or contracts require you to be a limited company?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]]},
+        {"id": "q3_2_q6", "text": "Do you plan to bring in investors, shareholders, or sell the business one day?", "type": "single", "options": [["yes", "Yes"], ["maybe", "Maybe"], ["no", "No"]]},
+        {"id": "q3_2_q7", "text": "How do you feel about admin and paying for an accountant?", "type": "single", "options": [["simplest", "Keep it as simple as possible"], ["fine", "Fine with some admin and an accountant"]]},
+        {"id": "q3_2_q8", "text": "How important is it that your name, home address and accounts are not public?", "type": "single", "options": [["very", "Very important"], ["not", "Not important"]]},
+        {"id": "q3_2_q9", "text": "Are you in a regulated profession (for example solicitors, accountants, architects, financial advisers)?", "type": "single", "options": [["yes", "Yes"], ["no", "No"]]},
+        {"id": "q3_2_q10", "text": "Are you already trading?", "type": "single", "options": [["no", "No, starting fresh"], ["sole", "Yes, as a sole trader"], ["partnership", "Yes, as a partnership"]]}
+      ],
+      "hard_rules": [
+        {"if": "q3_2_q1 == 'just_me'", "remove": ["partnership", "llp"]},
+        {"if": "q3_2_q1 == 'with_others'", "remove": ["sole_trader"]},
+        {"if": "q3_2_q5 == 'yes'", "remove": ["sole_trader", "partnership", "llp"], "note": "unless the customer accepts them; recommend limited company"},
+        {"if": "q3_2_q9 == 'yes'", "flag": "Check your professional body's rules on which structures are allowed."},
+        {"if": "q3_2_q10 == 'sole'", "note": "Link to 'Switching from sole trader to limited company' in 3.6."}
+      ],
+      "scoring": {
+        "q3_2_q2": {"low": [2, 2, 1, 0], "medium": [1, 0, 1, 2], "high": [-1, -2, 2, 3]},
+        "q3_2_q3": {"lt12570": [2, 1, 0, -1], "12570_30000": [1, 1, 0, 0], "30000_50000": [0, 0, 1, 1], "gt50000": [-1, -1, 1, 2], "not_sure": [1, 1, 0, 0]},
+        "q3_2_q4": {"most": [1, 1, 1, -1], "some": [0, 0, 0, 1], "leave": [-1, -1, 0, 2]},
+        "q3_2_q6": {"yes": [-2, -1, 0, 3], "maybe": [0, 0, 0, 1], "no": [0, 0, 0, 0]},
+        "q3_2_q7": {"simplest": [2, 1, -1, -1], "fine": [0, 0, 1, 1]},
+        "q3_2_q8": {"very": [2, 2, -1, -1], "not": [0, 0, 0, 0]},
+        "column_order": ["sole_trader", "partnership", "llp", "company"]
+      },
+      "tie_breakers": [
+        "Sole trader (if available) over Limited company when profit is low and risk is low.",
+        "Limited company over LLP unless Q9 indicates a professional firm.",
+        "Otherwise ask the user to choose."
+      ],
+      "warnings": [
+        {"if": "q3_2_q3 == 'gt50000' && q3_2_q4 == 'leave'", "text": "A limited company may save tax at your level, but costs and admin are higher. Get an accountant to model it."},
+        {"if": "q3_2_q2 == 'high' && in(recommended,['sole_trader','partnership'])", "text": "Your personal assets would be exposed. Consider a limited company or LLP, and check insurance (Guide 7)."},
+        {"if": "q3_2_q1 == 'with_others' && recommended == 'partnership'", "text": "Each partner is personally liable for everything. Get a written agreement (Guide 20)."},
+        {"if": "q3_2_q3 == 'lt12570' && recommended == 'company'", "text": "At low profit the extra admin and accountancy cost may outweigh any benefit."},
+        {"if": "q3_2_q9 == 'yes'", "text": "Check your professional body's rules."},
+        {"if": "recommended == 'llp' || runner_up == 'llp'", "text": "LLP members are usually taxed as self-employed, but a member can be taxed as an employee (PAYE and employer National Insurance) if all three salaried member tests are met. Test each member before you rely on self-employed treatment, and retest each year. See Guide 20.6 Step 3 for the full explanation and Guide 3.5 Step 6 for the short version."}
+      ],
+      "worked_examples": [
+        {"name": "Freelance designer", "answers": {"q3_2_q1": "just_me", "q3_2_q2": "low", "q3_2_q3": "12570_30000", "q3_2_q4": "most", "q3_2_q6": "no", "q3_2_q7": "simplest", "q3_2_q8": "not"}, "expect": {"recommended": "sole_trader", "scores": {"sole_trader": 6, "company": -2}}},
+        {"name": "Builder", "answers": {"q3_2_q1": "just_me", "q3_2_q2": "high", "q3_2_q3": "gt50000", "q3_2_q4": "some", "q3_2_q6": "maybe", "q3_2_q7": "fine"}, "expect": {"recommended": "company", "scores": {"company": 8, "sole_trader": -2}}},
+        {"name": "Two friends, consultancy", "answers": {"q3_2_q1": "with_others", "q3_2_q2": "medium", "q3_2_q3": "30000_50000", "q3_2_q4": "some", "q3_2_q6": "maybe", "q3_2_q7": "fine"}, "expect": {"recommended": "company", "runner_up": "llp", "scores": {"company": 6, "llp": 3, "partnership": 0}, "warning_contains": ["salaried member"]}}
+      ]
+    },
+
+    "11.2": {
+      "id": "11.2",
+      "title": "Customer paperwork: help me decide",
+      "questions": [
+        {"id": "t11_q1", "text": "Who are your customers?", "type": "multi", "options": [["individuals", "Individuals (consumers)"], ["businesses", "Businesses"], ["public_bodies", "Public bodies"]]},
+        {"id": "t11_q2", "text": "What do you supply?", "type": "multi", "options": [["services", "Services"], ["goods", "Physical goods"], ["digital", "Digital content or software"]]},
+        {"id": "t11_q3", "text": "How do customers order? (tick all)", "type": "multi", "options": [["premises", "In person at my premises"], ["customer_site", "At the customer's home or workplace"], ["online", "Online"], ["phone_email", "Phone or email"], ["social", "Social media or messaging"]]},
+        {"id": "t11_q4", "text": "Do you quote or estimate before the work or sale?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["sometimes", "Sometimes"]]},
+        {"id": "t11_q5", "text": "Do you take deposits or stage payments?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]]},
+        {"id": "t11_q6", "text": "Is the work or order made to the customer's specification (bespoke or personalised)?", "type": "bool"},
+        {"id": "t11_q7", "text": "Do you offer subscriptions, memberships, auto-renewing contracts or free trials?", "type": "bool"},
+        {"id": "t11_q8", "text": "Typical job or contract value", "type": "band", "options": [["lt500", "Under £500"], ["500_5k", "£500 to £5,000"], ["5k_50k", "£5,000 to £50,000"], ["gt50k", "Over £50,000"]]},
+        {"id": "t11_q9", "text": "Is the work long-term, ongoing or high-risk (large sums, safety, advice, data)?", "type": "bool"},
+        {"id": "t11_q10", "text": "Do you use subcontractors, suppliers or partners on customer work?", "type": "bool"},
+        {"id": "t11_q11", "text": "Do you work under a regulator or trade body that sets customer terms or complaints schemes?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]]},
+        {"id": "t11_q12", "text": "Do you collect personal data from customers?", "type": "bool"}
+      ],
+      "rules": [
+        {"id": "R1", "if": "in(t11_q4,['yes','sometimes'])", "list": "must", "code": "quote_template", "text": "A quote or estimate template with scope, price, VAT, validity and deposit terms", "guide": "11.3", "effort": "quick", "output_code": "quotes"},
+        {"id": "R2", "if": "eq(t11_q5,'yes')", "list": "must", "code": "deposit_terms", "text": "Written deposit and stage-payment terms, and a refund position", "guide": "11.3", "effort": "quick", "output_code": "quotes"},
+        {"id": "R3", "if": "has(t11_q1,'individuals')", "list": "must", "code": "consumer_terms", "text": "Consumer terms and conditions, with statutory rights respected", "guide": "11.4", "effort": "medium", "output_code": "consumer_terms"},
+        {"id": "R3b", "if": "has(t11_q1,'individuals')", "list": "must", "code": "complaints_process_consumers", "text": "Complaints process", "guide": "11.7", "effort": "quick", "dedupe_with": "R_always_complaints"},
+        {"id": "R4", "if": "any(t11_q1,['businesses','public_bodies'])", "list": "must", "code": "business_terms", "text": "Business terms or contract", "guide": "11.5", "effort": "medium to specialist", "output_code": "business_terms"},
+        {"id": "R5", "if": "any(t11_q3,['online','phone_email','social','customer_site']) && has(t11_q1,'individuals')", "list": "must", "code": "distance_cancellation", "text": "Pre-contract information and the 14-day cancellation process, including a cancellation notice template", "guide": "11.6", "effort": "medium", "output_code": "distance_subscriptions"},
+        {"id": "R6", "if": "has(t11_q3,'online') && has(t11_q2,'digital')", "list": "must", "code": "digital_content_rules", "text": "Digital-content rules and the digital content waiver wording, checked against current rules", "guide": "11.6", "effort": "medium", "output_code": "distance_subscriptions", "verify": true},
+        {"id": "R7", "if": "eq(t11_q7,true) && has(t11_q1,'individuals')", "list": "must", "code": "subscription_terms", "text": "Subscription terms, clear price, renewal and cancellation information and processes, and a plan for the new subscription regime (date: {{subscription_regime_date}})", "guide": "11.6", "effort": "medium", "output_code": "distance_subscriptions", "fact_refs": ["subscription_regime_date"]},
+        {"id": "R8", "if": "eq(t11_q6,true) && has(t11_q1,'individuals') && any(t11_q3,['online','phone_email','social','customer_site'])", "list": "must", "code": "bespoke_goods_wording", "text": "Bespoke-goods exception wording in your pre-contract information (the 14-day right to cancel often does not apply to personalised goods; check)", "guide": "11.6", "effort": "medium", "output_code": "distance_subscriptions"},
+        {"id": "R8b", "if": "eq(t11_q6,true) && has(t11_q1,'individuals')", "list": "strongly_recommended", "code": "design_approval", "text": "Clear customer approval of the design or specification before work starts", "guide": "11.3", "effort": "quick", "output_code": "quotes"},
+        {"id": "R8c", "if": "eq(t11_q8,'500_5k')", "list": "strongly_recommended", "code": "signed_work_order", "text": "A signed work order, or written acceptance of your quote, before work starts", "guide": "11.3", "effort": "quick", "output_code": "quotes"},
+        {"id": "R9", "if": "in(t11_q8,['5k_50k','gt50k'])", "list": "strongly_recommended", "code": "signed_contract", "text": "A signed written contract; solicitor review of terms", "guide": "11.5, 11.8", "effort": "medium to specialist", "output_code": "business_terms", "replaced_by": "R10 when both match"},
+        {"id": "R10", "if": "eq(t11_q8,'gt50k') || eq(t11_q9,true)", "list": "strongly_recommended", "code": "bespoke_contract", "text": "Bespoke contract drafted or reviewed by a solicitor; liability limits aligned with insurance", "guide": "Guide 7", "effort": "specialist", "output_code": "business_terms"},
+        {"id": "R11", "if": "eq(t11_q9,true)", "list": "strongly_recommended", "code": "scope_change_acceptance_liability", "text": "Clear scope, change-control, acceptance and liability clauses; disclaimers and professional indemnity alignment", "guide": "11.5, 7.4", "effort": "specialist", "output_code": "business_terms"},
+        {"id": "R12", "if": "eq(t11_q10,true)", "list": "strongly_recommended", "code": "subcontractor_agreements", "text": "Subcontractor agreements and clarity on who is liable to the customer", "guide": "11.5", "effort": "medium", "output_code": "business_terms"},
+        {"id": "R13", "if": "in(t11_q11,['yes','not_sure'])", "list": "must", "code": "regulator_terms_check", "text": "Check regulator or trade body customer terms and redress schemes before finalising your own terms", "guide": "5.7", "effort": "medium"},
+        {"id": "R14", "if": "eq(t11_q12,true)", "list": "must", "code": "privacy_notice", "text": "Privacy notice and lawful basis; reference it in your terms", "guide": "12", "effort": "medium"},
+        {"id": "R_always_complaints", "if": "true", "list": "must", "code": "complaints_process", "text": "A complaints process and refund approach", "guide": "11.7", "effort": "quick"},
+        {"id": "R_always_pack", "if": "true", "list": "must", "code": "paperwork_pack", "text": "A paperwork pack and records routine", "guide": "11.8", "effort": "medium"},
+        {"id": "R_always_review", "if": "true", "list": "strongly_recommended", "code": "annual_review_date", "text": "An annual review date", "effort": "quick"},
+        {"id": "R15", "if": "has(t11_q2,'goods') && has(t11_q1,'individuals')", "list": "strongly_recommended", "code": "returns_faulty_goods", "text": "Returns and faulty-goods procedure that follows the 30-day right to reject and repair or replace rules", "guide": "11.4", "effort": "medium", "output_code": "consumer_terms"}
+      ],
+      "warnings_always": [
+        "A consumer cannot be made to give up their statutory rights; clauses that try to are not binding.",
+        "Do not copy another business's terms; they may infringe copyright and will not match what you do.",
+        "Terms only bind a customer if they had a fair chance to see them before agreeing (for example a link at checkout, not buried after payment).",
+        "If you advertise prices, include any compulsory fees upfront; hidden extras can breach the new unfair-practices rules.",
+        "Your terms must match your insurance cover and, if you are a regulated business, your regulator's rules."
+      ],
+      "worked_examples": [
+        {"name": "Gardener serving local households", "answers": {"t11_q1": ["individuals"], "t11_q2": ["services"], "t11_q3": ["customer_site", "phone_email"], "t11_q4": "yes", "t11_q5": "yes", "t11_q6": false, "t11_q8": "500_5k", "t11_q12": true}, "expect": {"must": ["quote_template", "deposit_terms", "consumer_terms", "distance_cancellation", "privacy_notice", "complaints_process", "paperwork_pack"], "strongly_recommended": ["signed_work_order", "annual_review_date"], "paperwork_list": ["quotes", "consumer_terms", "distance_subscriptions"]}},
+        {"name": "Online shop selling personalised mugs", "answers": {"t11_q1": ["individuals"], "t11_q2": ["goods"], "t11_q3": ["online"], "t11_q6": true, "t11_q12": true}, "expect": {"must": ["consumer_terms", "distance_cancellation", "bespoke_goods_wording", "privacy_notice", "complaints_process", "paperwork_pack"], "strongly_recommended": ["design_approval", "returns_faulty_goods", "annual_review_date"]}},
+        {"name": "Freelance web designer, £3,000 projects", "answers": {"t11_q1": ["businesses"], "t11_q2": ["services", "digital"], "t11_q3": ["phone_email"], "t11_q4": "yes", "t11_q5": "yes", "t11_q8": "500_5k", "t11_q9": false, "t11_q12": true}, "expect": {"must": ["quote_template", "deposit_terms", "business_terms", "privacy_notice", "complaints_process", "paperwork_pack"], "strongly_recommended": ["signed_work_order", "annual_review_date"]}},
+        {"name": "Gym with monthly memberships", "answers": {"t11_q1": ["individuals"], "t11_q2": ["services"], "t11_q3": ["premises", "online"], "t11_q7": true, "t11_q8": "lt500", "t11_q12": true}, "expect": {"must": ["consumer_terms", "distance_cancellation", "subscription_terms", "privacy_notice", "complaints_process", "paperwork_pack"], "strongly_recommended": ["annual_review_date"], "text_contains": ["January 2027 (announced; regulations awaited)"]}},
+        {"name": "Consultancy, £80,000 projects", "answers": {"t11_q1": ["businesses"], "t11_q2": ["services"], "t11_q8": "gt50k", "t11_q9": true, "t11_q10": true}, "expect": {"must": ["business_terms", "complaints_process", "paperwork_pack"], "strongly_recommended": ["bespoke_contract", "scope_change_acceptance_liability", "subcontractor_agreements", "annual_review_date"]}}
+      ]
+    }
+  }
+}

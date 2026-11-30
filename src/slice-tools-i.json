@@ -1,0 +1,199 @@
+{
+  "facts": {},
+  "tools": {
+    "22.2": {
+      "id": "22.2", "title": "Home-based business: help me decide",
+      "questions": [
+        {"id": "t22_q1", "text": "What will you do at home? (tick all)", "type": "multi", "options": [["desk", "Desk or computer work only"], ["make", "Make or produce goods"], ["store", "Store stock or equipment"], ["see_customers", "See customers or clients at home"], ["classes_treatments", "Run classes, treatments or lessons"], ["care", "Care for children or others"], ["workshop", "Repair, workshop or machinery"], ["food", "Prepare or sell food"], ["pack", "Pack and send online orders"]]},
+        {"id": "t22_q2", "text": "Your home", "type": "single", "options": [["mortgage", "Own with a mortgage"], ["outright", "Own outright"], ["leasehold", "Own a leasehold flat or house"], ["private_rent", "Rent privately"], ["social_rent", "Rent from a council or housing association"], ["someone_else", "Live in someone else's home"]]},
+        {"id": "t22_q3", "text": "Visitors", "type": "single", "options": [["never", "Never"], ["occasionally", "Occasionally, by appointment"], ["regularly", "Regularly or daily"]]},
+        {"id": "t22_q4", "text": "People working at your home", "type": "single", "options": [["only_me", "Only me"], ["family", "A family member who lives with me"], ["non_resident", "One or more people who do not live with me"]]},
+        {"id": "t22_q5", "text": "Stock or equipment", "type": "single", "options": [["none", "Almost none"], ["shelving", "A cupboard or shelving"], ["room_garage", "A whole room or garage"], ["outbuilding", "A garden building or outbuilding"], ["deliveries", "Regular large deliveries"]]},
+        {"id": "t22_q6", "text": "Noise, smells, waste, chemicals or machinery", "type": "single", "options": [["none", "None"], ["some", "Some (for example hobby-level tools, cooking smells)"], ["yes", "Yes (power tools, fumes, waste)"]]},
+        {"id": "t22_q7", "text": "Vehicles", "type": "single", "options": [["car", "A normal car"], ["van", "A van kept at home or on the street"], ["goods_vehicles", "Goods vehicle or several vehicles"]]},
+        {"id": "t22_q8", "text": "Business type", "type": "single", "options": [["sole_partnership", "Sole trader or partnership"], ["company", "Limited company"]]},
+        {"id": "t22_q9", "text": "Do you want your home address kept private?", "type": "bool"},
+        {"id": "t22_q10", "text": "Will any room be used only for the business, never for anything else?", "type": "bool"}
+      ],
+      "knockouts": [
+        {"id": "K1", "type": "hard", "if": "in(t22_q2,['mortgage','leasehold','private_rent','social_rent','someone_else'])", "text": "Do not start (beyond occasional admin) until you have checked the mortgage, lease, tenancy or the owner's permission in writing (22.3)."},
+        {"id": "K2", "type": "hard", "if": "any(t22_q1,['care','food','classes_treatments'])", "text": "Do not start until you have checked the regulated-sector rules and council permissions (Guide 19; Guides 5.4 to 5.7). These often add inspections and extra permission points."},
+        {"id": "K3", "type": "hard", "if": "eq(t22_q7,'goods_vehicles')", "text": "Home is unlikely to be suitable. Check operator licensing, parking and planning with the council, or look at Guide 17."},
+        {"id": "K4", "type": "soft", "if": "eq(t22_q6,'yes')", "text": "Neighbour and planning risk is high. Speak to the council before starting (22.4) and consider other premises (Guide 17)."},
+        {"id": "K5", "type": "soft", "if": "eq(t22_q3,'regularly') || eq(t22_q4,'non_resident')", "text": "Planning and insurance checks are needed (22.4, 22.6) and rates risk rises."}
+      ],
+      "rating_rules": [
+        {"id": "R1", "if": "matched('K3')", "home_rating": "red", "text": "Red: probably needs other premises. Go to Guide 17."},
+        {"id": "R2", "if": "eq(t22_q6,'yes') && (eq(t22_q3,'regularly') || eq(t22_q4,'non_resident') || in(t22_q5,['outbuilding','deliveries']))", "home_rating": "red", "text": "Red: probably needs other premises or planning permission first."},
+        {"id": "R3", "if": "eq(t22_q3,'regularly') && eq(t22_q4,'non_resident')", "home_rating": "red", "text": "Red."},
+        {"id": "R4", "if": "has(t22_q1,'workshop') && in(t22_q2,['mortgage','leasehold','private_rent','social_rent','someone_else'])", "home_rating": "red", "text": "Red unless the lease or lender and the council agree in writing."},
+        {"id": "R5", "if": "in(t22_q3,['occasionally','regularly']) || in(t22_q4,['family','non_resident']) || in(t22_q5,['shelving','room_garage','outbuilding','deliveries']) || eq(t22_q6,'some') || eq(t22_q7,'van') || any(t22_q1,['make','store','pack']) || matched('K2')", "home_rating": "amber", "text": "Amber: workable with permissions, insurance and conditions."},
+        {"id": "R6", "if": "true", "home_rating": "green", "text": "Green: usually straightforward. Still check the mortgage, lease and insurance."}
+      ],
+      "applies": [
+        {"id": "A1", "if": "eq(t22_q2,'mortgage')", "adds": "Ask the mortgage lender about business use", "guides": ["22.3"]},
+        {"id": "A2", "if": "eq(t22_q2,'leasehold')", "adds": "Check the lease and any freeholder or management company rules", "guides": ["22.3"]},
+        {"id": "A3", "if": "eq(t22_q2,'private_rent')", "adds": "Ask the landlord for written consent; home business tenancy position", "guides": ["22.3"]},
+        {"id": "A4", "if": "eq(t22_q2,'social_rent')", "adds": "Check the tenancy agreement and landlord's home-business policy", "guides": ["22.3"]},
+        {"id": "A5", "if": "eq(t22_q2,'someone_else')", "adds": "Get the owner's written agreement and check their mortgage or lease", "guides": ["22.3"]},
+        {"id": "A6", "if": "in(t22_q3,['occasionally','regularly'])", "adds": "Planning check, public liability cover, parking and access plan", "guides": ["22.4", "22.6", "22.7"]},
+        {"id": "A7", "if": "eq(t22_q4,'non_resident')", "adds": "Employers' liability insurance, health and safety, right-to-work and employment rules, and planning and rates check", "guides": ["7.3", "12.4", "16", "22.4"]},
+        {"id": "A8", "if": "in(t22_q5,['room_garage','outbuilding','deliveries'])", "adds": "Business rates check, building and planning if you alter or build, and insurance for outbuildings and stock", "guides": ["22.4", "22.6", "18.5"]},
+        {"id": "A9", "if": "eq(t22_q10,true)", "adds": "Capital gains tax warning and plan for dual use", "guides": ["22.5"]},
+        {"id": "A10", "if": "eq(t22_q8,'company')", "adds": "Registered office and director address rules, company rules for home costs", "guides": ["22.5", "22.7"]},
+        {"id": "A11", "if": "eq(t22_q9,true)", "adds": "Address privacy steps", "guides": ["22.7"]},
+        {"id": "A12", "if": "true", "adds": "Tax expense method choice, insurance disclosure, review and move-out triggers", "guides": ["22.5", "22.6", "22.7"]}
+      ],
+      "move_out_triggers": ["Customers or staff are at your home more than a few times a week", "You need more than a room or a garage for stock or equipment", "Deliveries or collections block the street or annoy neighbours", "You receive a council, lender, landlord or insurer complaint", "You want to hire a second non-resident employee", "Business rates, planning or licensing rules start to apply", "The business costs you more in lost family space and stress than a rented unit would"],
+      "worked_examples": [
+        {"name": "Copywriter, mortgage, laptop only", "answers": {"t22_q1": ["desk"], "t22_q2": "mortgage", "t22_q3": "never", "t22_q4": "only_me", "t22_q5": "none", "t22_q6": "none", "t22_q7": "car", "t22_q8": "sole_partnership", "t22_q9": false, "t22_q10": false}, "expect": {"knockouts": ["K1"], "home_rating": "green", "applies": ["A1", "A12"]}},
+        {"name": "Craft seller, rents privately, room of stock", "answers": {"t22_q1": ["make", "store", "pack"], "t22_q2": "private_rent", "t22_q3": "never", "t22_q5": "room_garage", "t22_q6": "some", "t22_q7": "car"}, "expect": {"knockouts": ["K1"], "home_rating": "amber", "applies": ["A3", "A8", "A12"]}},
+        {"name": "Hairdresser in converted garage, owns outright", "answers": {"t22_q1": ["classes_treatments"], "t22_q2": "outright", "t22_q3": "regularly", "t22_q4": "only_me", "t22_q5": "outbuilding", "t22_q6": "some", "t22_q10": true}, "expect": {"knockouts": ["K2", "K5"], "home_rating": "amber", "rule": "R5", "applies": ["A6", "A8", "A9", "A12"], "red_variant": {"answers": {"t22_q6": "yes"}, "home_rating": "red", "rule": "R2"}}},
+        {"name": "Limited-company IT consultant, council flat", "answers": {"t22_q1": ["desk"], "t22_q2": "social_rent", "t22_q3": "occasionally", "t22_q8": "company", "t22_q9": true}, "expect": {"knockouts": ["K1"], "home_rating": "amber", "applies": ["A4", "A6", "A10", "A11", "A12"]}},
+        {"name": "Joinery workshop, van, two non-resident employees, mortgage", "answers": {"t22_q1": ["workshop"], "t22_q2": "mortgage", "t22_q4": "non_resident", "t22_q6": "yes", "t22_q7": "van"}, "expect": {"knockouts": ["K1", "K4", "K5"], "home_rating": "red", "rule": "R2"}},
+        {"name": "Childminder in her own home, owns outright, no staff, no stock", "answers": {"t22_q1": ["care"], "t22_q2": "outright", "t22_q3": "regularly", "t22_q4": "only_me", "t22_q5": "none", "t22_q6": "none", "t22_q7": "car"}, "expect": {"knockouts": ["K2", "K5"], "home_rating": "amber", "rule": "R5", "applies": ["A6", "A12"]}},
+        {"name": "Nothing answered: green (positive-test check, extra)", "answers": {}, "expect": {"knockouts": [], "home_rating": "green", "rule": "R6", "applies": ["A12"]}},
+        {"name": "Goods vehicles force red (extra)", "answers": {"t22_q7": "goods_vehicles"}, "expect": {"knockouts": ["K3"], "home_rating": "red", "rule": "R1"}}
+      ]
+    },
+
+    "23.2": {
+      "id": "23.2", "title": "Franchise or buy: help me decide",
+      "questions": [
+        {"id": "t23_q1", "text": "What matters most? (tick up to two)", "type": "multi", "max": 2, "options": [["independence", "Independence and freedom"], ["proven_support", "A proven model and support"], ["speed", "Speed to income"], ["lowest_cost", "Lowest cost"], ["own_brand", "Keeping my own brand"]]},
+        {"id": "t23_q2", "text": "Your experience in this sector", "type": "single", "options": [["none", "None"], ["some", "Some"], ["strong", "Strong"]]},
+        {"id": "t23_q3", "text": "Budget available in total (own money plus borrowing)", "type": "single", "options": [["lt25k", "Under £25,000"], ["25k_100k", "£25,000 to £100,000"], ["100k_500k", "£100,000 to £500,000"], ["gt500k", "Over £500,000"]]},
+        {"id": "t23_q4", "text": "Your own cash (not borrowed) as a share of total need", "type": "single", "options": [["lt30", "Under 30%"], ["30_50", "30% to 50%"], ["gt50", "Over 50%"]]},
+        {"id": "t23_q5", "text": "Will you work in the business full time?", "type": "bool"},
+        {"id": "t23_q6", "text": "Appetite for risk and setup work", "type": "single", "options": [["low", "Low"], ["medium", "Medium"], ["high", "High"]]},
+        {"id": "t23_q7", "text": "Employees and premises", "type": "single", "options": [["none", "None"], ["few_or_lease", "A few staff or a lease"], ["many_sites", "Many staff and several sites"]]},
+        {"id": "t23_q8", "text": "Regulated or licensed activity?", "type": "bool"},
+        {"id": "t23_q9", "text": "A target already in mind?", "type": "single", "options": [["franchise_brand", "A franchise brand"], ["franchise_outlet", "A franchise outlet for sale"], ["independent", "An independent business"], ["not_yet", "Not yet"]]},
+        {"id": "t23_q10", "text": "If buying an independent business: is it a company or a sole trader or partnership?", "type": "single", "options": [["company", "Company"], ["sole_partnership", "Sole trader or partnership"], ["not_sure", "Not sure"], ["not_buying", "Not buying"]], "show": "eq(t23_q9,'independent')"},
+        {"id": "t23_q11", "text": "Will the seller stay to help for a handover?", "type": "single", "options": [["yes", "Yes (at least 3 months)"], ["briefly", "Briefly"], ["no", "No"]]},
+        {"id": "t23_adviser", "text": "Have you appointed a solicitor or accountant for the purchase?", "type": "bool", "show": "in(t23_q9,['independent','franchise_outlet'])"},
+        {"id": "t23_bank_funded_franchise", "text": "Is the plan a franchise funded by a bank?", "type": "bool", "show": "in(t23_q9,['franchise_brand','franchise_outlet'])"},
+        {"id": "t23_seller_keeps_assets", "text": "Does the seller want to keep premises, property or other assets outside the sale?", "type": "bool", "show": "eq(t23_q10,'company')"},
+        {"id": "t23_big_liabilities", "text": "Are there big unknown liabilities?", "type": "bool", "show": "eq(t23_q10,'company')"},
+        {"id": "t23_contracts_tied_to_company", "text": "Are many contracts, licences, permits or customer relationships tied to the company and hard to move?", "type": "bool", "show": "eq(t23_q10,'company')"},
+        {"id": "t23_tupe_concern", "text": "Are staff numbers high enough that TUPE is a concern?", "type": "bool", "show": "eq(t23_q10,'company')"}
+      ],
+      "routes": ["scratch", "franchise_new", "franchise_resale", "buy_assets", "buy_shares"],
+      "route_labels": {"scratch": "Start from scratch", "franchise_new": "New franchise", "franchise_resale": "Buy an existing franchise outlet", "buy_assets": "Buy an independent business (assets)", "buy_shares": "Buy an independent business (shares)"},
+      "route_filter": {
+        "franchise_brand": ["scratch", "franchise_new"],
+        "franchise_outlet": ["scratch", "franchise_resale"],
+        "independent": ["scratch", "buy_assets", "buy_shares"],
+        "not_yet": {"always": ["scratch", "franchise_new"], "optional": ["franchise_resale", "buy_assets", "buy_shares"], "min_score": 4}
+      },
+      "knockouts": [
+        {"id": "K1", "type": "hard", "if": "eq(t23_q4,'lt30') && eq(t23_bank_funded_franchise,true)", "text": "Stop and check lender rules. Guidance reported from the British Business Bank is that you provide at least 30% of total set-up costs for established brands (23.4)."},
+        {"id": "K2", "type": "hard", "if": "eq(t23_q8,true)", "text": "Do not commit until you know which licences and registrations do not transfer and how long they take (Guide 19.9; Guides 5.2 to 5.8)."},
+        {"id": "K3", "type": "hard", "if": "in(t23_q9,['independent','franchise_outlet']) && eq(t23_adviser,false)", "text": "Do not pay a deposit or sign until advisers are in place (23.6)."},
+        {"id": "K4", "type": "soft", "if": "eq(t23_q2,'none') && eq(t23_q5,false)", "text": "Higher risk of failure. Consider a manager you trust, training, or a route with more support (franchise)."},
+        {"id": "K5", "type": "soft", "if": "in(t23_q7,['few_or_lease','many_sites'])", "text": "Employment and lease checks are mandatory (23.6; Guides 16.7, 17.4)."},
+        {"id": "K6", "type": "soft", "if": "eq(t23_q11,'no')", "text": "Handover risk. Build in a longer training period, a customer introduction plan, or a lower price (23.7)."}
+      ],
+      "scoring": {
+        "scratch": {"fits": ["any(t23_q1,['independence','lowest_cost','own_brand'])", "in(t23_q2,['some','strong'])", "in(t23_q3,['lt25k','25k_100k'])", "eq(t23_q6,'high')"], "poor": ["has(t23_q1,'speed')", "eq(t23_q2,'none') && eq(t23_q6,'low')", "eq(t23_q8,true) && eq(t23_q2,'none')"]},
+        "franchise_new": {"fits": ["has(t23_q1,'proven_support')", "in(t23_q2,['none','some'])", "in(t23_q3,['25k_100k','100k_500k'])", "in(t23_q4,['30_50','gt50'])", "in(t23_q6,['low','medium'])", "eq(t23_q9,'franchise_brand')"], "poor": ["any(t23_q1,['independence','own_brand'])", "eq(t23_q3,'lt25k') && !low_cost_home_franchise", "eq(t23_q4,'lt30')"]},
+        "franchise_resale": {"fits": ["eq(t23_q9,'franchise_outlet')", "any(t23_q1,['speed','proven_support'])", "in(t23_q3,['100k_500k','gt500k'])", "eq(t23_q5,true)"], "poor": ["eq(t23_q4,'lt30')", "eq(t23_q2,'none') && eq(t23_q11,'no')", "has(t23_q1,'lowest_cost')"]},
+        "buy_assets": {"fits": ["has(t23_q1,'speed')", "in(t23_q2,['some','strong'])", "in(t23_q3,['25k_100k','100k_500k','gt500k'])", "eq(t23_q5,true)", "eq(t23_q9,'independent')", "in(t23_q10,['sole_partnership','not_sure'])", "eq(t23_q11,'yes')"], "poor": ["has(t23_q1,'proven_support') && eq(t23_q2,'none')", "eq(t23_q4,'lt30')", "eq(t23_q8,true) && eq(t23_q2,'none')", "eq(t23_q11,'no')"]},
+        "buy_shares": {"fits": ["in(t23_q3,['100k_500k','gt500k'])", "eq(t23_q10,'company')", "eq(t23_q2,'strong')", "eq(t23_q7,'many_sites')", "eq(t23_q11,'yes')"], "poor": ["eq(t23_q10,'sole_partnership')", "eq(t23_q6,'low')", "in(t23_q3,['lt25k','25k_100k'])", "eq(t23_q4,'lt30')"]}
+      },
+      "deal_applies_if": "eq(t23_q9,'independent')",
+      "deal_rules": [
+        {"id": "D1", "if": "eq(t23_q10,'sole_partnership')", "deal_structure": "asset_purchase", "text": "Asset purchase (there is no company to buy)."},
+        {"id": "D2", "if": "eq(t23_q10,'company') && (eq(t23_seller_keeps_assets,true) || eq(t23_big_liabilities,true))", "deal_structure": "asset_purchase", "text": "Asset purchase, taking the business, goodwill, chosen contracts, stock and equipment."},
+        {"id": "D3", "if": "eq(t23_q10,'company') && eq(t23_contracts_tied_to_company,true)", "deal_structure": "share_purchase", "text": "Share purchase, with strong warranties, indemnities, a tax covenant and a retention."},
+        {"id": "D4", "if": "eq(t23_q10,'company') && in(t23_q7,['few_or_lease','many_sites']) && eq(t23_tupe_concern,true)", "deal_structure": "share_purchase", "text": "Share purchase (employer does not change; TUPE usually does not apply), with employment due diligence."},
+        {"id": "D5", "if": "eq(t23_q10,'not_sure')", "deal_structure": "ask_sellers_accountant", "text": "Ask the seller's accountant what the legal entity is, then apply D1 to D4."}
+      ],
+      "deal_fallback": "Ask an adviser: depends on liabilities and contracts.",
+      "warnings_always": ["Never pay a deposit, sign heads of terms or sign a franchise agreement without a solicitor who specialises in this.", "A franchisor's earnings claims, a broker's accounts and a seller's figures are all claims until you have verified them.", "Buying shares means buying every liability the company has.", "A franchise can be harder to sell than you expect: transfer needs the franchisor's approval and fees."],
+      "worked_examples": [
+        {"name": "First-time owner, £60,000 (£25,000 own), wants support", "answers": {"t23_q1": ["proven_support"], "t23_q2": "none", "t23_q3": "25k_100k", "t23_q4": "30_50", "t23_q5": false, "t23_q6": "low", "t23_q8": false, "t23_q9": "franchise_brand"}, "expect": {"routes_shown": ["scratch", "franchise_new"], "scores": {"franchise_new": 12, "scratch": 0}, "top_two": ["franchise_new", "scratch"], "knockouts": ["K4"]}},
+        {"name": "Experienced chef with £300,000 buying a restaurant, seller will stay six months", "answers": {"t23_q1": ["speed"], "t23_q2": "strong", "t23_q3": "100k_500k", "t23_q4": "30_50", "t23_q5": true, "t23_q7": "few_or_lease", "t23_q8": true, "t23_q9": "independent", "t23_q10": "sole_partnership", "t23_q11": "yes"}, "expect": {"routes_shown": ["scratch", "buy_assets"], "scores": {"buy_assets": 14, "scratch": 0}, "top_two": ["buy_assets", "scratch"], "knockouts": ["K2", "K5"], "deal_structure": "asset_purchase", "rule": "D1"}},
+        {"name": "Manager buying the family-run engineering company he works for", "answers": {"t23_q1": ["own_brand"], "t23_q2": "strong", "t23_q3": "gt500k", "t23_q4": "30_50", "t23_q5": true, "t23_q7": "many_sites", "t23_q9": "independent", "t23_q10": "company", "t23_q11": "yes", "t23_tupe_concern": true}, "expect": {"routes_shown": ["scratch", "buy_assets", "buy_shares"], "scores": {"buy_assets": 10, "buy_shares": 10, "scratch": 4}, "top_two": ["buy_assets", "buy_shares"], "deal_structure": "share_purchase", "rule": "D4"}},
+        {"name": "Buying an existing franchised hair salon from another franchisee", "answers": {"t23_q1": ["proven_support", "speed"], "t23_q2": "some", "t23_q3": "100k_500k", "t23_q5": true, "t23_q8": true, "t23_q9": "franchise_outlet"}, "expect": {"routes_shown": ["scratch", "franchise_resale"], "scores": {"franchise_resale": 8, "scratch": 0}, "top_two": ["franchise_resale", "scratch"], "knockouts": ["K2"]}},
+        {"name": "Cash-poor founder wanting to buy a profitable cafe with 15% own money", "answers": {"t23_q1": ["speed"], "t23_q2": "some", "t23_q3": "25k_100k", "t23_q4": "lt30", "t23_q5": true, "t23_q9": "independent", "t23_q10": "sole_partnership", "t23_q11": "briefly"}, "expect": {"routes_shown": ["scratch", "buy_assets"], "scores": {"buy_assets": 10, "scratch": 2}, "top_two": ["buy_assets", "scratch"]}},
+        {"name": "Not yet decided, wants support and a low risk route", "answers": {"t23_q1": ["proven_support"], "t23_q2": "none", "t23_q3": "25k_100k", "t23_q4": "30_50", "t23_q5": true, "t23_q6": "low", "t23_q9": "not_yet"}, "expect": {"routes_shown": ["franchise_new", "franchise_resale", "scratch"], "scores": {"franchise_new": 10, "franchise_resale": 4, "scratch": 0, "buy_assets": 2}}},
+        {"name": "Fee test", "answers": {"t23_fee_pct": 10, "t23_cost_pct": 60}, "expect": {"fee_test": 0.25}},
+        {"name": "Nothing answered: scratch and new franchise only (extra)", "answers": {}, "expect": {"routes_shown": ["scratch", "franchise_new"], "scores": {"scratch": 0, "franchise_new": 0}}}
+      ]
+    },
+
+    "24.2": {
+      "id": "24.2", "title": "Charities, CICs and social enterprises: help me decide",
+      "questions": [
+        {"id": "t24_q1", "text": "What is the main purpose?", "type": "single", "options": [["A", "A charitable purpose for public benefit (for example relief of poverty, education, health, environment, community development, arts, heritage, amateur sport)"], ["B", "Benefit to a community that is real but may not be strictly charitable (for example a community shop, hub or local enterprise)"], ["C", "Benefit to the members who own it (a co-operative of workers, producers or customers)"], ["D", "Mainly profit for the owners, with some social aim"]]},
+        {"id": "t24_q2", "text": "Where will the organisation be based?", "type": "single", "options": [["ew", "England or Wales"], ["sco", "Scotland"], ["ni", "Northern Ireland"]]},
+        {"id": "t24_q3", "text": "Do you want to be a registered charity?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]]},
+        {"id": "t24_q4", "text": "Where will most income come from?", "type": "single", "options": [["donations_grants", "Donations and grants"], ["mix", "A mix"], ["trading", "Mostly trading (selling goods or services)"]]},
+        {"id": "t24_q5", "text": "Will anyone receive a financial return on money they put in?", "type": "single", "options": [["none", "No, none"], ["limited", "Limited interest or a capped dividend"], ["share_of_surplus", "A share of surplus to members"]]},
+        {"id": "t24_q6", "text": "How should control work?", "type": "single", "options": [["board", "A board of trustees or directors decides"], ["one_member_one_vote", "Members each get one vote"]]},
+        {"id": "t24_q7", "text": "Will anyone be paid?", "type": "single", "options": [["no_one", "No one"], ["staff", "Staff only"], ["director_trustee", "A director or trustee will be paid for their work"]]},
+        {"id": "t24_q8", "text": "Expected income in years 1 to 3", "type": "single", "options": [["lt5k", "Under £5,000"], ["5k_25k", "£5,000 to £25,000"], ["25k_40k", "£25,000 to £40,000"], ["40k_250k", "£40,000 to £250,000"], ["gt250k", "Over £250,000"]]},
+        {"id": "t24_q9", "text": "Starting point", "type": "single", "options": [["new", "Brand new"], ["unincorporated", "An existing unincorporated group"], ["company", "An existing company"], ["trust", "An existing trust"]]},
+        {"id": "t24_q10", "text": "Will the organisation hold land, employ staff, borrow, or sign contracts or leases in its own name?", "type": "bool"},
+        {"id": "t24_investor_scale", "text": "Will the investors be a small group or many local people?", "type": "single", "options": [["small_group", "A small group"], ["many_local", "Many local people"]], "show": "eq(t24_q5,'limited')"}
+      ],
+      "knockouts": [
+        {"id": "K1", "type": "hard", "if": "eq(t24_q1,'D')", "text": "This is not a purpose-led structure. Go to Guide 3 and consider an ordinary limited company with a clear social-impact policy, or a CIC only if you will accept an asset lock and a dividend cap."},
+        {"id": "K2", "type": "hard", "if": "eq(t24_q3,'yes') && in(t24_q5,['limited','share_of_surplus'])", "text": "Conflict. A charity cannot pay a return to investors or members. Choose: drop charity status, or drop the return."},
+        {"id": "K3", "type": "hard", "if": "eq(t24_q3,'yes') && eq(t24_q7,'director_trustee')", "text": "Do not proceed until checked. Trustees generally cannot be paid for being a trustee. Payment needs clear legal authority and the Commission's rules; it is often better to employ a non-trustee or choose a CIC. (24.6 Part D)"},
+        {"id": "K4", "type": "hard", "if": "eq(t24_q1,'C') && eq(t24_q3,'yes')", "text": "Conflict. Benefit to the members themselves is not a charitable purpose. Choose a co-operative (no charity status) or change the purpose."},
+        {"id": "K5", "type": "hard", "if": "eq(t24_q10,true) && eq(t24_q9,'unincorporated')", "text": "Incorporate first. People who sign contracts for an unincorporated group are personally liable. The recommendation will be an incorporated form."},
+        {"id": "K6", "type": "soft", "if": "eq(t24_q2,'ni')", "text": "CIO is not available yet. The recommendation will use a company limited by guarantee (charitable) or another form. All charities in Northern Ireland must register with the Charity Commission for Northern Ireland."},
+        {"id": "K7", "type": "soft", "if": "eq(t24_q3,'not_sure') && in(t24_q5,['limited','share_of_surplus'])", "text": "Decide: if you want a return, you cannot be a charity. Treated as Q3 = No."}
+      ],
+      "evaluation_order": ["R1", "R2", "R11", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R12"],
+      "rules": [
+        {"id": "R1", "if": "matched('K1')", "structure_purpose_form": "not_purpose_led", "text": "Not a purpose-led body. Use Guide 3."},
+        {"id": "R2", "if": "any_matched(['K2','K3','K4'])", "structure_purpose_form": "resolve_conflict", "text": "Resolve the conflict first (shown on screen), then re-run."},
+        {"id": "R11", "if": "in(t24_q3_eff,['not_sure','no']) && eq(t24_q1,'A')", "text": "Charity is likely right. Treat as Q3 = Yes and go to R3 to R6."},
+        {"id": "R3", "if": "eq(t24_q3_eff,'yes') && eq(t24_q2,'ew') && in(t24_q9,['new','unincorporated','trust'])", "structure_purpose_form": "cio", "text": "Charitable incorporated organisation (CIO).", "guide": "24.4 Part B"},
+        {"id": "R4", "if": "eq(t24_q3_eff,'yes') && eq(t24_q2,'ew') && eq(t24_q9,'company')", "structure_purpose_form": "charitable_company", "text": "Charitable company limited by guarantee (or convert to a CIO later).", "guide": "24.4 Part C"},
+        {"id": "R5", "if": "eq(t24_q3_eff,'yes') && eq(t24_q2,'sco')", "structure_purpose_form": "scio", "text": "Scottish CIO (SCIO), which needs at least three trustees. If you have a company already, a charitable company is possible.", "guide": "24.4 Part D"},
+        {"id": "R6", "if": "eq(t24_q3_eff,'yes') && eq(t24_q2,'ni')", "structure_purpose_form": "charitable_company", "text": "Charitable company limited by guarantee, with registration at the Charity Commission for Northern Ireland.", "guide": "24.4 Part E"},
+        {"id": "R7", "if": "eq(t24_q1,'C')", "structure_purpose_form": "co_operative_society", "text": "Co-operative society (members' benefit).", "guide": "24.5"},
+        {"id": "R8", "if": "eq(t24_q6,'one_member_one_vote') && eq(t24_q1,'B')", "structure_purpose_form": "community_benefit_society", "text": "Community benefit society.", "guide": "24.5"},
+        {"id": "R9", "if": "eq(t24_q5,'limited')", "structure_purpose_form": "cic_shares_or_cbs", "text": "CIC limited by shares if the investors will be a small group; community benefit society with withdrawable shares if many local people will invest.", "guide": "24.3 or 24.5"},
+        {"id": "R10", "if": "eq(t24_q1,'B') && eq(t24_q5,'none')", "structure_purpose_form": "cic_guarantee", "text": "CIC limited by guarantee.", "guide": "24.3"},
+        {"id": "R12", "if": "true", "structure_purpose_form": "cic_guarantee", "text": "CIC limited by guarantee."}
+      ],
+      "alternatives": [
+        {"id": "ALT1", "if": "eq(t24_q8,'lt5k') && eq(t24_q10,false)", "text": "Very small and temporary: an unincorporated association or a simple club is legal, but warn that members are personally liable. A CIO (England and Wales) can be registered even with income under £5,000 and is only slightly more work."},
+        {"id": "ALT2", "if": "eq(t24_q3_eff,'yes') && eq(t24_q4,'trading')", "text": "A charity that wants to trade a lot: the charity plus a trading subsidiary (24.7 Part D). The subsidiary may itself be a CIC or an ordinary company."},
+        {"id": "ALT3", "if": "eq(t24_q1,'B') && in(t24_q5,['limited','share_of_surplus'])", "text": "A social enterprise wanting outside investors and the ability to leave the sector later: an ordinary company with a social purpose in its articles, not a CIC. Discuss with an adviser."},
+        {"id": "ALT_R11_DECLINED", "if": "false", "text": "A CIC limited by guarantee is the usual non-charity choice for this purpose."}
+      ],
+      "applies": [
+        {"id": "A1", "if": "in(t24_q4,['trading','mix']) && eq(t24_q3_eff,'yes')", "adds": "Primary purpose trading, small trading exemption and trading subsidiary", "guides": ["24.7"]},
+        {"id": "A2", "if": "in(t24_q7,['staff','director_trustee'])", "adds": "Employment, payroll and pension, and payment of directors or trustees", "guides": ["16", "24.6"]},
+        {"id": "A3", "if": "eq(t24_q5,'limited') && in(structure_purpose_form,['cic_shares_or_cbs','cic_shares','cic_guarantee','community_benefit_society','co_operative_society'])", "adds": "Share offer, dividend cap, community shares", "guides": ["24.3", "24.5"]},
+        {"id": "A4", "if": "in(t24_q8,['25k_40k','40k_250k','gt250k'])", "adds": "Accounts, annual reporting and the accounts-scrutiny route (24.8). The tool does not decide whether an independent examination or an audit is needed: it shows the 24.8 thresholds and asks the user to check their expected income against them.", "guides": ["24.8"]},
+        {"id": "A5", "if": "eq(t24_q2,'sco')", "adds": "OSCR registration and Scottish charity rules", "guides": ["24.4"]},
+        {"id": "A6", "if": "eq(t24_q2,'ni')", "adds": "Charity Commission for Northern Ireland registration", "guides": ["24.4"]},
+        {"id": "A7", "if": "in(t24_q4,['donations_grants','mix'])", "adds": "Grants, Gift Aid and fundraising rules", "guides": ["24.7"]},
+        {"id": "A8", "if": "eq(t24_q10,true)", "adds": "Insurance, premises and leases, contracts", "guides": ["7", "17", "11"]},
+        {"id": "A9", "if": "in(t24_q9,['company','trust','unincorporated'])", "adds": "Conversion", "guides": ["24.4", "24.8"]},
+        {"id": "A10", "if": "true", "adds": "Governance, bank account, reporting calendar and data protection", "guides": ["24.6", "24.8", "12.3"]}
+      ],
+      "worked_examples": [
+        {"name": "Community food bank, England", "answers": {"t24_q1": "A", "t24_q2": "ew", "t24_q3": "yes", "t24_q4": "donations_grants", "t24_q5": "none", "t24_q6": "board", "t24_q7": "staff", "t24_q8": "40k_250k", "t24_q9": "new", "t24_q10": true}, "expect": {"structure_purpose_form": "cio", "rule": "R3", "applies": ["A2", "A4", "A7", "A8", "A10"]}},
+        {"name": "Repair cafe, Wales, no charity status", "answers": {"t24_q1": "B", "t24_q2": "ew", "t24_q3": "no", "t24_q4": "trading", "t24_q5": "none", "t24_q7": "staff", "t24_q8": "40k_250k", "t24_q10": true}, "expect": {"structure_purpose_form": "cic_guarantee", "rule": "R10", "applies": ["A2", "A4", "A8", "A10"]}},
+        {"name": "Village shop, community shares", "answers": {"t24_q1": "B", "t24_q3": "no", "t24_q4": "trading", "t24_q5": "limited", "t24_q6": "one_member_one_vote", "t24_q8": "gt250k", "t24_q10": true}, "expect": {"structure_purpose_form": "community_benefit_society", "rule": "R8", "applies": ["A3", "A4", "A8", "A10"]}},
+        {"name": "Charity wanting a social investor", "answers": {"t24_q3": "yes", "t24_q5": "limited"}, "expect": {"knockouts": ["K2"], "structure_purpose_form": "resolve_conflict", "rule": "R2"}},
+        {"name": "Scottish youth project", "answers": {"t24_q1": "A", "t24_q2": "sco", "t24_q3": "yes", "t24_q8": "5k_25k", "t24_q10": true}, "expect": {"structure_purpose_form": "scio", "rule": "R5", "applies": ["A5", "A8", "A10"]}},
+        {"name": "Northern Ireland arts group", "answers": {"t24_q2": "ni", "t24_q3": "yes", "t24_q10": true, "t24_q7": "staff"}, "expect": {"knockouts": ["K6"], "structure_purpose_form": "charitable_company", "rule": "R6", "applies": ["A2", "A6", "A8", "A10"]}},
+        {"name": "Co-operative of five designers, Wales", "answers": {"t24_q1": "C", "t24_q2": "ew", "t24_q3": "no", "t24_q5": "share_of_surplus", "t24_q6": "one_member_one_vote"}, "expect": {"structure_purpose_form": "co_operative_society", "rule": "R7", "applies": ["A10"]}},
+        {"name": "Local environment group, England, not sure about charity status", "answers": {"t24_q1": "A", "t24_q2": "ew", "t24_q3": "not_sure", "t24_q5": "none", "t24_q9": "new", "t24_q10": false}, "expect": {"knockouts": [], "structure_purpose_form": "cio", "rule": "R3", "rules": ["R11", "R3"]}},
+        {"name": "Charitable purpose, person said No to charity status (R11 as a declinable suggestion)", "answers": {"t24_q1": "A", "t24_q2": "ew", "t24_q3": "no", "t24_q9": "new"}, "expect": {"structure_purpose_form": "cio", "r11_suggestion_shown": true, "alternatives": ["ALT_R11_DECLINED"]}},
+        {"name": "Band edge check, income between £25,000 and £40,000", "answers": {"t24_q1": "B", "t24_q3": "no", "t24_q5": "none", "t24_q8": "25k_40k"}, "expect": {"structure_purpose_form": "cic_guarantee", "rule": "R10", "applies": ["A4", "A10"]}},
+        {"name": "Nothing answered: CIC fallback (extra)", "answers": {}, "expect": {"structure_purpose_form": "cic_guarantee", "rule": "R12", "knockouts": []}},
+        {"name": "Not sure plus a return: K7 treats as No, no charity suggestion for purpose B (extra)", "answers": {"t24_q1": "B", "t24_q3": "not_sure", "t24_q5": "limited"}, "expect": {"knockouts": ["K7"], "structure_purpose_form": "cic_shares_or_cbs", "rule": "R9"}}
+      ]
+    }
+  }
+}

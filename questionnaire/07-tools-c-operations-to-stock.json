@@ -1,0 +1,3670 @@
+{
+
+  "version": "0.5",
+  "as_at": "2026-11-20",
+  "updated": "2026-11-20 (v0.5, full-build stage 1: 13.2 R2 and R7 rewritten as positive tests; 17.2 and 18.2 result rules re-ordered so R3 runs first and the 'revisit' rule tests only the types or models left after R3 (schema rule 11); 18.2 R4 stated as terminal (rule 12); 17.2 and 18.2 orders confirmed (rule 13); 18.2 gains the numeric question t18_cash_available; R2 in both tools now picks the flexible or lower-cash option only if it scores above 0 (schema rule 14). v0.4: 17.2 example 2 Q9 and K4, display labels. v0.3: 15.2 q5_300plus positive list, plain option values in examples)",
+  "schema": "07-tools-00-schema.md",
+  "tools_in_file": [
+    "13.2",
+    "14.2",
+    "15.2",
+    "16.2",
+    "17.2",
+    "18.2"
+  ],
+  "tools": {
+    "13.2": {
+      "id": "13.2",
+      "title": "Operations and systems: help me decide",
+      "guide_file": "guides/13-operations-and-systems/02-operations-help-me-decide.md",
+      "source_as_at": "2026-11-12",
+      "style": "additive checklist: the Core rule always applies and every other matching rule adds to it; overrides raise 'later' items to 'now'",
+      "questions": [
+        {
+          "id": "t13_q1",
+          "text": "Who will do the work?",
+          "type": "single",
+          "options": [
+            [
+              "solo",
+              "Just me"
+            ],
+            [
+              "partner_family",
+              "Me plus a partner or family"
+            ],
+            [
+              "subcontractors",
+              "Me plus subcontractors"
+            ],
+            [
+              "employees",
+              "Me plus employees"
+            ]
+          ],
+          "prefill": "has_employees ? 'employees' : (any(helpers,['freelancers','contractors','agency']) ? 'subcontractors' : (multi_owner || has(helpers,'unpaid_family') ? 'partner_family' : 'solo'))"
+        },
+        {
+          "id": "t13_q2",
+          "text": "Do you buy in goods, materials or subcontracted work?",
+          "type": "single",
+          "options": [
+            [
+              "no",
+              "No"
+            ],
+            [
+              "little",
+              "A little"
+            ],
+            [
+              "regularly",
+              "Regularly"
+            ]
+          ],
+          "prefill": "buys_in ? null : 'no'"
+        },
+        {
+          "id": "t13_q3",
+          "text": "Do you hold stock, tools or vehicles?",
+          "type": "single",
+          "options": [
+            [
+              "no",
+              "No"
+            ],
+            [
+              "tools",
+              "Some tools or equipment"
+            ],
+            [
+              "stock_vehicles",
+              "Stock or vehicles"
+            ]
+          ],
+          "prefill": "has_stock || vehicle ? 'stock_vehicles' : (equipment_significant ? 'tools' : null)"
+        },
+        {
+          "id": "t13_q4",
+          "text": "Do you store customer data?",
+          "type": "single",
+          "options": [
+            [
+              "none",
+              "None"
+            ],
+            [
+              "basic",
+              "Basic contact details"
+            ],
+            [
+              "sensitive",
+              "Sensitive data (health, children, financial, ID)"
+            ]
+          ],
+          "prefill": "holds_personal_data ? null : 'none'"
+        },
+        {
+          "id": "t13_q5",
+          "text": "Where do you work?",
+          "type": "single",
+          "options": [
+            [
+              "fixed",
+              "One fixed place"
+            ],
+            [
+              "mobile",
+              "Customers' premises or on the road"
+            ],
+            [
+              "remote",
+              "Online or remote"
+            ],
+            [
+              "mix",
+              "A mix"
+            ]
+          ],
+          "prefill": "places"
+        },
+        {
+          "id": "t13_q6",
+          "text": "How many jobs or orders will you have in progress at once?",
+          "type": "band",
+          "options": [
+            [
+              "1_3",
+              "1 to 3"
+            ],
+            [
+              "4_15",
+              "4 to 15"
+            ],
+            [
+              "gt15",
+              "More than 15"
+            ]
+          ]
+        },
+        {
+          "id": "t13_q7",
+          "text": "Does any customer, contract, insurer or regulator require specific records or security?",
+          "type": "single",
+          "options": [
+            [
+              "no",
+              "No"
+            ],
+            [
+              "possibly",
+              "Possibly"
+            ],
+            [
+              "yes",
+              "Yes"
+            ]
+          ],
+          "prefill": "is_regulated ? 'possibly' : null"
+        },
+        {
+          "id": "t13_q8",
+          "text": "Will you take card payments, bookings or online orders?",
+          "type": "bool",
+          "prefill": "any(payment_methods,['card_in_person','online']) || has(order_channels,'online')"
+        },
+        {
+          "id": "t13_critical_supplier",
+          "text": "Is any supplier critical (you cannot trade without them)?",
+          "type": "bool",
+          "show": "eq(t13_q2,'regularly')",
+          "supplementary": true,
+          "help": "Needed for override O2; not one of the eight guide questions."
+        }
+      ],
+      "rules": {
+        "type": "additive",
+        "items": [
+          {
+            "id": "R1",
+            "name": "Core",
+            "if": "true",
+            "timing": "now",
+            "adds": [
+              "Password manager and two-step login on every account",
+              "Business email and file storage (Guide 9.6)",
+              "Automatic backups",
+              "Accounting or bookkeeping tool (Guide 6.2)",
+              "A simple one-page process for enquiry to payment",
+              "Quote and invoice templates (Guides 11.3, 6.8)",
+              "A weekly planning routine (13.7)"
+            ]
+          },
+          {
+            "id": "R2",
+            "name": "Task tracking",
+            "if": "in(t13_q6,['4_15','gt15']) || in(t13_q1,['partner_family','subcontractors','employees'])",
+            "timing": "now",
+            "adds": [
+              "A shared task or job tracker (free plan is usually enough)",
+              "Written checklists for each repeated job",
+              "A calendar everyone can see"
+            ],
+            "build_note": "v0.5: rewritten as a positive test (was !eq(t13_q1,'solo'), which was true when the question was unanswered). No worked example changes."
+          },
+          {
+            "id": "R3",
+            "name": "Customer records",
+            "if": "in(t13_q4,['basic','sensitive']) || in(t13_q6,['4_15','gt15'])",
+            "timing": "now",
+            "adds": [
+              "A simple customer record (spreadsheet or small CRM, 10.6), with access limited to those who need it",
+              "Privacy notice and retention rule (Guide 12.3)"
+            ]
+          },
+          {
+            "id": "R4",
+            "name": "Suppliers",
+            "if": "in(t13_q2,['little','regularly'])",
+            "timing": "soon",
+            "adds": [
+              "Supplier list with terms, contacts and alternatives (13.5)",
+              "Purchase order or confirmation emails",
+              "A rule for checking invoices before paying"
+            ]
+          },
+          {
+            "id": "R5",
+            "name": "Stock and equipment",
+            "if": "in(t13_q3,['tools','stock_vehicles'])",
+            "timing": "now",
+            "adds": [
+              "Asset and equipment list, serial numbers, insurance details (Guide 7)",
+              "Maintenance and inspection log",
+              "For stock, the conditional Stock and supply chain guide (Guide 18)"
+            ]
+          },
+          {
+            "id": "R6",
+            "name": "Team",
+            "if": "in(t13_q1,['subcontractors','employees'])",
+            "timing": "now",
+            "adds": [
+              "Written job instructions, onboarding checklist, access rules for each person (13.6), clear tasks and deadlines",
+              "For employees, the conditional People and employment guide (Guide 16)"
+            ]
+          },
+          {
+            "id": "R7",
+            "name": "Mobile or remote",
+            "if": "in(t13_q5,['mobile','remote','mix'])",
+            "timing": "now",
+            "adds": [
+              "Mobile-safe tools, screen locks and device encryption (13.6)",
+              "Shared calendar",
+              "Lone-working or site checklist where relevant (Guide 12.4)",
+              "Cloud storage rather than files on one laptop"
+            ],
+            "build_note": "v0.5: rewritten as a positive test (was !eq(t13_q5,'fixed')). No worked example changes."
+          },
+          {
+            "id": "R8",
+            "name": "Payments and bookings",
+            "if": "eq(t13_q8,true)",
+            "timing": "now",
+            "adds": [
+              "Payment provider, booking or order tool, refund and cancellation rules (Guides 6.8, 11.6, 11.7)",
+              "A daily or weekly reconciliation habit"
+            ]
+          },
+          {
+            "id": "R9",
+            "name": "Required controls",
+            "if": "in(t13_q7,['possibly','yes'])",
+            "timing": "soon",
+            "adds": [
+              "A written list of what is required",
+              "A compliance register (Guide 12.8)",
+              "The evidence you must keep",
+              "Consider Cyber Essentials (13.6)"
+            ]
+          },
+          {
+            "id": "R10",
+            "name": "Sensitive data",
+            "if": "eq(t13_q4,'sensitive')",
+            "timing": "now",
+            "adds": [
+              "Encryption, strict access, audit of who can see what",
+              "A breach procedure (Guide 12.3)",
+              "Cyber cover check (Guide 7.6)",
+              "Strong process for deleting data"
+            ]
+          }
+        ],
+        "timing_note": "The guide gives no timing per rule. The 'timing' field is proposed from the worked examples (examples put job tracker, equipment list, templates and device security in 'Now'; supplier terms and the compliance register in 'Soon'). Confirm with the guide owner."
+      },
+      "overrides": [
+        {
+          "id": "O1",
+          "if": "eq(t13_q1,'employees') || eq(t13_q4,'sensitive')",
+          "effect": "raise_to_now",
+          "target": "security (13.6)",
+          "note": "before customers start"
+        },
+        {
+          "id": "O2",
+          "if": "eq(t13_q2,'regularly') && eq(t13_critical_supplier,true)",
+          "effect": "raise_to_now",
+          "target": "13.5 suppliers",
+          "adds": "identify a backup supplier"
+        },
+        {
+          "id": "O3",
+          "if": "eq(t13_q6,'gt15')",
+          "effect": "raise_to_now",
+          "target": "task tracking and checklists"
+        },
+        {
+          "id": "O4",
+          "if": "eq(t13_q7,'yes')",
+          "effect": "note",
+          "text": "Ask the customer, insurer or regulator what exact evidence they need before building anything."
+        },
+        {
+          "id": "O5",
+          "if": "eq(t13_q1,'solo') && eq(t13_q6,'1_3')",
+          "effect": "limit",
+          "text": "Avoid adding more tools than R1 gives you. A spreadsheet and a calendar are enough."
+        }
+      ],
+      "outputs": {
+        "systems_checklist": "matched rule ids and their items, grouped by timing (now, soon, later); 'later / only if' lists unmatched rules with the trigger that would add them",
+        "systems_set_up_time_and_cost": "not defined in the guide; the outcome screen promises an estimated set-up time and monthly cost range (free plans first). Source from 13.4 at build."
+      },
+      "feeds": "Adds the systems list to 13.3 (processes) and 13.4 (software and tools); R4 to 13.5, R6 and R7 to 13.6.",
+      "warnings_always": [
+        "Do not buy software until you have written the process it supports.",
+        "Free plans change; check limits before relying on one.",
+        "Never share one login between people; use individual accounts or a password manager.",
+        "If you hold personal data, you have legal duties (Guide 12.3).",
+        "If you run out of capacity, the problem is your time, not your tools (13.7)."
+      ],
+      "outcome_screen": [
+        "Now: items needed before launch",
+        "Soon (first 3 months)",
+        "Later / only if (with the trigger)",
+        "Estimated set-up time and monthly cost range (free plans first)",
+        "Warnings that apply",
+        "Buttons: Take me to my how-tos / Add to my manual"
+      ],
+      "worked_examples": [
+        {
+          "name": "Solo mobile electrician",
+          "answers": {
+            "t13_q1": "solo",
+            "t13_q2": "little",
+            "t13_q3": "stock_vehicles",
+            "t13_q4": "basic",
+            "t13_q5": "mobile",
+            "t13_q6": "4_15",
+            "t13_q7": "possibly",
+            "t13_q8": true
+          },
+          "expect": {
+            "rules": [
+              "R1",
+              "R2",
+              "R3",
+              "R4",
+              "R5",
+              "R7",
+              "R8",
+              "R9"
+            ],
+            "overrides": []
+          }
+        },
+        {
+          "name": "Online candle maker",
+          "answers": {
+            "t13_q1": "solo",
+            "t13_q2": "regularly",
+            "t13_critical_supplier": true,
+            "t13_q3": "stock_vehicles",
+            "t13_q4": "basic",
+            "t13_q5": "remote",
+            "t13_q6": "4_15",
+            "t13_q7": "possibly",
+            "t13_q8": true
+          },
+          "expect": {
+            "rules": [
+              "R1",
+              "R2",
+              "R3",
+              "R4",
+              "R5",
+              "R7",
+              "R8",
+              "R9"
+            ],
+            "overrides": [
+              "O2"
+            ]
+          }
+        },
+        {
+          "name": "Therapist, home office, sensitive data",
+          "answers": {
+            "t13_q1": "solo",
+            "t13_q2": "no",
+            "t13_q3": "no",
+            "t13_q4": "sensitive",
+            "t13_q5": "fixed",
+            "t13_q6": "1_3",
+            "t13_q7": "yes",
+            "t13_q8": true
+          },
+          "expect": {
+            "rules": [
+              "R1",
+              "R3",
+              "R8",
+              "R9",
+              "R10"
+            ],
+            "overrides": [
+              "O1",
+              "O4",
+              "O5"
+            ]
+          }
+        },
+        {
+          "name": "Small cafe with 4 employees",
+          "answers": {
+            "t13_q1": "employees",
+            "t13_q2": "regularly",
+            "t13_critical_supplier": true,
+            "t13_q3": "stock_vehicles",
+            "t13_q4": "basic",
+            "t13_q5": "fixed",
+            "t13_q6": "gt15",
+            "t13_q7": "yes",
+            "t13_q8": true
+          },
+          "expect": {
+            "rules": [
+              "R1",
+              "R2",
+              "R3",
+              "R4",
+              "R5",
+              "R6",
+              "R8",
+              "R9"
+            ],
+            "overrides": [
+              "O1",
+              "O2",
+              "O3",
+              "O4"
+            ],
+            "note": "The guide lists O1, O2, O3; O4 also applies because Q7 = Yes."
+          }
+        },
+        {
+          "name": "Freelance consultant, remote",
+          "answers": {
+            "t13_q1": "solo",
+            "t13_q2": "no",
+            "t13_q3": "no",
+            "t13_q4": "basic",
+            "t13_q5": "remote",
+            "t13_q6": "1_3",
+            "t13_q7": "no",
+            "t13_q8": false
+          },
+          "expect": {
+            "rules": [
+              "R1",
+              "R3",
+              "R7"
+            ],
+            "overrides": [
+              "O5"
+            ]
+          }
+        },
+        {
+          "name": "Nothing answered (v0.5 check of the positive tests)",
+          "answers": {},
+          "expect": {
+            "rules": [
+              "R1"
+            ],
+            "overrides": [],
+            "note": "Only the Core rule applies. With the old negated R2 and R7 this gave R1, R2 and R7."
+          }
+        }
+      ],
+      "build_notes": [
+        "Rules are additive, not first-match, as the guide's note says.",
+        "R1 in the guide's example 3 and 5 gives 'core only' as the minimum; R1 lists seven items (see rules).",
+        "The 'timing' field is proposed (see timing_note).",
+        "v0.5: R2 and R7 are now positive tests. A worked example with nothing answered was added to show the difference."
+      ]
+    },
+    "14.2": {
+      "id": "14.2",
+      "title": "Launch and ongoing admin: help me decide",
+      "guide_file": "guides/14-launch-and-ongoing-admin/02-launch-help-me-decide.md",
+      "source_as_at": "2026-11-12 (conditional-guide checks 2026-11-14; Stage 2 ordering clarified 2026-11-20)",
+      "style": "two stages: (1) pass/fail blocker check with hard and soft stops; (2) launch style, first match wins, with overrides",
+      "reads_answers": "Most Stage 1 checks audit work in other guides. The engine should prefill 'Not applicable' for the situation checks from the main answers and ask the user to confirm yes or no for the rest. Progress already ticked in the manual can answer a check automatically.",
+      "stage_1": {
+        "answer_values": [
+          "yes",
+          "no",
+          "na"
+        ],
+        "core_checks": [
+          {
+            "id": "B1",
+            "text": "Is my legal structure chosen and (if a company, LLP or partnership) set up?",
+            "type": "hard",
+            "if_no": "Guide 3",
+            "prefill": "!in(structure,['undecided']) && !empty(structure)"
+          },
+          {
+            "id": "B2",
+            "text": "Am I registered with HMRC for the taxes I need (Self Assessment, Corporation Tax, VAT if required, PAYE if employing)?",
+            "type": "hard",
+            "if_no": "Guide 4"
+          },
+          {
+            "id": "B3",
+            "text": "Do I have a business bank account, or a clear separate way of recording business money?",
+            "type": "hard",
+            "if_no": "Guide 6.1"
+          },
+          {
+            "id": "B4",
+            "text": "Do I have every licence, registration or permit my activity needs (food, council, regulator, alcohol, street trading and so on)?",
+            "type": "hard",
+            "if_no": "Guide 5 (and Guide 19 if regulated)"
+          },
+          {
+            "id": "B5",
+            "text": "Do I hold the insurance I am legally or contractually required to hold (for example employers' liability if employing)?",
+            "type": "hard",
+            "if_no": "Guide 7"
+          },
+          {
+            "id": "B6",
+            "text": "Have I checked my business name is available to use and does not infringe a trade mark?",
+            "type": "hard",
+            "if_no": "Guide 8.3"
+          },
+          {
+            "id": "B7",
+            "text": "If I hold personal data, have I registered with the ICO if required and prepared a privacy notice?",
+            "type": "hard",
+            "if_no": "Guide 12.3",
+            "na_if": "!holds_personal_data"
+          },
+          {
+            "id": "B8",
+            "text": "If I sell products, do they meet safety and labelling rules?",
+            "type": "hard",
+            "if_no": "Guide 12.6",
+            "na_if": "!sells_physical"
+          },
+          {
+            "id": "B9",
+            "text": "Do I have customer terms or contracts and a quote or order process, and (for consumers) the required pre-contract information and cancellation rights?",
+            "type": "hard",
+            "if_no": "Guide 11"
+          },
+          {
+            "id": "B10",
+            "text": "Do I have a way to get paid and record sales, and enough cash to cover the first months?",
+            "type": "hard",
+            "if_no": "Guides 6.3, 6.8"
+          },
+          {
+            "id": "B11",
+            "text": "Have I done a health and safety risk assessment where required (including fire risk for premises)?",
+            "type": "hard",
+            "if_no": "Guide 12.4"
+          },
+          {
+            "id": "B12",
+            "text": "Do I know my personal tax position and have a tax pot plan?",
+            "type": "soft",
+            "deadline": "before first tax payment",
+            "if_no": "Guide 4, 14.5"
+          },
+          {
+            "id": "B13",
+            "text": "Is my website live with legal pages, and my Google Business Profile claimed?",
+            "type": "soft",
+            "deadline": "within 2 weeks",
+            "if_no": "Guide 9",
+            "na_if": "!has_website"
+          },
+          {
+            "id": "B14",
+            "text": "Do I have a business email and secured accounts (two-step login, backups)?",
+            "type": "soft",
+            "deadline": "before launch if possible",
+            "if_no": "Guides 9.6, 13.6"
+          },
+          {
+            "id": "B15",
+            "text": "Is my calendar built with every renewal and filing date?",
+            "type": "soft",
+            "deadline": "within 30 days",
+            "if_no": "14.4"
+          },
+          {
+            "id": "B16",
+            "text": "Have I done a dry run of my key process with a practice customer?",
+            "type": "soft",
+            "deadline": "before full launch",
+            "if_no": "14.3"
+          }
+        ],
+        "situation_checks": [
+          {
+            "id": "B17",
+            "applies_if": "has_employees",
+            "text": "Employ anyone: right-to-work checks done, written terms ready, payroll and pension set up before the first payday?",
+            "type": "hard",
+            "if_no": "Guides 16.3 to 16.5, 4.5"
+          },
+          {
+            "id": "B18",
+            "applies_if": "multi_owner",
+            "text": "Work with a partner or co-founder: written partnership, LLP or shareholders' agreement signed, and each person registered for tax?",
+            "type": "hard",
+            "if_no": "Guide 20 (20.4 to 20.6)"
+          },
+          {
+            "id": "B19",
+            "applies_if": "premises_based",
+            "text": "Rent or buy premises: lease or purchase reviewed, planning and use confirmed, rates and fit-out safety dealt with?",
+            "type": "hard",
+            "if_no": "Guide 17 (17.3 to 17.6)"
+          },
+          {
+            "id": "B20",
+            "applies_if": "home_based",
+            "text": "Work from home: mortgage, lease or tenancy permission and insurer told; planning checked?",
+            "type": "hard",
+            "if_no": "Guide 22 (22.3, 22.4, 22.6)"
+          },
+          {
+            "id": "B21",
+            "applies_if": "!empty(trade_abroad)",
+            "text": "Import, export or sell abroad: customs registrations (EORI), duty and VAT treatment, and controls checked?",
+            "type": "hard",
+            "if_no": "Guide 21 (21.3 to 21.5, 21.8)"
+          },
+          {
+            "id": "B22",
+            "applies_if": "is_regulated",
+            "text": "Work in a regulated sector: sector registration or authorisation, DBS or qualifications, and sector insurance in place?",
+            "type": "hard",
+            "if_no": "Guide 19 (19.2 to 19.8)"
+          },
+          {
+            "id": "B23",
+            "applies_if": "has_stock",
+            "text": "Hold stock: suppliers agreed, storage and stock records set up, landed cost and VAT on stock understood?",
+            "type": "soft",
+            "deadline": "before first order",
+            "if_no": "Guide 18 (18.3 to 18.6)"
+          },
+          {
+            "id": "B24",
+            "applies_if": "online_any",
+            "text": "Sell online or on marketplaces: shop tested, payments and VAT on online sales set up, delivery and returns policy live?",
+            "type": "hard",
+            "if_no": "Guide 15 (15.3 to 15.5)"
+          },
+          {
+            "id": "B25",
+            "applies_if": "buying || franchise",
+            "text": "Bought a business or signed a franchise: completion tasks done, licences, contracts and staff transferred or re-issued, and franchise reporting in place?",
+            "type": "hard",
+            "if_no": "Guide 23 (23.5 to 23.8)"
+          }
+        ],
+        "result_rules": [
+          {
+            "id": "SR1",
+            "if": "any(hard_no)",
+            "result": "not_yet",
+            "text": "Not yet. The tool lists the blockers with the guide for each. Clear them, then retest."
+          },
+          {
+            "id": "SR2",
+            "if": "!any(hard_no) && any(soft_no)",
+            "result": "ready_with_warnings",
+            "text": "Ready with warnings: the tool lists what to do and by when."
+          },
+          {
+            "id": "SR3",
+            "if": "!any(hard_no) && !any(soft_no)",
+            "result": "ready",
+            "text": "Ready to take customers. Go to Stage 2."
+          }
+        ],
+        "result_note": "Hard 'No' means not yet, even if soft stops are also open. Stage 2 may be run at any time (guide 2026-11-20). If a hard stop is open, the Stage 2 result is labelled 'your plan for when your blockers are cleared' and is not offered as a go-ahead."
+      },
+      "stage_2": {
+        "may_run": "any time, whatever Stage 1 shows",
+        "label_if_hard_stop_open": "Your plan for when your blockers are cleared",
+        "label_otherwise": "Your launch style",
+        "questions": [
+          {
+            "id": "t14_l1",
+            "text": "How certain are you that customers want this at your price?",
+            "type": "single",
+            "options": [
+              [
+                "tested",
+                "Tested with paying customers"
+              ],
+              [
+                "some_interest",
+                "Some interest"
+              ],
+              [
+                "untested",
+                "Untested"
+              ]
+            ],
+            "prefill": "viability_verdict (ready_to_plan = tested; test_further = some_interest; rethink = untested)"
+          },
+          {
+            "id": "t14_l2",
+            "text": "How much can go wrong if the first customers are unhappy?",
+            "type": "single",
+            "options": [
+              [
+                "low",
+                "Low (low value, easy to fix)"
+              ],
+              [
+                "medium",
+                "Medium"
+              ],
+              [
+                "high",
+                "High (safety, large orders, regulated, reputation)"
+              ]
+            ],
+            "prefill": "is_regulated || has(sectors,'childcare_education') ? 'high' : null"
+          },
+          {
+            "id": "t14_l3",
+            "text": "Can you handle a rush of orders or enquiries at once?",
+            "type": "single",
+            "options": [
+              [
+                "yes",
+                "Yes"
+              ],
+              [
+                "probably",
+                "Probably"
+              ],
+              [
+                "no",
+                "No"
+              ]
+            ]
+          },
+          {
+            "id": "t14_l4",
+            "text": "Do you have an existing audience, network or contacts?",
+            "type": "single",
+            "options": [
+              [
+                "large",
+                "Large"
+              ],
+              [
+                "some",
+                "Some"
+              ],
+              [
+                "none",
+                "None"
+              ]
+            ]
+          },
+          {
+            "id": "t14_l5",
+            "text": "Is your timing tied to something fixed (season, event, contract, lease start)?",
+            "type": "bool",
+            "prefill": "eq(premises_status,'have') ? true : null"
+          },
+          {
+            "id": "t14_l6",
+            "text": "How much marketing budget do you have?",
+            "type": "single",
+            "options": [
+              [
+                "none",
+                "None"
+              ],
+              [
+                "small",
+                "Small"
+              ],
+              [
+                "substantial",
+                "Substantial"
+              ]
+            ]
+          },
+          {
+            "id": "t14_l7",
+            "text": "Is your process tested (dry run done)?",
+            "type": "single",
+            "options": [
+              [
+                "yes",
+                "Yes"
+              ],
+              [
+                "partly",
+                "Partly"
+              ],
+              [
+                "no",
+                "No"
+              ]
+            ],
+            "prefill": "B16 (yes -> yes; no -> no)"
+          },
+          {
+            "id": "t14_fixed_costs",
+            "text": "Do you have fixed costs due soon (rent, loans, staff)?",
+            "type": "bool",
+            "supplementary": true,
+            "help": "Needed for override O3; not one of the seven Stage 2 questions."
+          }
+        ],
+        "rules": {
+          "type": "first_match",
+          "rules": [
+            {
+              "id": "S1",
+              "if": "eq(t14_l2,'high') || eq(t14_l7,'no')",
+              "style": "soft_invite_only",
+              "label": "Soft launch (invite-only)",
+              "text": "Start with 3 to 10 known customers, fix issues, then widen. Keep your public announcements for later."
+            },
+            {
+              "id": "S2",
+              "if": "eq(t14_l1,'untested') || eq(t14_l3,'no')",
+              "style": "soft_public_quiet",
+              "label": "Soft launch (public but quiet)",
+              "text": "Open the website and listings, tell your network, limit orders or booking slots, delay paid ads."
+            },
+            {
+              "id": "S3",
+              "if": "eq(t14_l5,true) && eq(t14_l7,'yes') && eq(t14_l3,'yes')",
+              "style": "timed_full",
+              "label": "Timed full launch",
+              "text": "Launch on the fixed date with announcements, offers and a ready-made week-one plan."
+            },
+            {
+              "id": "S4",
+              "if": "eq(t14_l4,'large') && eq(t14_l6,'substantial') && eq(t14_l7,'yes')",
+              "style": "full",
+              "label": "Full launch",
+              "text": "Announce widely with network, content and paid promotion, ready for volume."
+            },
+            {
+              "id": "S5",
+              "if": "true",
+              "style": "phased",
+              "label": "Phased launch",
+              "text": "Launch to network and local area first, then add channels each month (10.4, 10.5)."
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "id": "O1",
+            "if": "any(soft_no) && in(launch_style,['timed_full','full'])",
+            "effect": "downgrade_to",
+            "style": "phased",
+            "note": "Until the open soft stop is closed."
+          },
+          {
+            "id": "O2",
+            "if": "has(customers,'consumers') && any(order_channels,['online','phone'])",
+            "effect": "note",
+            "text": "Make sure the consumer cancellation information is live before you advertise (Guide 11.6)."
+          },
+          {
+            "id": "O3",
+            "if": "eq(t14_fixed_costs,true)",
+            "effect": "note",
+            "text": "Do not wait for a perfect launch: pick a style that brings in revenue within 30 days and re-check cash flow (Guide 6.3)."
+          },
+          {
+            "id": "O4",
+            "if": "buying || franchise",
+            "effect": "replace_plan",
+            "text": "The 'launch' is a handover: follow the 30/60/100-day plan in Guide 23.8 and use this tool for any new product or location."
+          }
+        ]
+      },
+      "outputs": {
+        "launch_status": "ready | ready_with_warnings | not_yet (proposed variable)",
+        "launch_blockers": "list of failed checks with type, deadline and guide",
+        "launch_style": "soft_invite_only | soft_public_quiet | timed_full | full | phased, after overrides",
+        "launch_style_label": "'Your plan for when your blockers are cleared' when launch_status = not_yet, otherwise 'Your launch style' (added 2026-11-20)"
+      },
+      "output_values": {
+        "launch_style": [
+          "soft_invite_only",
+          "soft_public_quiet",
+          "timed_full",
+          "full",
+          "phased"
+        ],
+        "launch_status": [
+          "ready",
+          "ready_with_warnings",
+          "not_yet"
+        ]
+      },
+      "feeds": "Reads the whole manual's progress. Hard blockers hold launch; launch_style chooses the launch plan in 14.3 and its four-week timetable. 'Do not trade until' items from 19.2 should appear as extra blockers when that tool has run.",
+      "warnings_always": [
+        "You must not trade in a regulated activity without the required licence or registration (Guides 5 and 19).",
+        "If you employ anyone, employers' liability insurance, PAYE and right-to-work checks apply before day one (Guides 7.3, 4.5, 16.3).",
+        "Take money into a business account, and set tax aside from the first sale.",
+        "A soft launch is not a way round legal rules: the same duties apply to your first customer as your thousandth."
+      ],
+      "outcome_screen": [
+        "Ready / not yet / ready with warnings, with the list of blockers and deadlines",
+        "Launch style and a 4-week timetable (see 14.3)",
+        "Warnings that apply",
+        "Buttons: Open my launch checklist / Build my calendar / Add to my manual"
+      ],
+      "worked_examples": [
+        {
+          "name": "Solo electrician, ICO not registered",
+          "answers": {
+            "B1": "yes",
+            "B2": "yes",
+            "B3": "yes",
+            "B4": "yes",
+            "B5": "yes",
+            "B6": "yes",
+            "B7": "no",
+            "B8": "na",
+            "B9": "yes",
+            "B10": "yes",
+            "B11": "yes"
+          },
+          "expect": {
+            "launch_status": "not_yet",
+            "blockers": [
+              "B7"
+            ]
+          }
+        },
+        {
+          "name": "Same electrician after fixing: some interest, medium risk, probably can cope, partly tested",
+          "answers": {
+            "t14_l1": "some_interest",
+            "t14_l2": "medium",
+            "t14_l3": "probably",
+            "t14_l7": "partly"
+          },
+          "expect": {
+            "launch_style": "phased",
+            "launch_style_label": "Your launch style"
+          }
+        },
+        {
+          "name": "Same electrician, Stage 2 run before fixing the ICO blocker",
+          "answers": {
+            "B7": "no",
+            "t14_l1": "some_interest",
+            "t14_l2": "medium",
+            "t14_l3": "probably",
+            "t14_l7": "partly"
+          },
+          "expect": {
+            "launch_status": "not_yet",
+            "launch_style": "phased",
+            "launch_style_label": "Your plan for when your blockers are cleared",
+            "note": "Added with the 2026-11-20 guide fix: Stage 2 may run with a hard stop open, but the label changes."
+          }
+        },
+        {
+          "name": "Online candle maker, labelling untested",
+          "answers": {
+            "B8": "no"
+          },
+          "expect": {
+            "launch_status": "not_yet",
+            "blockers": [
+              "B8"
+            ]
+          }
+        },
+        {
+          "name": "Therapist, first clients from contacts",
+          "answers": {
+            "t14_l2": "high",
+            "t14_l7": "yes"
+          },
+          "expect": {
+            "launch_style": "soft_invite_only"
+          }
+        },
+        {
+          "name": "Cafe opening on a fixed lease date",
+          "answers": {
+            "t14_l5": true,
+            "t14_l7": "yes",
+            "t14_l3": "yes",
+            "t14_l2": "medium",
+            "t14_l1": "some_interest"
+          },
+          "expect": {
+            "launch_style": "timed_full"
+          }
+        },
+        {
+          "name": "Consultant with large audience",
+          "answers": {
+            "t14_l4": "large",
+            "t14_l6": "substantial",
+            "t14_l7": "yes",
+            "t14_l2": "medium",
+            "t14_l1": "tested",
+            "t14_l3": "yes"
+          },
+          "expect": {
+            "launch_style": "full"
+          }
+        },
+        {
+          "name": "Design studio at home, no written agreement",
+          "answers": {
+            "B18": "no",
+            "B20": "no"
+          },
+          "expect": {
+            "launch_status": "not_yet",
+            "blockers": [
+              "B18",
+              "B20"
+            ]
+          }
+        },
+        {
+          "name": "Importer without EORI",
+          "answers": {
+            "B21": "no"
+          },
+          "expect": {
+            "launch_status": "not_yet",
+            "blockers": [
+              "B21"
+            ]
+          }
+        }
+      ],
+      "build_notes": [
+        "Example 1 notes 'also check B22 (electrical competent-person registration)'. This is a check, not a rule.",
+        "The 'Situation checks' table's 'Applies if' column is plain English in the guide; applies_if above is the proposed engine expression.",
+        "Whether Stage 2 may run when Stage 1 shows 'not yet' is now settled in the guide (2026-11-20): it may, with the 'plan for when your blockers are cleared' label. The engine must set launch_style_label from launch_status.",
+        "5 and 19.2 produce 'do not trade until' items: the guide says the tool 'audits' them but does not list a rule. Proposed: add each 19.2 hard 'do not trade until' as an extra hard blocker."
+      ]
+    },
+    "15.2": {
+      "id": "15.2",
+      "title": "E-commerce: help me decide (own shop or marketplace)",
+      "guide_file": "guides/15-e-commerce/02-e-commerce-help-me-decide.md",
+      "source_as_at": "2026-11-12 (result order, fallback R5 and examples fixed in the guide 2026-11-20)",
+      "style": "knock-outs (add guides), points ranking of four routes (+2 fits, -2 poor), result rules R4, R1, R3, R2 then fallback R5, platform rules P1 to P4",
+      "questions": [
+        {
+          "id": "t15_q1",
+          "text": "What are you selling?",
+          "type": "single",
+          "options": [
+            [
+              "handmade",
+              "Handmade or craft"
+            ],
+            [
+              "resale",
+              "Resale or sourced products"
+            ],
+            [
+              "own_brand",
+              "Own-brand manufactured products"
+            ],
+            [
+              "digital",
+              "Digital downloads"
+            ],
+            [
+              "food_drink",
+              "Food or drink"
+            ],
+            [
+              "services_products",
+              "Services with products"
+            ]
+          ],
+          "prefill": "has(offer,'digital') && !has(offer,'goods') ? 'digital' : (has(goods_origin,'made') ? 'handmade' : (has(goods_origin,'bought_uk') || has(goods_origin,'bought_overseas') ? 'resale' : null))",
+          "build_note": "Handmade and own-brand both map from 'made'; ask which."
+        },
+        {
+          "id": "t15_q2",
+          "text": "How many products at launch?",
+          "type": "band",
+          "options": [
+            [
+              "1_10",
+              "1 to 10"
+            ],
+            [
+              "11_50",
+              "11 to 50"
+            ],
+            [
+              "51_500",
+              "51 to 500"
+            ],
+            [
+              "gt500",
+              "Over 500"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q3",
+          "text": "Average selling price?",
+          "type": "band",
+          "options": [
+            [
+              "lt10",
+              "Under £10"
+            ],
+            [
+              "10_50",
+              "£10 to £50"
+            ],
+            [
+              "50_200",
+              "£50 to £200"
+            ],
+            [
+              "gt200",
+              "Over £200"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q4",
+          "text": "Do you already have an audience (social following, email list, local customers)?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "some",
+              "Some"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q5",
+          "text": "Budget to launch (first year, excluding stock)",
+          "type": "band",
+          "options": [
+            [
+              "lt300",
+              "Under £300"
+            ],
+            [
+              "300_1500",
+              "£300 to £1,500"
+            ],
+            [
+              "1500_5000",
+              "£1,500 to £5,000"
+            ],
+            [
+              "gt5000",
+              "Over £5,000"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q6",
+          "text": "How technical are you?",
+          "type": "single",
+          "options": [
+            [
+              "not_very",
+              "Not very"
+            ],
+            [
+              "okay",
+              "Okay"
+            ],
+            [
+              "very",
+              "Very"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q7",
+          "text": "How important is building your own brand and customer list?",
+          "type": "single",
+          "options": [
+            [
+              "essential",
+              "Essential"
+            ],
+            [
+              "useful",
+              "Useful"
+            ],
+            [
+              "not_important",
+              "Not important"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q8",
+          "text": "Is it a product that people search for by type (for example 'phone case', 'handmade candle')?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "no",
+              "No"
+            ],
+            [
+              "not_sure",
+              "Not sure"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q9",
+          "text": "Will you ship abroad?",
+          "type": "single",
+          "options": [
+            [
+              "no",
+              "No"
+            ],
+            [
+              "maybe_later",
+              "Maybe later"
+            ],
+            [
+              "yes",
+              "Yes"
+            ]
+          ],
+          "prefill": "has(trade_abroad,'export') ? 'yes' : (has(reach,'international') ? 'maybe_later' : 'no')"
+        },
+        {
+          "id": "t15_q10",
+          "text": "Where will you store and pack stock?",
+          "type": "single",
+          "options": [
+            [
+              "home",
+              "At home"
+            ],
+            [
+              "rented",
+              "Rented space"
+            ],
+            [
+              "partner",
+              "Fulfilment partner"
+            ],
+            [
+              "none",
+              "No stock (digital or made to order)"
+            ]
+          ],
+          "prefill": "eq(holds_stock,'supplier_ships') ? 'partner' : (eq(holds_stock,'no') ? 'none' : (has(places,'home') ? 'home' : null))"
+        }
+      ],
+      "routes": [
+        "own_shop",
+        "etsy",
+        "amazon",
+        "ebay"
+      ],
+      "helpers": {
+        "q3_50plus": "in(t15_q3,['50_200','gt200'])",
+        "q3_under50": "in(t15_q3,['lt10','10_50'])",
+        "q3_under200": "in(t15_q3,['lt10','10_50','50_200'])",
+        "q3_10_to_200": "in(t15_q3,['10_50','50_200'])",
+        "q2_11plus": "in(t15_q2,['11_50','51_500','gt500'])",
+        "q2_1_to_50": "in(t15_q2,['1_10','11_50'])",
+        "q5_300plus": "in(t15_q5,['300_1500','1500_5000','gt5000'])"
+      },
+      "helpers_note": "Changed in v0.3: q5_300plus was written as a negation (!eq(t15_q5,'lt300')), which is true when Q5 is unanswered and so gave own shop two points nobody had earned. Helpers and conditions must be written as positive tests, so that an unanswered question is always false.",
+      "scoring": {
+        "own_shop": {
+          "fits": [
+            "in(t15_q4,['yes','some'])",
+            "eq(t15_q7,'essential')",
+            "q3_50plus",
+            "in(t15_q1,['own_brand','digital'])",
+            "q5_300plus"
+          ],
+          "poor": [
+            "eq(t15_q4,'no') && eq(t15_q5,'lt300')",
+            "eq(t15_q6,'not_very') && eq(t15_q5,'lt300')"
+          ]
+        },
+        "etsy": {
+          "fits": [
+            "eq(t15_q1,'handmade')",
+            "q3_under50",
+            "eq(t15_q8,'yes')",
+            "eq(t15_q4,'no')"
+          ],
+          "poor": [
+            "eq(t15_q1,'resale')",
+            "eq(t15_q1,'food_drink')",
+            "eq(t15_q3,'gt200')",
+            "eq(t15_q2,'gt500')"
+          ]
+        },
+        "amazon": {
+          "fits": [
+            "in(t15_q1,['resale','own_brand'])",
+            "eq(t15_q8,'yes')",
+            "q3_10_to_200",
+            "q2_11plus"
+          ],
+          "poor": [
+            "eq(t15_q1,'handmade')",
+            "eq(t15_q3,'lt10')",
+            "eq(t15_q5,'lt300')"
+          ]
+        },
+        "ebay": {
+          "fits": [
+            "eq(t15_q1,'resale')",
+            "q3_under200",
+            "eq(t15_q4,'no')",
+            "q2_1_to_50"
+          ],
+          "poor": [
+            "eq(t15_q7,'essential')",
+            "eq(t15_q1,'digital')"
+          ]
+        },
+        "points": "+2 for each fits expression true, -2 for each poor expression true; unanswered counts as false."
+      },
+      "knockouts": [
+        {
+          "id": "K1",
+          "if": "eq(t15_q1,'food_drink')",
+          "effect": "add_guides",
+          "guides": [
+            "5.4",
+            "19.3",
+            "12.6"
+          ],
+          "text": "Many marketplaces restrict food; check each platform's rules. Prefer own shop."
+        },
+        {
+          "id": "K2",
+          "if": "eq(t15_q1,'digital')",
+          "effect": "restrict_routes",
+          "allow": [
+            "etsy",
+            "own_shop"
+          ],
+          "text": "Etsy and own shop only. Skip shipping. Note VAT on digital sales (Guides 4.2 and 15.4)."
+        },
+        {
+          "id": "K3",
+          "if": "eq(t15_q1,'own_brand')",
+          "effect": "add_guides",
+          "guides": [
+            "12.6",
+            "15.6"
+          ],
+          "text": "Product safety and labelling are mandatory (12.6). Amazon may need brand registration and barcodes (15.6)."
+        },
+        {
+          "id": "K4",
+          "if": "eq(t15_q9,'yes')",
+          "effect": "add_guides",
+          "guides": [
+            "21.2",
+            "21.7"
+          ],
+          "text": "Read Guide 21 before listing abroad: start with 21.2 to decide, and 21.7 for selling to consumers abroad (VAT, duty and Northern Ireland rules)."
+        },
+        {
+          "id": "K5",
+          "if": "eq(t15_q10,'home')",
+          "effect": "add_guides",
+          "guides": [
+            "22.3",
+            "22.6",
+            "22.7"
+          ],
+          "text": "Check the home-business basics before you fill the spare room with stock: permissions, insurance and home address privacy."
+        }
+      ],
+      "result_rules": {
+        "type": "first_match_with_extras",
+        "order": [
+          "R4",
+          "R1",
+          "R3",
+          "R2",
+          "R5"
+        ],
+        "rules": [
+          {
+            "id": "R4",
+            "if": "all_routes_le(0)",
+            "result": "revisit_product",
+            "text": "Revisit pricing and product choice (Guide 1.5, 1.6) before building anything."
+          },
+          {
+            "id": "R1",
+            "if": "top_minus_second_ge(4)",
+            "result": "top_route_first",
+            "text": "That route first."
+          },
+          {
+            "id": "R3",
+            "if": "eq(t15_q4,'no') && eq(t15_q7,'essential')",
+            "result": "marketplace_then_own_shop",
+            "text": "Marketplace to find customers, own shop as the long-term base; start collecting emails from day one (Guide 10, 12.3)."
+          },
+          {
+            "id": "R2",
+            "if": "abs(score('own_shop') - best_marketplace_score) <= 2",
+            "result": "both",
+            "text": "Marketplace for reach, own shop for repeat customers. Launch on the marketplace first if the launch budget is under £1,500.",
+            "launch_marketplace_first_if": "in(t15_q5,['lt300','300_1500'])"
+          },
+          {
+            "id": "R5",
+            "if": "true",
+            "result": "top_route_first",
+            "text": "The top-scoring route first.",
+            "note": "New fallback rule (guide 2026-11-20). Catches cases where no earlier rule fires (for example the top route leads by only 2 and own shop is not within 2 of the best marketplace). Example 1 relies on it (Etsy 8, eBay 6)."
+          }
+        ],
+        "order_note": "The guide now states the order: R4, R1, R3, R2, then R5 as the fallback. A clear single winner (R1) is shown without a 'both' message.",
+        "functions_note": "These expressions use tool-specific functions that the engine must provide: all_routes_le(n), top_minus_second_ge(n), score(route), best_marketplace_score (a value, the highest score among the marketplace routes) and abs(x). List them in the schema as a reserved vocabulary."
+      },
+      "platform_rules": {
+        "applies_if": "own_shop is in the recommendation (own shop first, both, or marketplace then own shop)",
+        "type": "first_match",
+        "rules": [
+          {
+            "id": "P1",
+            "if": "eq(t15_q6,'not_very') && q2_1_to_50",
+            "platform": "hosted_builder",
+            "label": "Hosted builder shop (Shopify, Squarespace, Wix or similar): simplest"
+          },
+          {
+            "id": "P2",
+            "if": "eq(t15_q6,'very') && in(t15_q5,['1500_5000','gt5000'])",
+            "platform": "wordpress_woocommerce",
+            "label": "WordPress with WooCommerce on managed hosting: more control, more upkeep (Guide 9.5)"
+          },
+          {
+            "id": "P3",
+            "if": "eq(t15_q2,'gt500') || eq(t15_q5,'gt5000')",
+            "platform": "shopify_grow_or_above",
+            "label": "Shopify (Grow or above) or a built-for-purpose platform; consider an agency (Guide 9.4)"
+          },
+          {
+            "id": "P4",
+            "if": "true",
+            "platform": "shopify_basic",
+            "label": "Shopify Basic or Starter as the default"
+          }
+        ]
+      },
+      "costs_shown": {
+        "as_at": "2026-11-12",
+        "rows": [
+          [
+            "Shopify",
+            "Basic about £19 a month (annual) or £25 (monthly); Grow about £49 to £65; Advanced about £259 to £344; Starter about £5. New merchants may get a £1 a month offer for the first three months. Third-party gateway fees of 2%, 1% or 0.6% apply if you do not use Shopify Payments."
+          ],
+          [
+            "Etsy",
+            "About £0.15 to £0.16 per listing, 6.5% transaction fee, 4% + 20p payment processing, plus a regulatory operating fee (reported 0.32%, increased June 2026); 20% VAT is added to fees for non-VAT-registered sellers"
+          ],
+          [
+            "Amazon",
+            "Individual £0.75 per item sold, or Professional £25 a month plus VAT; referral fees mostly about 8% to 15% by category; fulfilment extra"
+          ],
+          [
+            "eBay",
+            "Not researched; check current fee tables"
+          ],
+          [
+            "Payments for own shop",
+            "Stripe 1.5% + 20p for standard UK cards (1.9% + 20p premium, 2.5% + 20p EEA, 3.25% + 20p other)"
+          ]
+        ],
+        "note": "These repeat figures owned by Guides 15.3, 15.4 and 15.6; take them from the owning guides at build time. eBay has no researched fee."
+      },
+      "outputs": {
+        "online_sales": "own_shop | marketplaces | both (01's vocabulary); 'none' is never set by this tool",
+        "platform_choice": "hosted_builder | wordpress_woocommerce | shopify_grow_or_above | shopify_basic | (marketplace names)",
+        "route_scores": "scores for own_shop, etsy, amazon, ebay"
+      },
+      "feeds": "Sets online_sales: 15.3 included if own_shop or both; 15.6 included if marketplaces or both. K1 to K5 add the guides named.",
+      "outcome_screen": [
+        "Recommended route and platform, and why",
+        "Estimated first-year cost range and who does the work",
+        "Must-add extras (legal pages, product safety, VAT check, platform reporting)",
+        "Links: 15.3, 15.6, 15.4, 15.5, 15.7",
+        "Buttons: Show me how to set this up / Add to my manual"
+      ],
+      "worked_examples": [
+        {
+          "name": "Handmade candles, £15, no audience, £200",
+          "answers": {
+            "t15_q1": "handmade",
+            "t15_q2": "1_10",
+            "t15_q3": "10_50",
+            "t15_q4": "no",
+            "t15_q5": "lt300",
+            "t15_q8": "yes"
+          },
+          "expect": {
+            "scores": {
+              "etsy": 8,
+              "ebay": 6,
+              "amazon": 0,
+              "own_shop": -2
+            },
+            "result": "top_route_first",
+            "rule": "R5",
+            "route": "etsy",
+            "note": "Guide 2026-11-20: Q2 = 1 to 10 added. Etsy leads eBay by only 2, so R1 does not fire; R3 needs Q7 = Essential (not given); R2 needs own shop within 2 of the best marketplace (it is 10 below); so the fallback R5 gives the top-scoring route first (Etsy)."
+          }
+        },
+        {
+          "name": "Branded skincare, £35, some audience, £3,000",
+          "answers": {
+            "t15_q1": "own_brand",
+            "t15_q2": "1_10",
+            "t15_q3": "10_50",
+            "t15_q4": "some",
+            "t15_q5": "1500_5000",
+            "t15_q7": "essential"
+          },
+          "expect": {
+            "scores": {
+              "own_shop": 8,
+              "amazon": 4,
+              "etsy": 2,
+              "ebay": 2
+            },
+            "result": "top_route_first",
+            "rule": "R1",
+            "route": "own_shop",
+            "platform": "shopify_basic",
+            "adds": [
+              "12.6",
+              "15.6"
+            ],
+            "note": "Own shop leads Amazon by 4, so R1 fires. R3 would not apply (Q4 is Some, not No)."
+          }
+        },
+        {
+          "name": "Reselling phone accessories, £8, no audience, £500",
+          "answers": {
+            "t15_q1": "resale",
+            "t15_q2": "1_10",
+            "t15_q3": "lt10",
+            "t15_q4": "no",
+            "t15_q5": "300_1500",
+            "t15_q8": "yes"
+          },
+          "expect": {
+            "scores": {
+              "ebay": 8,
+              "etsy": 4,
+              "amazon": 2,
+              "own_shop": 2
+            },
+            "result": "top_route_first",
+            "rule": "R1",
+            "route": "ebay",
+            "reproducible": true,
+            "note": "Guide 2026-11-20: Q2 = 1 to 10 added and the text now says eBay leads (the old text said Amazon and eBay lead, which the rules did not give). eBay leads Etsy by 4, so R1 fires."
+          }
+        },
+        {
+          "name": "Digital planners (PDF), £6",
+          "answers": {
+            "t15_q1": "digital",
+            "t15_q3": "lt10"
+          },
+          "expect": {
+            "restrict_routes": [
+              "etsy",
+              "own_shop"
+            ]
+          }
+        },
+        {
+          "name": "Furniture, £600, national",
+          "answers": {
+            "t15_q1": "own_brand",
+            "t15_q3": "gt200"
+          },
+          "expect": {
+            "scores": {
+              "own_shop": 4,
+              "etsy": -2
+            },
+            "note": "Own shop leads. Delivery of bulky goods (15.5), storage and fulfilment (18.5). Depends on q5_300plus being positive: with Q5 unanswered, own shop scores 4 (q3_50plus and own_brand), not 6."
+          }
+        },
+        {
+          "name": "Reselling imported homewares, £25, EU, garage",
+          "answers": {
+            "t15_q1": "resale",
+            "t15_q3": "10_50",
+            "t15_q9": "yes",
+            "t15_q10": "home"
+          },
+          "expect": {
+            "knockouts": [
+              "K4",
+              "K5"
+            ],
+            "adds": [
+              "21.2",
+              "21.7",
+              "22.3",
+              "22.6",
+              "22.7"
+            ]
+          }
+        }
+      ],
+      "build_notes": [
+        "eBay fee data is missing from the guide (see costs_shown note).",
+        "The guide's '5.x' placeholder in example 1 was replaced by 12.6 on 2026-11-20; the JSON uses 12.6 only.",
+        "Examples 1 to 3 carry Q2 = 1 to 10, marked '(added)' in the guide. The answer values here are now the plain option value '1_10' so the examples replay without parsing prose.",
+        "R5 is new. Without it, example 1 had no rule to give a result.",
+        "Prototype replay (2026-11-20): all six examples reproduce once q5_300plus is a positive list. With the negated helper, example 5 gave own shop 6 instead of 4."
+      ]
+    },
+    "16.2": {
+      "id": "16.2",
+      "title": "People and employment: help me decide",
+      "guide_file": "guides/16-people-and-employment/02-people-help-me-decide.md",
+      "source_as_at": "2026-11-12",
+      "style": "three parts: knock-outs K1 to K6; first-match type of help T1 to T7 with status overrides; employee cost calculator and affordability test",
+      "fact_refs": [
+        "national_living_wage_21plus",
+        "employment_allowance"
+      ],
+      "questions": [
+        {
+          "id": "t16_q1",
+          "text": "What do you need done?",
+          "type": "single",
+          "options": [
+            [
+              "regular",
+              "Regular ongoing work"
+            ],
+            [
+              "one_off",
+              "One-off project"
+            ],
+            [
+              "seasonal",
+              "Seasonal or peaks"
+            ],
+            [
+              "specialist",
+              "Specialist skill I lack"
+            ],
+            [
+              "learning",
+              "Learning role for a young or new person"
+            ]
+          ],
+          "prefill": "has(helpers,'apprentice') ? 'learning' : null"
+        },
+        {
+          "id": "t16_q2",
+          "text": "How many hours a week?",
+          "type": "band",
+          "options": [
+            [
+              "lt8",
+              "Under 8"
+            ],
+            [
+              "8_20",
+              "8 to 20"
+            ],
+            [
+              "21_37",
+              "21 to 37"
+            ],
+            [
+              "gt37",
+              "Over 37"
+            ]
+          ]
+        },
+        {
+          "id": "t16_q3",
+          "text": "Will you decide when, where and how they work, and supply the tools?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "partly",
+              "Partly"
+            ],
+            [
+              "no",
+              "No, they decide and use their own tools"
+            ]
+          ]
+        },
+        {
+          "id": "t16_q4",
+          "text": "Does the work need to be done by that specific person (no substitute)?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "no",
+              "No, they can send someone else"
+            ]
+          ]
+        },
+        {
+          "id": "t16_q5",
+          "text": "Will they work only for you, or have other customers?",
+          "type": "single",
+          "options": [
+            [
+              "only_me",
+              "Only me"
+            ],
+            [
+              "several",
+              "Several customers"
+            ]
+          ]
+        },
+        {
+          "id": "t16_q6",
+          "text": "Can you afford it for at least 6 months without the extra income it should create?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "maybe",
+              "Maybe"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ]
+        },
+        {
+          "id": "t16_q7",
+          "text": "Is any person you will hire under 18, or do you want to train someone from scratch?",
+          "type": "bool",
+          "prefill": "has(helpers,'apprentice') ? true : null"
+        },
+        {
+          "id": "t16_q8",
+          "text": "Is the work regulated or construction-related?",
+          "type": "bool",
+          "prefill": "is_regulated"
+        },
+        {
+          "id": "t16_q9",
+          "text": "Do you have time to supervise and manage them?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "some",
+              "Some"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ]
+        },
+        {
+          "id": "t16_q10",
+          "text": "Will they work at your home, or will you buy a business whose staff transfer to you?",
+          "type": "single",
+          "options": [
+            [
+              "home",
+              "Home"
+            ],
+            [
+              "transfer",
+              "Staff transfer on a purchase"
+            ],
+            [
+              "neither",
+              "Neither"
+            ]
+          ],
+          "prefill": "buying ? 'transfer' : (home_based ? 'home' : 'neither')"
+        }
+      ],
+      "knockouts": [
+        {
+          "id": "K1",
+          "type": "hard",
+          "if": "eq(t16_q6,'no')",
+          "effect": "stop",
+          "text": "Fix cash flow first (Guide 6.3, 2.4) or use a one-off freelancer for a defined task."
+        },
+        {
+          "id": "K2",
+          "type": "soft",
+          "if": "eq(t16_q6,'maybe')",
+          "effect": "warn",
+          "text": "Proceed with a cash buffer of at least 3 months' full cost (see calculator)."
+        },
+        {
+          "id": "K3",
+          "type": "soft",
+          "if": "eq(t16_q9,'no')",
+          "effect": "warn",
+          "text": "Unmanaged staff leave or underperform. Plan time (Guide 13.7) or choose a defined-output freelancer."
+        },
+        {
+          "id": "K4",
+          "type": "add",
+          "if": "eq(t16_q8,true)",
+          "effect": "add_guides",
+          "guides": [
+            "5",
+            "19",
+            "19.4",
+            "19.5",
+            "19.8",
+            "19.7"
+          ],
+          "text": "Some roles need checks (for example DBS or professional registration) and construction work involves the Construction Industry Scheme (19.7)."
+        },
+        {
+          "id": "K5",
+          "type": "add",
+          "if": "eq(t16_q10,'home')",
+          "effect": "add_guides",
+          "guides": [
+            "22.3",
+            "22.4",
+            "22.6"
+          ],
+          "text": "Staff at a home business can change the cover, the lease or mortgage position and the safety duties."
+        },
+        {
+          "id": "K6",
+          "type": "add",
+          "if": "eq(t16_q10,'transfer')",
+          "effect": "add_guides",
+          "guides": [
+            "16.7",
+            "23.6",
+            "23.7"
+          ],
+          "text": "TUPE: transferring staff keep their terms and you inherit their employment history."
+        }
+      ],
+      "type_rules": {
+        "type": "first_match",
+        "rules": [
+          {
+            "id": "T1",
+            "if": "(eq(t16_q3,'yes') && eq(t16_q4,'yes')) || (in(t16_q2,['21_37','gt37']) && eq(t16_q5,'only_me'))",
+            "help_type": "employee",
+            "label": "Employee",
+            "guides": [
+              "16.3",
+              "16.4",
+              "16.5",
+              "16.6",
+              "16.7"
+            ]
+          },
+          {
+            "id": "T2",
+            "if": "eq(t16_q7,true)",
+            "help_type": "apprentice",
+            "label": "Apprentice or young employee",
+            "guides": [
+              "16.8",
+              "16.3",
+              "16.4",
+              "16.5",
+              "16.6",
+              "16.7"
+            ],
+            "note": "Check age-based minimum wage."
+          },
+          {
+            "id": "T3",
+            "if": "eq(t16_q1,'one_off') && eq(t16_q3,'no')",
+            "help_type": "contractor",
+            "label": "Freelancer or contractor with a written agreement",
+            "guides": [
+              "16.8"
+            ]
+          },
+          {
+            "id": "T4",
+            "if": "eq(t16_q1,'specialist') && eq(t16_q4,'no') && eq(t16_q5,'several')",
+            "help_type": "contractor",
+            "label": "Freelancer or contractor",
+            "guides": [
+              "16.8"
+            ]
+          },
+          {
+            "id": "T5",
+            "if": "eq(t16_q1,'seasonal')",
+            "help_type": "agency",
+            "label": "Agency worker or fixed-term / casual employees",
+            "guides": [
+              "16.8",
+              "16.4"
+            ],
+            "note": "Take care with 'worker' status and holiday pay."
+          },
+          {
+            "id": "T6",
+            "if": "eq(t16_q2,'lt8') && eq(t16_q1,'regular')",
+            "help_type": "employee_or_contractor",
+            "label": "Part-time employee or freelancer depending on control (Q3)",
+            "resolve": "employee if t16_q3 = yes; contractor if no; run CEST if partly",
+            "note": "Never decide on convenience alone."
+          },
+          {
+            "id": "T7",
+            "if": "true",
+            "help_type": "employee_or_contractor",
+            "label": "Employee if you control how, when and where; otherwise freelancer",
+            "resolve": "employee if t16_q3 = yes; contractor otherwise"
+          }
+        ]
+      },
+      "status_overrides": [
+        {
+          "id": "SO1",
+          "if": "eq(t16_q3,'yes') && eq(help_type,'contractor')",
+          "effect": "warn",
+          "text": "This looks like employment. HMRC or a tribunal may treat them as an employee, with back-dated tax, NI and holiday pay (16.8)."
+        },
+        {
+          "id": "SO2",
+          "if": "eq(t16_q3,'partly')",
+          "effect": "action",
+          "text": "Run HMRC's Check Employment Status for Tax (CEST) tool and keep the result (16.8)."
+        },
+        {
+          "id": "SO3",
+          "if": "eq(t16_q4,'yes') && eq(t16_q5,'only_me')",
+          "effect": "set",
+          "help_type": "employee",
+          "note": "Treat as an employee unless advice says otherwise."
+        },
+        {
+          "id": "SO4",
+          "if": "eq(help_type,'employee')",
+          "effect": "add_guides",
+          "guides": [
+            "16.3",
+            "16.4",
+            "16.5",
+            "7.3",
+            "4.5"
+          ],
+          "text": "Right-to-work check, written statement, payroll, pension, employers' liability insurance."
+        },
+        {
+          "id": "SO5",
+          "if": "eq(t16_q2,'lt8') && eq(t16_q6,'maybe')",
+          "effect": "suggest",
+          "text": "Consider an outsourced service (virtual assistant company, bookkeeper) instead (Guide 13.5)."
+        },
+        {
+          "id": "SO6",
+          "if": "owner_or_cofounder",
+          "effect": "add_guides",
+          "guides": [
+            "20.4",
+            "20.7"
+          ],
+          "text": "Use Guide 20 for the ownership, pay and share side; this guide covers only their employment.",
+          "build_note": "Needs a question: 'Is the new person an owner or co-founder?'"
+        },
+        {
+          "id": "SO7",
+          "if": "handles_stock_role",
+          "effect": "add_guides",
+          "guides": [
+            "18.7"
+          ],
+          "text": "Handling and safety routines.",
+          "build_note": "Needs a question: 'Will the hire pack, pick or handle stock?'"
+        }
+      ],
+      "calculator": {
+        "applies_if": "help_type = employee (or apprentice or employee_or_contractor resolved to employee)",
+        "inputs": [
+          {
+            "id": "t16_salary",
+            "text": "Annual gross salary",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t16_other_costs",
+            "text": "Other annual costs (equipment, software, insurance, training, recruitment, workspace)",
+            "type": "number",
+            "unit": "GBP",
+            "default": 0
+          },
+          {
+            "id": "t16_claim_allowance",
+            "text": "Can you claim the Employment Allowance?",
+            "type": "single",
+            "options": [
+              [
+                "yes",
+                "Yes"
+              ],
+              [
+                "no",
+                "No"
+              ],
+              [
+                "not_sure",
+                "Not sure"
+              ]
+            ],
+            "build_note": "Eligibility has limits (for example where the director is the only employee); Guide 4.5 owns them."
+          }
+        ],
+        "constants": {
+          "employer_ni_rate": {
+            "value": 0.15,
+            "note": "2026/27; owned by 16.5 and 4.5; not yet in the facts registry (add)"
+          },
+          "employer_ni_threshold": {
+            "value": 5000,
+            "note": "per year; owned by 16.5; add to facts registry"
+          },
+          "pension_rate": {
+            "value": 0.03,
+            "note": "employer minimum; 16.5; add to facts registry"
+          },
+          "pension_lower": {
+            "value": 6240,
+            "note": "qualifying band lower limit; 16.5"
+          },
+          "pension_upper": {
+            "value": 50270,
+            "note": "qualifying band upper limit; 16.5"
+          },
+          "pension_trigger": {
+            "value": 10000,
+            "note": "earnings trigger and age 22 or over; 16.5"
+          },
+          "employment_allowance": {
+            "fact": "employment_allowance",
+            "value": 10500
+          },
+          "min_wage_21plus": {
+            "fact": "national_living_wage_21plus",
+            "value": 12.71
+          }
+        },
+        "formulas": {
+          "employer_ni": "max(0, employer_ni_rate * (salary - employer_ni_threshold))",
+          "employment_allowance_used": "claim_allowance = yes ? min(employer_ni, employment_allowance) : 0",
+          "employer_ni_after_allowance": "employer_ni - employment_allowance_used",
+          "employer_pension": "salary > pension_trigger ? pension_rate * (min(salary, pension_upper) - pension_lower) : 0",
+          "total_cost": "salary + employer_ni_after_allowance + employer_pension + other_costs",
+          "cash_buffer": "total_cost / 12 * 3",
+          "min_wage_check": "37.5 * 52 * min_wage_21plus (for a person aged 21 or over)"
+        },
+        "affordability_test": {
+          "rule": "The new person should generate at least 1.5 times their total cost in extra gross profit or freed-up time you can sell. If not, wait or use a freelancer.",
+          "input": {
+            "id": "t16_expected_gain",
+            "text": "Extra gross profit or freed-up time you could sell, per year",
+            "type": "number",
+            "unit": "GBP"
+          },
+          "pass": "t16_expected_gain >= 1.5 * total_cost"
+        },
+        "test": {
+          "salary": 25000,
+          "other_costs": 0,
+          "claim_allowance": "no",
+          "expect": {
+            "employer_ni": 3000,
+            "employer_pension": 562.8,
+            "total_cost": 28562.8,
+            "min_wage_check": 24784.5
+          }
+        }
+      },
+      "outputs": {
+        "help_type": "employee | contractor | apprentice | agency (resolved); the working names in 05 are employee, contractor, apprentice, agency",
+        "employee_cost": "total_cost and cash_buffer when the calculator runs",
+        "hire_now": "no (K1) | yes_with_buffer (K2) | wait (affordability fails) | yes"
+      },
+      "output_values": {
+        "help_type": [
+          "employee",
+          "contractor",
+          "apprentice",
+          "agency"
+        ],
+        "hire_now": [
+          "yes",
+          "yes_with_buffer",
+          "wait",
+          "no"
+        ]
+      },
+      "feeds": "Sets employ and helpers for the People guide. 16.3 if help_type = employee; 16.8 if contractor, apprentice or agency. K4 to K6 add Guides 19, 22 and 23.",
+      "outcome_screen": [
+        "Recommended type of help, and why",
+        "Estimated annual and monthly cost, and the cash buffer needed",
+        "Warnings (status risk, affordability, supervision time, home or transfer flags)",
+        "Links: 16.3 to 16.8; Guides 4.5, 7.3, 12.4; Guides 19, 22 or 23 where K4 to K6 applied",
+        "Buttons: Show me how to set this up / Add to my manual"
+      ],
+      "worked_examples": [
+        {
+          "name": "Salon owner, stylist 30 hours, sets the rota",
+          "answers": {
+            "t16_q3": "yes",
+            "t16_q4": "yes"
+          },
+          "expect": {
+            "help_type": "employee",
+            "rule": "T1"
+          }
+        },
+        {
+          "name": "Web designer needs a one-off logo",
+          "answers": {
+            "t16_q1": "one_off",
+            "t16_q3": "no"
+          },
+          "expect": {
+            "help_type": "contractor",
+            "rule": "T3"
+          }
+        },
+        {
+          "name": "Cafe needs weekend staff in summer",
+          "answers": {
+            "t16_q1": "seasonal"
+          },
+          "expect": {
+            "help_type": "agency",
+            "rule": "T5"
+          }
+        },
+        {
+          "name": "Plumber wants a 17-year-old helper",
+          "answers": {
+            "t16_q7": true
+          },
+          "expect": {
+            "help_type": "apprentice",
+            "rule": "T2",
+            "note": "If t16_q3 and t16_q4 were both Yes, T1 would win over T2 (guide order). Confirm that is intended."
+          }
+        },
+        {
+          "name": "Consultant, cash tight, admin hand 5 hours",
+          "answers": {
+            "t16_q2": "lt8",
+            "t16_q6": "maybe",
+            "t16_q1": "regular",
+            "t16_q3": "partly"
+          },
+          "expect": {
+            "rule": "T6",
+            "overrides": [
+              "SO2",
+              "SO5"
+            ],
+            "warn": [
+              "K2"
+            ]
+          }
+        },
+        {
+          "name": "Buyer of a small shop, three staff transfer",
+          "answers": {
+            "t16_q10": "transfer"
+          },
+          "expect": {
+            "knockouts": [
+              "K6"
+            ],
+            "adds": [
+              "16.7",
+              "23.6",
+              "23.7"
+            ]
+          }
+        },
+        {
+          "name": "Home-based seller, part-time packer",
+          "answers": {
+            "t16_q10": "home",
+            "t16_q2": "8_20",
+            "t16_q3": "yes"
+          },
+          "expect": {
+            "rule": "T7",
+            "help_type": "employee",
+            "knockouts": [
+              "K5"
+            ],
+            "note": "The guide says 'T1 or T6'; by the rules T1 needs Q4 = Yes, and T6 needs Q2 under 8, so T7 applies."
+          }
+        },
+        {
+          "name": "Cost calculator, £25,000",
+          "answers": {
+            "t16_salary": 25000,
+            "t16_other_costs": 0,
+            "t16_claim_allowance": "no"
+          },
+          "expect": {
+            "employer_ni": 3000,
+            "employer_pension": 562.8,
+            "total_cost": 28562.8
+          }
+        }
+      ],
+      "build_notes": [
+        "The guide shows apprentice minimum wage as £8.00 'under 19' in example 4 and £8.00 'under 18 and apprentices' in 16.1: not coded here; the calculator uses the 21-plus rate only.",
+        "SO6 and SO7 need two extra questions the guide does not list.",
+        "Employer NI, pension and age-trigger constants are not in the facts registry yet; add them as facts so they can be dated and verified."
+      ]
+    },
+    "17.2": {
+      "id": "17.2",
+      "title": "Premises: help me decide",
+      "guide_file": "guides/17-premises-and-equipment/02-premises-help-me-decide.md",
+      "source_as_at": "2026-11-12 (result rules and examples fixed in the guide 2026-11-20; example 2 completed, rule order and R2 changed 2026-11-20)",
+      "style": "knock-outs, points ranking (+2 fits, -2 poor) of six premises types, result rules, affordability test",
+      "questions": [
+        {
+          "id": "t17_q1",
+          "text": "Do customers need to visit you in person?",
+          "type": "single",
+          "options": [
+            [
+              "walk_in",
+              "Yes, walk-in trade"
+            ],
+            [
+              "appointment",
+              "Yes, by appointment"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ],
+          "prefill": "site_visitors ? null : 'no'"
+        },
+        {
+          "id": "t17_q2",
+          "text": "Does the work need special space (kitchen, workshop, treatment room, machinery, storage)?",
+          "type": "single",
+          "options": [
+            [
+              "substantial",
+              "Yes, substantial"
+            ],
+            [
+              "some",
+              "Some"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ],
+          "prefill": "equipment_significant ? 'some' : null"
+        },
+        {
+          "id": "t17_q3",
+          "text": "How many people will work there (including you)?",
+          "type": "band",
+          "options": [
+            [
+              "just_me",
+              "Just me"
+            ],
+            [
+              "2_5",
+              "2 to 5"
+            ],
+            [
+              "6plus",
+              "6 or more"
+            ]
+          ]
+        },
+        {
+          "id": "t17_q4",
+          "text": "How certain is demand?",
+          "type": "single",
+          "options": [
+            [
+              "proven",
+              "Proven (customers waiting or existing sales)"
+            ],
+            [
+              "some_evidence",
+              "Some evidence"
+            ],
+            [
+              "untested",
+              "Untested"
+            ]
+          ],
+          "prefill": "viability_verdict (ready_to_plan = proven or some_evidence; rethink = untested)"
+        },
+        {
+          "id": "t17_q5",
+          "text": "Monthly budget for all premises costs (rent, rates, utilities, service charge)",
+          "type": "band",
+          "options": [
+            [
+              "lt200",
+              "Under £200"
+            ],
+            [
+              "200_800",
+              "£200 to £800"
+            ],
+            [
+              "800_2500",
+              "£800 to £2,500"
+            ],
+            [
+              "gt2500",
+              "Over £2,500"
+            ]
+          ]
+        },
+        {
+          "id": "t17_q6",
+          "text": "How long are you willing to commit?",
+          "type": "single",
+          "options": [
+            [
+              "none",
+              "No commitment"
+            ],
+            [
+              "lt12m",
+              "Under 12 months"
+            ],
+            [
+              "1_3y",
+              "1 to 3 years"
+            ],
+            [
+              "3y_plus",
+              "3 years or more"
+            ]
+          ]
+        },
+        {
+          "id": "t17_q7",
+          "text": "Do you need to be in a specific location (footfall, close to customers or suppliers)?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "preferably",
+              "Preferably"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ]
+        },
+        {
+          "id": "t17_q8",
+          "text": "Can you provide a personal guarantee or a deposit of several months' rent?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "maybe",
+              "Maybe"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ]
+        },
+        {
+          "id": "t17_q9",
+          "text": "Is the business regulated or premises-licensed (food, alcohol, treatments, childcare)?",
+          "type": "bool",
+          "prefill": "is_regulated"
+        }
+      ],
+      "types": [
+        "home",
+        "coworking",
+        "shared_kitchen",
+        "popup",
+        "lease",
+        "buy"
+      ],
+      "type_labels": {
+        "home": "Work from home",
+        "coworking": "Co-working or serviced office",
+        "shared_kitchen": "Shared kitchen, studio or workshop",
+        "popup": "Pop-up, market or temporary space",
+        "lease": "Rented unit, office or shop (lease)",
+        "buy": "Buying premises"
+      },
+      "knockouts": [
+        {
+          "id": "K1",
+          "type": "hard",
+          "if": "eq(t17_q4,'untested') && eq(t17_q6,'3y_plus')",
+          "text": "Stop. Test demand first with a short-term or flexible option (pop-up, shared space, market)."
+        },
+        {
+          "id": "K2",
+          "type": "hard",
+          "if": "eq(t17_q5,'lt200') && eq(t17_q1,'walk_in')",
+          "text": "Stop. A walk-in shop is unlikely to be affordable at this budget; consider a market stall, pop-up or shared space."
+        },
+        {
+          "id": "K3",
+          "type": "soft",
+          "if": "eq(t17_q8,'no')",
+          "text": "Many landlords ask for a deposit and a guarantee. Flexible licences or serviced space may suit better."
+        },
+        {
+          "id": "K4",
+          "type": "add",
+          "if": "eq(t17_q9,true)",
+          "effect": "add_guides",
+          "guides": [
+            "5",
+            "19"
+          ],
+          "text": "Make any lease conditional on licences and use-class confirmation."
+        }
+      ],
+      "scoring": {
+        "home": {
+          "fits": [
+            "eq(t17_q1,'no')",
+            "eq(t17_q2,'no')",
+            "eq(t17_q3,'just_me')",
+            "eq(t17_q5,'lt200')"
+          ],
+          "poor": [
+            "eq(t17_q1,'walk_in')",
+            "eq(t17_q2,'substantial')",
+            "eq(t17_q3,'6plus')"
+          ]
+        },
+        "coworking": {
+          "fits": [
+            "in(t17_q1,['appointment','no'])",
+            "eq(t17_q2,'no')",
+            "in(t17_q3,['just_me','2_5'])",
+            "in(t17_q6,['none','lt12m'])",
+            "in(t17_q5,['200_800','800_2500'])"
+          ],
+          "poor": [
+            "eq(t17_q2,'substantial')",
+            "eq(t17_q1,'walk_in')"
+          ]
+        },
+        "shared_kitchen": {
+          "fits": [
+            "in(t17_q2,['substantial','some'])",
+            "in(t17_q4,['untested','some_evidence'])",
+            "in(t17_q6,['none','lt12m'])",
+            "eq(t17_q5,'200_800')"
+          ],
+          "poor": [
+            "eq(t17_q1,'walk_in')",
+            "eq(t17_q3,'6plus')"
+          ]
+        },
+        "popup": {
+          "fits": [
+            "in(t17_q4,['untested','some_evidence'])",
+            "eq(t17_q6,'none')",
+            "eq(t17_q1,'walk_in')",
+            "in(t17_q5,['lt200','200_800'])"
+          ],
+          "poor": [
+            "eq(t17_q2,'substantial')",
+            "eq(t17_q3,'6plus')"
+          ]
+        },
+        "lease": {
+          "fits": [
+            "eq(t17_q4,'proven')",
+            "eq(t17_q6,'3y_plus')",
+            "eq(t17_q7,'yes')",
+            "in(t17_q5,['800_2500','gt2500'])",
+            "in(t17_q3,['2_5','6plus'])"
+          ],
+          "poor": [
+            "eq(t17_q4,'untested')",
+            "eq(t17_q8,'no')",
+            "eq(t17_q6,'none')"
+          ]
+        },
+        "buy": {
+          "fits": [
+            "eq(t17_q4,'proven')",
+            "eq(t17_q6,'3y_plus')",
+            "eq(t17_q5,'gt2500')",
+            "eq(t17_q8,'yes')"
+          ],
+          "poor": [
+            "in(t17_q4,['untested','some_evidence'])",
+            "in(t17_q5,['lt200','200_800'])"
+          ]
+        },
+        "points": "+2 for each fits expression true, -2 for each poor expression true; unanswered counts as false."
+      },
+      "result_rules": {
+        "type": "first_match_with_effects",
+        "order": [
+          "R3",
+          "R4",
+          "R1",
+          "R2"
+        ],
+        "rules": [
+          {
+            "id": "R3",
+            "if": "eq(t17_q4,'untested')",
+            "text": "Never lead with a long lease. Use home, shared or pop-up to test first.",
+            "effect": "exclude_as_lead",
+            "types": [
+              "lease",
+              "buy"
+            ],
+            "note": "R3 removes lease and buy from the candidates. R4, R1 and R2 then work only with the types that are left."
+          },
+          {
+            "id": "R4",
+            "if": "all_types_le(0)",
+            "text": "Revisit the business model and pricing (Guides 1.5, 2.4) before taking premises.",
+            "note": "Schema rule 11: tested after R3, so all_types_le(0) looks only at the candidates that remain."
+          },
+          {
+            "id": "R1",
+            "if": "top_minus_second_ge(4)",
+            "text": "That type."
+          },
+          {
+            "id": "R2",
+            "if": "top_minus_second_le(3)",
+            "text": "Start with the more flexible option (shorter commitment, lower cost), and revisit at a set date (Guide 14.7).",
+            "flexibility_order": [
+              "home",
+              "popup",
+              "coworking",
+              "shared_kitchen",
+              "lease",
+              "buy"
+            ],
+            "min_score_to_win": 1,
+            "note": "Gaps are 0, 2, 4 and so on, so no gap falls between R1 and R2. The flexibility order is confirmed (schema rule 13). Schema rule 14: the more flexible of the top two wins only if its score is above 0 (min_score_to_win 1); otherwise the higher-scoring type of the two leads."
+          }
+        ],
+        "order_note": "The order is R3, R4, R1, R2 (was R4, R3, R1, R2). Owner decision of 20 November 2026."
+      },
+      "affordability_test": {
+        "inputs": [
+          {
+            "id": "t17_rent",
+            "text": "Monthly rent (divide a yearly figure by 12; multiply a per-square-foot figure by the area)",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t17_rates",
+            "text": "Monthly business rates",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t17_service",
+            "text": "Monthly service charge",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t17_utilities",
+            "text": "Monthly utilities",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t17_insurance",
+            "text": "Monthly insurance",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t17_cleaning",
+            "text": "Monthly cleaning and waste",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t17_margin",
+            "text": "Gross margin (percentage)",
+            "type": "number",
+            "unit": "percent"
+          },
+          {
+            "id": "t17_deposit",
+            "text": "Deposit",
+            "type": "number",
+            "unit": "GBP",
+            "default": 0
+          },
+          {
+            "id": "t17_fitout",
+            "text": "Fit-out",
+            "type": "number",
+            "unit": "GBP",
+            "default": 0
+          }
+        ],
+        "formulas": {
+          "monthly_occupancy": "rent + rates + service + utilities + insurance + cleaning",
+          "break_even_sales": "monthly_occupancy / (margin / 100)",
+          "cash_buffer": "3 * monthly_occupancy + deposit + fitout"
+        },
+        "test": {
+          "monthly_occupancy": 2000,
+          "margin": 50,
+          "expect": {
+            "break_even_sales": 4000
+          }
+        },
+        "also": "Test against forecasts (Guides 2.4 and 6.3): can your realistic sales cover premises, other costs and your survival budget?"
+      },
+      "warnings": [
+        {
+          "if": "eq(premises_type,'lease') && eq(t17_q4,'some_evidence')",
+          "text": "Ask for a shorter term, a break clause and a rent-free period (17.4)."
+        },
+        {
+          "if": "eq(premises_type,'lease') && in(t17_q8,['maybe','no'])",
+          "text": "Ask about a rent deposit instead of a personal guarantee; take legal advice; know the personal risk (17.4)."
+        },
+        {
+          "if": "eq(premises_type,'home') && eq(t17_q1,'appointment')",
+          "text": "Use Guide 22.2 and check planning, mortgage or tenancy and insurance (Guide 22.3, 22.4, 22.6; summary in Guide 5.6 Part D)."
+        },
+        {
+          "if": "eq(premises_type,'buy')",
+          "text": "Take advice on finance, tax, survey and legal; add Guides 6.5 and 6.6. If buying an existing business or franchise site, see Guide 23."
+        },
+        {
+          "if": "eq(t17_q9,true)",
+          "text": "Confirm licences and use class before committing (Guides 5.2 to 5.8, 19.2)."
+        },
+        {
+          "if": "true",
+          "text": "Add business rates and insurance (17.5, Guide 7.5)."
+        }
+      ],
+      "outputs": {
+        "premises_type": "home | coworking | shared_kitchen | popup | lease | buy (with a runner-up when R2 applies)",
+        "premises_tenure": "01 vocabulary: lease -> rent; buy -> buy; coworking and shared_kitchen -> coworking; home -> none (turns Guide 22 on); popup -> not_sure",
+        "occupancy_cost_test": "monthly_occupancy, break_even_sales and cash_buffer"
+      },
+      "output_values": {
+        "premises_type": [
+          "home",
+          "coworking",
+          "shared_kitchen",
+          "popup",
+          "lease",
+          "buy"
+        ]
+      },
+      "feeds": "Sets premises_tenure. If 'home' is the result, Guide 22 is switched on and Guide 17 narrows to 17.7 (equipment). If the user is unsure whether home is realistic, run Guide 22.2.",
+      "outcome_screen": [
+        "Recommended premises type, and why",
+        "Monthly occupancy cost estimate and break-even sales",
+        "Warnings (commitment, guarantees, licences)",
+        "Links: 17.3 to 17.8; Guides 5.6, 6.3, 7.5, 12.4, 22.2",
+        "Buttons: Show me how to do this / Add to my manual"
+      ],
+      "worked_examples": [
+        {
+          "name": "Freelance designer, works alone",
+          "answers": {
+            "t17_q1": "no",
+            "t17_q2": "no",
+            "t17_q3": "just_me",
+            "t17_q5": "lt200"
+          },
+          "expect": {
+            "scores": {
+              "home": 8,
+              "coworking": 6
+            },
+            "rule": "R2",
+            "premises_type": "home"
+          }
+        },
+        {
+          "name": "Baker needing a licensed kitchen",
+          "answers": {
+            "t17_q2": "substantial",
+            "t17_q4": "some_evidence",
+            "t17_q6": "lt12m",
+            "t17_q5": "200_800",
+            "t17_q9": true
+          },
+          "expect": {
+            "scores": {
+              "shared_kitchen": 8,
+              "popup": 2,
+              "coworking": 2
+            },
+            "rule": "R1",
+            "premises_type": "shared_kitchen",
+            "knockouts": [
+              "K4"
+            ],
+            "guide_adds": [
+              "5",
+              "19",
+              "5.4",
+              "19.3"
+            ],
+            "note": "Q9 = true added (marked 'added' in the guide). K4 only fires when Q9 is Yes; the food registration (5.4) and food safety system (19.3) pointers come from the guide's example text and the K4 guides 5 and 19."
+          }
+        },
+        {
+          "name": "Hairdresser wanting a shop",
+          "answers": {
+            "t17_q1": "walk_in",
+            "t17_q4": "proven",
+            "t17_q6": "3y_plus",
+            "t17_q7": "yes",
+            "t17_q5": "800_2500",
+            "t17_q3": "2_5"
+          },
+          "expect": {
+            "scores": {
+              "lease": 10,
+              "buy": 4
+            },
+            "rule": "R1",
+            "premises_type": "lease",
+            "note": "Guide 2026-11-20: ordinary hairdressing needs no licence; 19.5 covers special treatments only, so no treatment-registration pointer is added."
+          }
+        },
+        {
+          "name": "First-time retail shop, wants a 10-year lease",
+          "answers": {
+            "t17_q4": "untested",
+            "t17_q6": "3y_plus"
+          },
+          "expect": {
+            "knockout": "K1"
+          }
+        },
+        {
+          "name": "Engineering workshop, 8 staff",
+          "answers": {
+            "t17_q2": "substantial",
+            "t17_q3": "6plus",
+            "t17_q4": "proven",
+            "t17_q5": "gt2500"
+          },
+          "expect": {
+            "scores": {
+              "lease": 6,
+              "buy": 4
+            },
+            "rule": "R2",
+            "premises_type": "lease",
+            "note": "Lease 6 against buy 4 is a gap of 2, so R2 applies and the more flexible option (lease) goes first; it scores above 0."
+          }
+        },
+        {
+          "name": "Break-even",
+          "answers": {
+            "monthly_occupancy": 2000,
+            "t17_margin": 50
+          },
+          "expect": {
+            "break_even_sales": 4000
+          }
+        },
+        {
+          "name": "R2 score test: pop-up 2 leads home 0",
+          "answers": {
+            "t17_q1": "walk_in",
+            "t17_q2": "substantial",
+            "t17_q3": "just_me",
+            "t17_q4": "proven",
+            "t17_q5": "lt200",
+            "t17_q6": "1_3y",
+            "t17_q7": "preferably",
+            "t17_q8": "no",
+            "t17_q9": false
+          },
+          "expect": {
+            "scores": {
+              "home": 0,
+              "popup": 2,
+              "coworking": -2
+            },
+            "rule": "R2",
+            "premises_type": "popup",
+            "knockouts": [
+              "K2",
+              "K3"
+            ],
+            "note": "Guide example 6 (added 2026-11-20). Home is the more flexible but scores 0, so the higher-scoring pop-up leads."
+          }
+        }
+      ],
+      "build_notes": [
+        "Example 3: the guide's earlier pointer to 'treatment registration (19.5)' was removed; the JSON never carried it.",
+        "Example 5: the guide says 'lease or buy'; by the rules lease (6) and buy (4) give a gap of 2, so R2 picks the more flexible option (lease).",
+        "Rule order R3, R4, R1, R2 (schema rule 11). Brute-force replay of all 11,664 complete answer sets after the changes: R2 decides 9,543, R1 2,085, R4 36; no recommended type scores 0 or below.",
+        "Slice-3 extra examples in the prototype only: untested demand with 3 years or more (K1 stops, R3 and R2 still shown); a case where lease would lead but R3 removes it (popup leads, co-working runner-up); nothing answered (R4)."
+      ]
+    },
+    "18.2": {
+      "id": "18.2",
+      "title": "Stock and supply chain: help me decide",
+      "guide_file": "guides/18-stock-and-supply-chain/02-stock-help-me-decide.md",
+      "source_as_at": "2026-11-14 (K4, R2, rule order and examples 3 and 6 fixed in the guide 2026-11-20; example 6 completed and rule order, R4 and R2 changed 2026-11-20)",
+      "style": "knock-outs, points ranking (+2 fits, -2 poor) of five sourcing models, result rules, cash-tied-up test",
+      "questions": [
+        {
+          "id": "t18_q1",
+          "text": "Do you want to make the product yourself?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "partly",
+              "Partly"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ],
+          "prefill": "has(goods_origin,'made') ? 'yes' : (any(goods_origin,['bought_uk','bought_overseas']) ? 'no' : null)"
+        },
+        {
+          "id": "t18_q2",
+          "text": "How proven is demand?",
+          "type": "single",
+          "options": [
+            [
+              "proven",
+              "Proven (repeat buyers or pre-orders)"
+            ],
+            [
+              "some_evidence",
+              "Some evidence"
+            ],
+            [
+              "untested",
+              "Untested"
+            ]
+          ],
+          "prefill": "viability_verdict"
+        },
+        {
+          "id": "t18_q3",
+          "text": "Cash available for stock and materials",
+          "type": "band",
+          "options": [
+            [
+              "lt500",
+              "Under £500"
+            ],
+            [
+              "500_3k",
+              "£500 to £3,000"
+            ],
+            [
+              "3k_10k",
+              "£3,000 to £10,000"
+            ],
+            [
+              "gt10k",
+              "Over £10,000"
+            ]
+          ],
+          "prefill": "own_money (approximate)"
+        },
+        {
+          "id": "t18_q4",
+          "text": "Expected orders a week at launch",
+          "type": "band",
+          "options": [
+            [
+              "lt10",
+              "Under 10"
+            ],
+            [
+              "10_50",
+              "10 to 50"
+            ],
+            [
+              "gt50",
+              "Over 50"
+            ]
+          ]
+        },
+        {
+          "id": "t18_q5",
+          "text": "How important is controlling quality, packaging and delivery?",
+          "type": "single",
+          "options": [
+            [
+              "essential",
+              "Essential"
+            ],
+            [
+              "important",
+              "Important"
+            ],
+            [
+              "not_critical",
+              "Not critical"
+            ]
+          ]
+        },
+        {
+          "id": "t18_q6",
+          "text": "Where could you store stock?",
+          "type": "single",
+          "options": [
+            [
+              "home",
+              "Home"
+            ],
+            [
+              "small_unit",
+              "Small unit or self-storage"
+            ],
+            [
+              "warehouse",
+              "Warehouse space"
+            ],
+            [
+              "nowhere",
+              "Nowhere"
+            ]
+          ],
+          "prefill": "has(places,'home') ? 'home' : null"
+        },
+        {
+          "id": "t18_q7",
+          "text": "Typical gross margin",
+          "type": "band",
+          "options": [
+            [
+              "lt30",
+              "Under 30%"
+            ],
+            [
+              "30_50",
+              "30% to 50%"
+            ],
+            [
+              "gt50",
+              "Over 50%"
+            ]
+          ]
+        },
+        {
+          "id": "t18_q8",
+          "text": "Product shelf life or fashion risk",
+          "type": "single",
+          "options": [
+            [
+              "long",
+              "Long life, stable"
+            ],
+            [
+              "seasonal",
+              "Seasonal or trend-led"
+            ],
+            [
+              "perishable",
+              "Perishable or short life"
+            ]
+          ],
+          "prefill": "has(regulated_goods,'food') ? null : null"
+        },
+        {
+          "id": "t18_q9",
+          "text": "Do you sell to businesses (wholesale) as well?",
+          "type": "bool",
+          "prefill": "has(customers,'businesses')"
+        },
+        {
+          "id": "t18_q10",
+          "text": "Is the product regulated (food, cosmetics, electrical, toys, chemicals)?",
+          "type": "bool",
+          "prefill": "any(regulated_goods,['food','cosmetics','electrical','toys','chemicals'])"
+        },
+        {
+          "id": "t18_q11",
+          "text": "Where will the goods come from?",
+          "type": "single",
+          "options": [
+            [
+              "uk",
+              "UK only"
+            ],
+            [
+              "overseas",
+              "Overseas (or both)"
+            ]
+          ],
+          "prefill": "has(goods_origin,'bought_overseas') ? 'overseas' : 'uk'"
+        },
+        {
+          "id": "t18_q12",
+          "text": "Are you buying an existing business or franchise that already holds stock?",
+          "type": "bool",
+          "prefill": "buying"
+        },
+        {
+          "id": "t18_cash_available",
+          "text": "Roughly how much cash can you put into stock, in pounds?",
+          "type": "number",
+          "unit": "GBP",
+          "optional": true,
+          "supplementary": true,
+          "prefill": "own_money (approximate)",
+          "help": "Added 20 November 2026 (schema rule 13); the guide calls it Q13. Used only by the half-of-cash test. If left blank, the test falls back to the lower bound of the Q3 band. Q3 still scores the models."
+        },
+        {
+          "id": "t18_large_first_order",
+          "text": "Are you planning to buy one large first order?",
+          "type": "bool",
+          "supplementary": true,
+          "show": "eq(t18_q2,'untested') && in(t18_q3,['3k_10k','gt10k'])",
+          "help": "Needed for knock-out K2; not one of the twelve guide questions."
+        }
+      ],
+      "models": [
+        "make",
+        "buy_hold",
+        "dropship",
+        "pod",
+        "three_pl"
+      ],
+      "model_labels": {
+        "make": "Make it yourself",
+        "buy_hold": "Buy wholesale and hold",
+        "dropship": "Dropshipping",
+        "pod": "Print on demand or made to order",
+        "three_pl": "Third-party fulfilment (3PL)",
+        "do_own_fulfilment": "Do your own fulfilment first"
+      },
+      "knockouts": [
+        {
+          "id": "K1",
+          "type": "hard",
+          "if": "eq(t18_q8,'perishable') && eq(t18_q6,'nowhere')",
+          "text": "Stop. Perishable stock needs proper storage; fix this before buying."
+        },
+        {
+          "id": "K2",
+          "type": "hard",
+          "if": "eq(t18_q2,'untested') && in(t18_q3,['3k_10k','gt10k']) && eq(t18_large_first_order,true)",
+          "text": "Stop. Test with a small order, pre-orders or dropship first (18.4)."
+        },
+        {
+          "id": "K3",
+          "type": "soft",
+          "if": "eq(t18_q10,true)",
+          "text": "Add Guide 19 (19.3, 19.5, 19.8) and Guides 5.4, 12.6; dropship and marketplace routes still make you responsible."
+        },
+        {
+          "id": "K4",
+          "type": "soft",
+          "if": "eq(t18_q7,'lt30') && top_is_any(['three_pl','dropship','pod'])",
+          "text": "Fulfilment fees and supplier margins may remove the margin; run the cost test first (18.4, 18.5).",
+          "note": "Widened in the guide 2026-11-20: it used to fire only when 3PL led. Evaluated against the final lead, after R3 and R2."
+        },
+        {
+          "id": "K5",
+          "type": "soft",
+          "if": "eq(t18_q11,'overseas')",
+          "effect": "add_guides",
+          "guides": [
+            "21.2",
+            "21.3",
+            "21.5"
+          ],
+          "text": "Customs registration, lead times and cash tied up in transit change the maths."
+        },
+        {
+          "id": "K6",
+          "type": "soft",
+          "if": "eq(t18_q6,'home') && eq(t18_q4,'gt50')",
+          "text": "Check mortgage or lease, insurance and fire risk (Guide 22.3, 22.6) and plan when to move out (22.7, Guide 17)."
+        },
+        {
+          "id": "K7",
+          "type": "soft",
+          "if": "eq(t18_q12,true)",
+          "text": "Stock is part of the purchase price: value it, count it and test it for age and saleability before completing (Guide 23.4, 23.6, 23.7)."
+        }
+      ],
+      "scoring": {
+        "make": {
+          "fits": [
+            "eq(t18_q1,'yes')",
+            "in(t18_q5,['essential','important'])",
+            "eq(t18_q7,'gt50')",
+            "in(t18_q6,['home','small_unit'])"
+          ],
+          "poor": [
+            "eq(t18_q1,'no')",
+            "eq(t18_q4,'gt50')",
+            "eq(t18_q6,'nowhere')"
+          ]
+        },
+        "buy_hold": {
+          "fits": [
+            "eq(t18_q2,'proven')",
+            "in(t18_q3,['3k_10k','gt10k'])",
+            "eq(t18_q5,'essential')",
+            "in(t18_q6,['small_unit','warehouse'])"
+          ],
+          "poor": [
+            "eq(t18_q2,'untested')",
+            "eq(t18_q3,'lt500')",
+            "in(t18_q8,['seasonal','perishable'])"
+          ]
+        },
+        "dropship": {
+          "fits": [
+            "in(t18_q2,['untested','some_evidence'])",
+            "in(t18_q3,['lt500','500_3k'])",
+            "in(t18_q6,['nowhere','home'])",
+            "eq(t18_q5,'not_critical')"
+          ],
+          "poor": [
+            "eq(t18_q5,'essential')",
+            "eq(t18_q7,'lt30')",
+            "eq(t18_q10,true)"
+          ]
+        },
+        "pod": {
+          "fits": [
+            "in(t18_q2,['untested','some_evidence'])",
+            "in(t18_q3,['lt500','500_3k'])",
+            "in(t18_q1,['no','partly'])",
+            "eq(t18_q8,'seasonal')"
+          ],
+          "poor": [
+            "eq(t18_q4,'gt50')",
+            "eq(t18_q7,'lt30')",
+            "eq(t18_q5,'essential')"
+          ]
+        },
+        "three_pl": {
+          "fits": [
+            "eq(t18_q4,'gt50') || (eq(t18_q4,'10_50') && eq(t18_q6,'nowhere'))",
+            "in(t18_q3,['3k_10k','gt10k'])",
+            "eq(t18_q6,'nowhere')"
+          ],
+          "poor": [
+            "eq(t18_q4,'lt10')",
+            "eq(t18_q7,'lt30')",
+            "eq(t18_q8,'perishable')"
+          ]
+        },
+        "points": "+2 for each fits expression true, -2 for each poor expression true; unanswered counts as false."
+      },
+      "result_rules": {
+        "type": "ordered",
+        "order": [
+          "R3",
+          "R5",
+          "R4",
+          "R1",
+          "R2"
+        ],
+        "rules": [
+          {
+            "id": "R3",
+            "if": "eq(t18_q2,'untested')",
+            "effect": "exclude_as_lead",
+            "models": [
+              "buy_hold",
+              "make"
+            ],
+            "text": "Never lead with a large stock purchase. Start with pre-orders, a small batch, print on demand or dropship.",
+            "note": "R3 removes make and buy_hold from the candidates. R5, R4, R1 and R2 then work only with the models that are left."
+          },
+          {
+            "id": "R5",
+            "if": "all_models_le(0)",
+            "text": "Revisit the product and pricing (Guides 1.5, 2.4) before sourcing.",
+            "note": "Schema rule 11: tested after R3, so all_models_le(0) looks only at the candidates that remain."
+          },
+          {
+            "id": "R4",
+            "if": "eq(t18_q4,'lt10') && top_is('three_pl')",
+            "effect": "replace_lead",
+            "with": "do_own_fulfilment",
+            "terminal": true,
+            "text": "Do your own fulfilment first; 3PL minimums and management fees often outweigh the saving at low volume. This rule ends the sequence: R1 and R2 do not then run. The next-best model is shown as 'then consider'.",
+            "unit_note": "The tool's threshold is Under 10 orders a week (unchanged). The guide's trade rule of thumb, about 20 to 30 orders a day (roughly 140 to 210 a week), is a different unit and far higher; show it only as text, never as the rule."
+          },
+          {
+            "id": "R1",
+            "if": "top_minus_second_ge(4)",
+            "text": "That model."
+          },
+          {
+            "id": "R2",
+            "if": "top_minus_second_le(3)",
+            "text": "Start with the lower-cash option, and set a review date (Guide 14.7) to switch once volumes are proven.",
+            "cash_order": [
+              "dropship",
+              "pod",
+              "make",
+              "three_pl",
+              "buy_hold"
+            ],
+            "min_score_to_win": 1,
+            "note": "Gaps are 0, 2, 4 and so on, so no gap falls between R1 and R2. The cash order is confirmed (schema rule 13). Schema rule 14: the lower-cash model of the top two wins only if its score is above 0 (min_score_to_win 1); otherwise the higher-scoring model of the two leads."
+          }
+        ],
+        "order_note": "The order is R3, R5, R4, R1, R2 (was R5, R3, R4, R1, R2). Owner decision of 20 November 2026."
+      },
+      "cash_tied_up_test": {
+        "inputs": [
+          {
+            "id": "t18_units",
+            "text": "Units in the first order",
+            "type": "number"
+          },
+          {
+            "id": "t18_landed_cost",
+            "text": "Landed cost per unit (18.4)",
+            "type": "number",
+            "unit": "GBP"
+          },
+          {
+            "id": "t18_units_per_week",
+            "text": "Average units sold a week",
+            "type": "number"
+          },
+          {
+            "id": "t18_deposits_shipping_packaging_storage",
+            "text": "Deposits, shipping, packaging, storage and insurance for the weeks of cover",
+            "type": "number",
+            "unit": "GBP",
+            "default": 0
+          }
+        ],
+        "formulas": {
+          "first_order_cost": "units * landed_cost",
+          "weeks_of_cover": "units / units_per_week",
+          "cash_tied_up": "first_order_cost + deposits_shipping_packaging_storage",
+          "max_units_for_cover": "units_per_week * 8"
+        },
+        "rules": [
+          {
+            "if": "weeks_of_cover > 8",
+            "text": "As a guide, aim for no more than 6 to 8 weeks of cover on a first order, and less for trend-led or perishable items. Add the shipping time for overseas orders (Guide 21.4)."
+          },
+          {
+            "if": "cash_tied_up > 0.5 * available_cash",
+            "text": "Cash tied up exceeds about half your available cash: reduce the order or choose a lower-cash model.",
+            "available_cash": "t18_cash_available when given; otherwise a figure taken from the t18_q3 band (500_3k -> 500; 3k_10k -> 3000; gt10k -> 10000). The lt500 band gives no usable floor, so the test is not run for it unless t18_cash_available is given."
+          }
+        ],
+        "test": {
+          "units": 400,
+          "landed_cost": 6,
+          "units_per_week": 25,
+          "expect": {
+            "first_order_cost": 2400,
+            "weeks_of_cover": 16,
+            "note": "Too long; suggested order 175 units (7 weeks) = 1,050"
+          }
+        }
+      },
+      "warnings": [
+        {
+          "if": "eq(sourcing_model,'dropship')",
+          "text": "Test the supplier with your own order; check delivery time, packaging, returns handling and who is named on the parcel (18.3)."
+        },
+        {
+          "if": "eq(sourcing_model,'three_pl')",
+          "text": "Get a rate card broken into receiving, storage, pick and pack, packaging, returns and account fees; read the minimums and exit terms (18.5)."
+        },
+        {
+          "if": "eq(sourcing_model,'make')",
+          "text": "Check materials safety, labelling and where you work (Guides 12.6, 5.4, 17; at home: Guide 22; food: Guide 19.3)."
+        },
+        {
+          "if": "eq(sourcing_model,'buy_hold')",
+          "text": "Add stock insurance (Guide 7.5), counting and valuation (18.6)."
+        },
+        {
+          "if": "eq(t18_q11,'overseas')",
+          "text": "Add Guide 21; use a landed cost including duty and import VAT (18.4, 21.5)."
+        },
+        {
+          "if": "eq(t18_q9,true)",
+          "text": "Add wholesale terms, trade pricing and credit control (Guides 11.5, 6.8, 13.5)."
+        },
+        {
+          "if": "eq(t18_q10,true)",
+          "text": "Confirm what rules apply before buying stock (Guides 5.2 to 5.5, 12.6, 19)."
+        }
+      ],
+      "outputs": {
+        "sourcing_model": "make | buy_hold | dropship | pod | three_pl | do_own_fulfilment (with a runner-up when R2 applies)",
+        "holds_stock": "01 vocabulary: make and buy_hold -> yes; dropship, pod and three_pl -> supplier_ships",
+        "stock_cash_test": "first_order_cost, weeks_of_cover, cash_tied_up and the verdict"
+      },
+      "output_values": {
+        "sourcing_model": [
+          "make",
+          "buy_hold",
+          "dropship",
+          "pod",
+          "three_pl",
+          "do_own_fulfilment"
+        ]
+      },
+      "feeds": "Sets holds_stock: 18.5 and 18.6 included if holds_stock is yes; 18.5 if three_pl; 18.3 and 18.4 always. K3 and K5 to K7 add Guides 19, 21, 22 and 23.",
+      "outcome_screen": [
+        "Recommended model (or mix) and why",
+        "First-order size, weeks of cover and cash tied up",
+        "Warnings (margin, regulation, supplier testing, minimums, overseas, home storage, bought stock)",
+        "Links: 18.3 to 18.8; Guides 13.5, 15.5, 7.5, 12.6; Guides 19, 21, 22 or 23 where K3 and K5 to K7 applied",
+        "Buttons: Show me how to do this / Add to my manual"
+      ],
+      "worked_examples": [
+        {
+          "name": "Candle maker, markets and online",
+          "answers": {
+            "t18_q1": "yes",
+            "t18_q2": "some_evidence",
+            "t18_q3": "500_3k",
+            "t18_q4": "10_50",
+            "t18_q5": "essential",
+            "t18_q6": "home",
+            "t18_q7": "gt50"
+          },
+          "expect": {
+            "scores": {
+              "make": 8,
+              "dropship": 4,
+              "buy_hold": 2,
+              "pod": 2
+            },
+            "rule": "R1",
+            "sourcing_model": "make"
+          }
+        },
+        {
+          "name": "Gift shop owner, proven demand",
+          "answers": {
+            "t18_q1": "no",
+            "t18_q2": "proven",
+            "t18_q3": "3k_10k",
+            "t18_q5": "important",
+            "t18_q6": "small_unit"
+          },
+          "expect": {
+            "scores": {
+              "buy_hold": 6,
+              "make": 2,
+              "three_pl": 2,
+              "pod": 2
+            },
+            "rule": "R1",
+            "sourcing_model": "buy_hold"
+          }
+        },
+        {
+          "name": "New online seller testing phone accessories",
+          "answers": {
+            "t18_q1": "no",
+            "t18_q2": "untested",
+            "t18_q3": "lt500",
+            "t18_q5": "not_critical",
+            "t18_q6": "nowhere",
+            "t18_q7": "lt30",
+            "t18_q10": false
+          },
+          "expect": {
+            "scores": {
+              "dropship": 6,
+              "pod": 4,
+              "three_pl": 0,
+              "make": -4,
+              "buy_hold": -4
+            },
+            "rules": [
+              "R3",
+              "R2"
+            ],
+            "sourcing_model": "dropship",
+            "runner_up": "pod",
+            "knockouts": [
+              "K4"
+            ],
+            "not_knockouts": [
+              "K2"
+            ],
+            "note": "Q5 = Not critical and Q10 = No added (marked '(added)' in the guide). R3 applies (untested), the gap between the top two that are left is 2 so R2 gives the lower-cash option (dropship, to test; it scores above 0). K4 fires because margin is under 30% and dropship leads. K2 does not apply (cash under £3,000 and no large first order). If the accessories include mains-powered items, Q10 becomes Yes and K3 and the electrical safety check apply."
+          }
+        },
+        {
+          "name": "Established online brand, 80 orders a week",
+          "answers": {
+            "t18_q4": "gt50",
+            "t18_q3": "gt10k",
+            "t18_q6": "nowhere"
+          },
+          "expect": {
+            "scores": {
+              "three_pl": 6,
+              "buy_hold": 2,
+              "dropship": 2
+            },
+            "rule": "R1",
+            "sourcing_model": "three_pl"
+          }
+        },
+        {
+          "name": "Artist selling prints and mugs",
+          "answers": {
+            "t18_q1": "partly",
+            "t18_q2": "some_evidence",
+            "t18_q3": "lt500",
+            "t18_q8": "seasonal"
+          },
+          "expect": {
+            "scores": {
+              "pod": 8,
+              "dropship": 4,
+              "buy_hold": -4
+            },
+            "rule": "R1",
+            "sourcing_model": "pod"
+          }
+        },
+        {
+          "name": "Importer of homewares from an overseas factory, garage",
+          "answers": {
+            "t18_q1": "no",
+            "t18_q2": "proven",
+            "t18_q3": "3k_10k",
+            "t18_q5": "essential",
+            "t18_q6": "home",
+            "t18_q11": "overseas"
+          },
+          "expect": {
+            "scores": {
+              "buy_hold": 6,
+              "three_pl": 2,
+              "make": 2,
+              "dropship": 0,
+              "pod": 0
+            },
+            "rule": "R1",
+            "sourcing_model": "buy_hold",
+            "knockouts": [
+              "K5"
+            ],
+            "conditional_knockouts": [
+              "K6 only if t18_q4 = gt50"
+            ],
+            "reproducible": true,
+            "note": "Q2 = Proven, Q5 = Essential and Q1 = No are all stated, and the guide's score list includes make at 2. Buy and hold leads by 4 (R1)."
+          }
+        },
+        {
+          "name": "Buyer of a shop with £12,000 stock",
+          "answers": {
+            "t18_q12": true,
+            "t18_q2": "proven"
+          },
+          "expect": {
+            "knockouts": [
+              "K7"
+            ]
+          }
+        },
+        {
+          "name": "Cash tied up",
+          "answers": {
+            "t18_units": 400,
+            "t18_landed_cost": 6,
+            "t18_units_per_week": 25
+          },
+          "expect": {
+            "first_order_cost": 2400,
+            "weeks_of_cover": 16
+          }
+        },
+        {
+          "name": "R2 score test: make 2 leads print on demand 0",
+          "answers": {
+            "t18_q1": "yes",
+            "t18_q2": "proven",
+            "t18_q3": "lt500",
+            "t18_q4": "lt10",
+            "t18_q5": "essential",
+            "t18_q6": "nowhere",
+            "t18_q7": "lt30",
+            "t18_q8": "seasonal",
+            "t18_q10": true
+          },
+          "expect": {
+            "scores": {
+              "make": 2,
+              "buy_hold": 0,
+              "dropship": -2,
+              "pod": 0,
+              "three_pl": -2
+            },
+            "rule": "R2",
+            "sourcing_model": "make",
+            "runner_up": "pod",
+            "note": "Guide example 8 (added 2026-11-20). Print on demand is the lower-cash option but scores 0, so make it yourself (2) leads."
+          }
+        }
+      ],
+      "build_notes": [
+        "Examples 3 and 6 were fixed in the guide on 2026-11-20 and now follow from the rules; the earlier 'guide_expects' mismatch is gone.",
+        "'holds_stock' maps 3PL to supplier_ships (a fulfilment partner ships).",
+        "The R4 threshold stays at Under 10 orders a week; the trade rule of thumb is in a different unit and is shown as text only.",
+        "Rule order R3, R5, R4, R1, R2; R4 terminal; t18_cash_available added; R2 needs a score above 0 to choose the lower-cash model. Brute-force replay of all 46,656 complete answer sets after the changes: R1 8,108, R2 37,354, R5 1,186, R4 8; no recommended model scores 0 or below. R5 fires more often than before (242 earlier) because it now also catches sets where R3 removes the only models that scored above 0.",
+        "Slice-3 extra examples in the prototype only: make removed by R3 giving dropship with pod as runner-up; K1 (perishable, nowhere to store); K2 (large first order on untested demand); nothing answered (R5)."
+      ]
+    }
+  }
+}

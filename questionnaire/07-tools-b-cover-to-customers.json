@@ -1,0 +1,558 @@
+{
+  "version": "0.6",
+  "as_at": "2026-11-21",
+  "updated": "2026-11-21 (v0.6: 11.2 rule R7 reworded so the subscription regime date is read from the registry fact subscription_regime_date, which now says the date is announced and the regulations are awaited; the R7 verify note, example 4 note and build note updated to match. v0.5: 10.2 shortlist rule decided (base 3, 5 with time over 8 hours or budget of 200 or more, capped at 2 under 3 hours and 4 over 8 hours), fixed tie order added, worked-example shortlists replaced by what the rule produces, example 1 channel N (4) added. v0.4: 10.2 helper over50 rewritten as a positive list so an unanswered Q5 no longer scores; 10.2 worked example 1 channel K corrected from -2 to 0. v0.3: 11.2 rule R7 reworded so the subscription regime date reads from the registry fact subscription_regime_date. 7.2, 8.2, 9.2 and 12.2 unchanged from v0.2)",
+  "schema": "07-tools-00-schema.md",
+  "tools_in_file": ["7.2", "8.2", "9.2", "10.2", "11.2", "12.2"],
+  "tools": {
+
+    "7.2": {
+      "id": "7.2",
+      "title": "Insurance: help me decide",
+      "guide_file": "guides/07-insurance-and-risk/02-insurance-help-me-decide.md",
+      "source_as_at": "2026-11-11 (worked examples 2 and 3 corrected in the guide 2026-11-20)",
+      "style": "hard rules fill a 'legally required' list; scoring places each other cover in 'very likely' (3 or more) or 'worth considering' (1 to 2); 0 or less is 'probably not needed yet'",
+      "questions": [
+        {"id": "t7_q1", "text": "Will you employ anyone?", "type": "single", "options": [["no", "No"], ["family", "Only close family"], ["employees", "Yes, employees"], ["casual", "Yes, casual or agency or contractors"], ["not_sure", "Not sure"]], "prefill": "eq(employ,'none') && empty(helpers) ? 'no' : (has_employees ? 'employees' : (any(helpers,['freelancers','contractors','agency']) ? 'casual' : (has(helpers,'unpaid_family') ? 'family' : null)))"},
+        {"id": "t7_q2", "text": "Do you use a vehicle for work (beyond commuting)?", "type": "single", "options": [["no", "No"], ["car", "Own car"], ["van", "Van or commercial vehicle"], ["several", "Several vehicles"]], "prefill": "vehicle ? null : 'no'", "build_note": "H2 is yes or no only; if yes the user must say which kind."},
+        {"id": "t7_q3", "text": "Where do you work?", "type": "multi", "options": [["home", "Home"], ["rented", "Rented premises"], ["own", "Own premises"], ["customer", "Customers' premises or sites"], ["online", "Online only"]], "prefill": "places (home->home; premises->rented or own, ask which; customer_sites->customer; online->online)", "build_note": "The guide shows these as options but worked example 1 says 'Home/online', so the question is multi-select (the guide now says tick all)."},
+        {"id": "t7_q4", "text": "Do members of the public or clients visit you, or are they affected by your work on their premises?", "type": "bool", "prefill": "site_visitors || home_visitors || has(places,'customer_sites')"},
+        {"id": "t7_q5", "text": "Do you give advice, design, or provide a service where mistakes could cost clients money?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]], "prefill": "has(offer,'services') ? null : 'no'"},
+        {"id": "t7_q6", "text": "Do you make, sell, supply or import products?", "type": "bool", "prefill": "sells_physical"},
+        {"id": "t7_q7", "text": "Do you hold personal data or take online payments?", "type": "bool", "prefill": "holds_personal_data || has(payment_methods,'online')"},
+        {"id": "t7_q8", "text": "Value of equipment, tools or stock", "type": "band", "options": [["lt2k", "Under £2,000"], ["2k_20k", "£2,000 to £20,000"], ["gt20k", "Over £20,000"]], "prefill": "equipment_significant ? '2k_20k' : null"},
+        {"id": "t7_q9", "text": "Could a fire, flood or supplier failure stop you trading?", "type": "single", "options": [["quickly", "Yes, quickly"], ["maybe", "Maybe"], ["no", "No"]]},
+        {"id": "t7_q10", "text": "If you were ill for three months, would the business survive and could you pay your bills?", "type": "single", "options": [["yes", "Yes"], ["partly", "Partly"], ["no", "No"]]},
+        {"id": "t7_q11", "text": "Does the business depend on one key person other than you?", "type": "bool"},
+        {"id": "t7_q12", "text": "Has a client, landlord, lender or licensing body told you to hold specific cover?", "type": "single", "options": [["yes", "Yes (list)"], ["no", "No"], ["not_sure", "Not sure"]]},
+        {"id": "t7_q12_list", "text": "Which covers were you told to hold?", "type": "multi", "options": [["employers_liability", "Employers' liability"], ["public_liability", "Public liability"], ["product_liability", "Product liability"], ["professional_indemnity", "Professional indemnity"], ["property", "Property or contents"], ["vehicle", "Vehicle"], ["cyber", "Cyber"], ["other", "Something else (type it)"]], "show": "eq(t7_q12,'yes')", "supplementary": true, "help": "The guide says 'Yes (list)'; this is the list."},
+        {"id": "t7_q13", "text": "Do you work at height, with machinery, chemicals or heat?", "type": "bool"}
+      ],
+      "covers": ["public_liability", "product_liability", "professional_indemnity", "contents_stock_equipment", "buildings", "business_interruption", "cyber", "legal_expenses", "income_protection", "key_person"],
+      "hard_rules": [
+        {"id": "H1", "if": "in(t7_q1,['employees','casual'])", "list": "required", "cover": "employers_liability", "guide": "7.3", "note": "For casual, agency or contractors confirm the person's legal status; treat as required until confirmed otherwise."},
+        {"id": "H2", "if": "eq(t7_q1,'family')", "list": "none", "text": "Likely exempt in some cases; see 7.3 exemptions; do not assume.", "show_as": "check_note"},
+        {"id": "H2b", "if": "eq(t7_q1,'not_sure')", "list": "none", "text": "Confirm whether anyone you use counts as an employee (7.3) before deciding on employers' liability.", "show_as": "check_note", "note": "Added to the guide's hard-rule table on 2026-11-20 (it had been only a build proposal)."},
+        {"id": "H3", "if": "in(t7_q2,['car','van','several'])", "list": "required", "cover": "motor", "guide": "7.5", "note": "Motor insurance with the correct use class."},
+        {"id": "H4", "if": "eq(t7_q12,'yes')", "list": "required", "cover": "from t7_q12_list", "note": "The named cover is required for that contract or licence."}
+      ],
+      "scoring": {
+        "threshold": {"very_likely_min": 3, "worth_considering_min": 1, "not_shown_max": 0},
+        "rows": [
+          {"if": "has(t7_q3,'customer')", "points": {"public_liability": 3}},
+          {"if": "any(t7_q3,['rented','own'])", "points": {"public_liability": 2, "contents_stock_equipment": 1, "buildings": 2, "business_interruption": 1}},
+          {"if": "has(t7_q3,'home')", "points": {"public_liability": 1, "contents_stock_equipment": 1}},
+          {"if": "has(t7_q3,'online')", "points": {"cyber": 1}},
+          {"if": "eq(t7_q4,true)", "points": {"public_liability": 3}},
+          {"if": "eq(t7_q5,'yes')", "points": {"professional_indemnity": 3}},
+          {"if": "eq(t7_q5,'not_sure')", "points": {"professional_indemnity": 1}},
+          {"if": "eq(t7_q6,true)", "points": {"product_liability": 3}},
+          {"if": "eq(t7_q7,true)", "points": {"cyber": 3}},
+          {"if": "eq(t7_q8,'2k_20k')", "points": {"contents_stock_equipment": 2}},
+          {"if": "eq(t7_q8,'gt20k')", "points": {"contents_stock_equipment": 3, "business_interruption": 1}},
+          {"if": "eq(t7_q9,'quickly')", "points": {"business_interruption": 3}},
+          {"if": "eq(t7_q9,'maybe')", "points": {"business_interruption": 1}},
+          {"if": "eq(t7_q10,'no')", "points": {"income_protection": 3}},
+          {"if": "eq(t7_q10,'partly')", "points": {"income_protection": 2}},
+          {"if": "eq(t7_q11,true)", "points": {"key_person": 3}},
+          {"if": "in(t7_q1,['employees','casual'])", "points": {"legal_expenses": 2}, "note": "'Q1 Yes (any staff)' in the guide; taken as employees or casual. Only close family does not score."},
+          {"if": "eq(t7_q13,true)", "points": {"public_liability": 1, "legal_expenses": 1, "income_protection": 1}}
+        ],
+        "not_sure_rule": "Not sure scores 0 except t7_q5 = Not sure (+1 PI). t7_q1 = Not sure: shown as an employers' liability 'check' note (H2b, now in the guide)."
+      },
+      "output_mapping": {
+        "note": "Maps tool covers to the insurance_covers vocabulary used by 05's inclusion overrides (7.3 to 7.6).",
+        "employers_liability": "employers_liability",
+        "motor": "vehicle",
+        "public_liability": "public_liability",
+        "product_liability": "product_liability",
+        "professional_indemnity": "professional_indemnity",
+        "contents_stock_equipment": "property, stock, equipment (all three added when this cover is shown)",
+        "buildings": "property",
+        "business_interruption": "business_interruption",
+        "cyber": "cyber",
+        "legal_expenses": "legal_expenses",
+        "income_protection": "personal_protection",
+        "key_person": "personal_protection"
+      },
+      "outputs": {
+        "insurance_covers": "union of required, very_likely and worth_considering covers mapped through output_mapping",
+        "insurance_required": "list with reasons",
+        "insurance_very_likely": "list with reasons",
+        "insurance_worth_considering": "list with reasons",
+        "insurance_not_needed_yet": "covers scoring 0 or less, each with a 'why not' reason (for example 'Product liability: you don't sell physical products')"
+      },
+      "feeds": "7.3 if employers_liability; 7.4 if any liability or PI cover; 7.5 if property, stock, equipment, vehicle or business_interruption; 7.6 if cyber, legal_expenses or personal_protection. 7.7 (buy) always.",
+      "always_show": "Check requirements in your client contracts, lease, licence and professional body rules; they can demand specific cover and limits.",
+      "warnings": [
+        {"if": "in(t7_q1,['casual','family','not_sure'])", "text": "Whether you need employers' liability depends on the legal status of the person. Check 7.3 before assuming you are exempt."},
+        {"if": "eq(t7_q2,'car')", "text": "Standard car insurance usually excludes business use. Tell your insurer before you start."},
+        {"if": "has(t7_q3,'home')", "text": "Home insurance may not cover business equipment, visitors or stock. Tell your insurer."},
+        {"if": "eq(t7_q5,'yes')", "text": "Public liability does not cover mistakes in advice or design; that is professional indemnity."},
+        {"if": "eq(t7_q10,'no')", "text": "Without income protection, savings must cover your bills during illness. Consider a cash buffer (Guide 6.3) as well."}
+      ],
+      "outcome_screen": ["Legally required", "Very likely needed", "Worth considering", "Probably not needed yet (with reasons)", "Buttons: Show me how to arrange [cover] / How to buy and compare quotes (7.7)"],
+      "worked_examples": [
+        {"name": "Home-based freelance web designer", "answers": {"t7_q1": "no", "t7_q2": "no", "t7_q3": ["home", "online"], "t7_q5": "yes", "t7_q7": true, "t7_q8": "lt2k"}, "expect": {"required": [], "very_likely": {"professional_indemnity": 3, "cyber": 4}, "worth_considering": {"public_liability": 1, "contents_stock_equipment": 1}}},
+        {"name": "Sole-trader plumber with a van, one employee", "answers": {"t7_q1": "employees", "t7_q2": "van", "t7_q3": ["customer"], "t7_q4": true, "t7_q8": "2k_20k"}, "expect": {"required": ["employers_liability", "motor"], "very_likely": {"public_liability": 6}, "worth_considering": {"contents_stock_equipment": 2, "legal_expenses": 2}, "note": "Corrected in the guide 2026-11-20: tools and equipment score 2, so they are 'worth considering', not 'very likely'. Income protection also appears if t7_q10 is Partly or No."}},
+        {"name": "Small cafe, three staff, card payments", "answers": {"t7_q1": "employees", "t7_q3": ["rented"], "t7_q4": true, "t7_q6": true, "t7_q7": true, "t7_q8": "gt20k", "t7_q9": "quickly"}, "expect": {"required": ["employers_liability"], "very_likely": {"public_liability": 5, "product_liability": 3, "contents_stock_equipment": 4, "business_interruption": 5, "cyber": 3}, "worth_considering": {"legal_expenses": 2, "buildings": 2}, "note": "Corrected in the guide 2026-11-20: buildings score 2 (check who insures the building under the lease), so 'worth considering'."}},
+        {"name": "Management consultant at client sites", "answers": {"t7_q1": "no", "t7_q3": ["customer"], "t7_q5": "yes", "t7_q7": true}, "expect": {"required": [], "very_likely": {"professional_indemnity": 3, "public_liability": 3, "cyber": 3}}}
+      ],
+      "build_notes": [
+        "The two examples that listed a score-2 cover as 'very likely' were corrected in the guide on 2026-11-20; the JSON expectations now match.",
+        "The legal expenses +2 for staff is not attached to the 'family' answer; the guide says 'any staff'.",
+        "t7_q3 is multi-select in the JSON (see the question note)."
+      ]
+    },
+
+    "8.2": {
+      "id": "8.2",
+      "title": "Brand and identity: help me decide (names and logo route)",
+      "guide_file": "guides/08-brand-and-identity/02-brand-help-me-decide.md",
+      "source_as_at": "2026-11-12",
+      "style": "per-name: knock-out checks K1 to K7, then scoring S1 to S10 (0/2/4, out of 40) for names that pass; separate rules-based logo route check",
+      "per_name": {
+        "collect": {"id": "t8_names", "text": "List 3 to 6 candidate names.", "type": "text_list", "min": 1, "max": 6, "help": "8.3 Step 1 helps you generate them."},
+        "repeat_for_each_name": true
+      },
+      "knockouts": [
+        {"id": "t8_k1", "text": "Company name rules: not the 'same as' an existing company, has the required ending, no sensitive or restricted words without permission, not offensive.", "applies": "in(structure,['company','llp'])", "type": "single", "options": [["pass", "Pass"], ["fail", "Fail"], ["unsure", "Not checked yet"]], "where": "Companies House name search (free); 8.3", "fatal": true},
+        {"id": "t8_k2", "text": "Business name rules: not misleading, offensive or including banned wording; owner details can be displayed where required.", "applies": "in(structure,['sole_trader','partnership']) || trading_name_differs", "type": "single", "options": [["pass", "Pass"], ["fail", "Fail"], ["unsure", "Not checked yet"]], "where": "8.3", "fatal": true, "build_note": "The guide applies K2 to sole traders, partnerships and company trading names. 'trading_name_differs' is a per-name question asked for companies."},
+        {"id": "t8_k3", "text": "Trade mark clash: no identical or similar registered mark in your goods or services (classes).", "applies": "true", "type": "single", "options": [["pass", "Pass"], ["fail", "Fail"], ["unsure", "Not checked yet"]], "where": "UK IPO trade mark search (free); Guide 12.5", "fatal": true},
+        {"id": "t8_k4", "text": "Unregistered rivals: no established business in your sector and area using the same or a confusingly similar name (check Google, Maps, social media, directories).", "applies": "true", "type": "single", "options": [["pass", "Pass"], ["fail", "Fail"], ["unsure", "Not checked yet"]], "where": "8.3", "fatal": true},
+        {"id": "t8_k5", "text": "Domain available: a suitable domain (.co.uk or .uk, or .com if you plan to sell abroad) is available at a normal price.", "applies": "true", "type": "single", "options": [["pass", "Pass"], ["fail", "Fail"], ["unsure", "Not checked yet"]], "where": "8.4", "fatal": false, "on_fail": "score S6 and S7 as 0; choose a variant or alternative"},
+        {"id": "t8_k6", "text": "Handles available: the handle on your main social platforms is free or a close variant is acceptable.", "applies": "true", "type": "single", "options": [["pass", "Pass"], ["fail", "Fail"], ["unsure", "Not checked yet"]], "where": "8.4", "fatal": false, "on_fail": "score S6 and S7 as 0; choose a variant or alternative"},
+        {"id": "t8_k7", "text": "No bad meanings: the name does not mean something negative in other languages or in slang you will meet.", "applies": "true", "type": "single", "options": [["pass", "Pass"], ["fail", "Fail"], ["unsure", "Not checked yet"]], "where": "8.3", "fatal": "not stated in the guide; the guide says 'any fail removes the name' and the override rule lists only K1 to K4 as fatal. Treat K7 as removing the name."}
+      ],
+      "knockout_rule": "Any 'fail' removes the name or means it must be fixed first. K1 to K4 failing means the name cannot be used as it stands, whatever the score. K5 or K6 failing is not fatal (see on_fail). 'unsure' keeps the name in but shows 'Check before you rely on this' and the where-to-check link.",
+      "scoring_questions": [
+        {"id": "t8_s1", "text": "Clear: does the name hint at what you do or the benefit?", "options": [["0", "Confusing"], ["2", "Neutral"], ["4", "Clear"]]},
+        {"id": "t8_s2", "text": "Easy to say and spell: can people find you after hearing it once?", "options": [["0", "No"], ["2", "Mostly"], ["4", "Yes"]]},
+        {"id": "t8_s3", "text": "Distinctive: is it different from competitors' names?", "options": [["0", "Very similar to others"], ["2", "Somewhat"], ["4", "Clearly different"]]},
+        {"id": "t8_s4", "text": "Protectable: is it invented, arbitrary or suggestive (stronger) rather than purely descriptive (weaker)?", "options": [["0", "Purely descriptive (\"Best Plumbing\")"], ["2", "Partly descriptive"], ["4", "Invented or arbitrary"]]},
+        {"id": "t8_s5", "text": "Room to grow: will it still fit if you add products, services or places?", "options": [["0", "Locks you in (\"Bob's Bristol Bikes\")"], ["2", "Mostly fine"], ["4", "Flexible"]]},
+        {"id": "t8_s6", "text": "Domain quality: is the domain short and natural?", "options": [["0", "Awkward hyphens, odd spelling"], ["2", "Acceptable"], ["4", "Clean exact match"]], "forced_zero_if": "eq(t8_k5,'fail')"},
+        {"id": "t8_s7", "text": "Handle match: are handles consistent across platforms?", "options": [["0", "Different everywhere"], ["2", "Mostly"], ["4", "Same everywhere"]], "forced_zero_if": "eq(t8_k6,'fail')"},
+        {"id": "t8_s8", "text": "Fits customers: does it suit your target customers' tone and expectations?", "options": [["0", "No"], ["2", "Neutral"], ["4", "Yes (tested)"]]},
+        {"id": "t8_s9", "text": "Memorable and positive: do test listeners remember it after a day and like it?", "options": [["0", "No"], ["2", "Some"], ["4", "Most"]]},
+        {"id": "t8_s10", "text": "Works as a logo and in print: short enough, good in small sizes, readable?", "options": [["0", "No"], ["2", "Mostly"], ["4", "Yes"]]}
+      ],
+      "verdict_bands": [
+        {"min": 30, "max": 40, "verdict": "strong", "label": "Strong name", "next": "Reserve domain and handles now; proceed to register and to 8.5. Consider a trade mark (Guide 12.5)."},
+        {"min": 20, "max": 29, "verdict": "workable", "label": "Workable", "next": "Improve the weakest areas (for example a different domain extension), test with 5+ people, or compare with another name."},
+        {"min": 0, "max": 19, "verdict": "weak", "label": "Weak", "next": "Try new options. A weak name costs more to market for years."}
+      ],
+      "overrides": [
+        {"id": "O1", "if": "any_fail(['t8_k1','t8_k2','t8_k3','t8_k4'])", "effect": "name_unusable", "text": "The name cannot be used as it stands, whatever the score."},
+        {"id": "O2", "if": "any_fail(['t8_k5','t8_k6'])", "effect": "force_zero", "targets": ["t8_s6", "t8_s7"]},
+        {"id": "O3", "if": "eq(t8_s4,'0') && eq(trademark_interest,'yes')", "effect": "warn", "text": "Purely descriptive names are hard to register and protect (Guide 12.5)."},
+        {"id": "O4", "if": "eq(t8_s5,'0')", "effect": "warn", "text": "You may need to rebrand if you expand."},
+        {"id": "O5", "if": "eq(structure,'company')", "effect": "note", "text": "The legal ending ('Ltd' or 'Limited') must be on the registered name, and you can still trade under the shorter brand name."}
+      ],
+      "logo_route": {
+        "questions": [
+          {"id": "t8_l1", "text": "Is this a side business with a logo budget under about £100, and is your trade local or low-profile?", "type": "bool", "prefill": "eq(income,'side') && !has(reach,'national')"},
+          {"id": "t8_l2", "text": "Is this your main income, do customers judge you on appearance (food, beauty, design, retail, hospitality), or do you want to scale?", "type": "bool", "prefill": "eq(income,'main') || any(sectors,['food_drink','health_care_beauty'])"},
+          {"id": "t8_l3", "text": "Do you plan to register a trade mark for the logo?", "type": "bool", "prefill": "eq(trademark_interest,'yes')"},
+          {"id": "t8_l4", "text": "Do you have investor, franchising or national brand plans?", "type": "bool", "prefill": "has(shares_incentives,'investors') || franchise || has(reach,'national')"}
+        ],
+        "rules": [
+          {"id": "LR1", "if": "eq(t8_l4,true)", "route": "designer_or_agency", "text": "Consider a designer or small agency and a full brand pack."},
+          {"id": "LR2", "if": "eq(t8_l2,true)", "route": "freelance_designer", "text": "Freelance designer, with a clear brief and a written IP assignment (Guide 12.5)."},
+          {"id": "LR3", "if": "eq(t8_l1,true)", "route": "diy_wordmark", "text": "DIY with a simple wordmark (text-based logo) using a design tool, following 8.5."},
+          {"id": "LR4", "if": "true", "route": "wordmark_two_colours", "text": "Start with a clean wordmark and two colours; upgrade after you have customers and revenue."}
+        ],
+        "precedence": "First match in the order LR1 to LR4. The guide lists the conditions as a table without an order; this order is proposed (a build decision).",
+        "add_on": {"if": "eq(t8_l3,true)", "text": "A word mark application protects the name more broadly than a logo alone; get the logo assigned to you in writing."}
+      },
+      "outputs": {
+        "name_results": "per name: knock-out outcomes, score (0 to 40), verdict, warnings",
+        "chosen_name": "the highest-scoring name that has no fatal fail (the user can accept or override); ties shown as a pair for the user to choose",
+        "logo_route": "diy_wordmark | freelance_designer | designer_or_agency | wordmark_two_colours"
+      },
+      "output_values": {"logo_route": ["diy_wordmark", "freelance_designer", "designer_or_agency", "wordmark_two_colours"]},
+      "feeds": "chosen_name is used throughout 8.3 to 8.6; logo_route decides how 8.5 is read.",
+      "warnings_always": [
+        "A registered company name does not give you trade mark rights.",
+        "Check the trade mark register before you buy a domain, print anything or sign off a logo.",
+        "If a freelancer designs your logo, you need a signed assignment of the copyright or you may not own it.",
+        "Avoid names that are very close to a well-known brand, even in a different trade.",
+        "Reserve the domain and handles as soon as you decide, before you tell anyone."
+      ],
+      "outcome_screen": ["A table of names: pass/fail by check and score", "Recommended name, weak points and fixes", "Logo route recommendation", "A 7-day action list (reserve domain and handles, test with people, run the trade mark search, register)", "Buttons: Show me how to check and register this name / Add to my manual"],
+      "action_list_7_day": ["Reserve domain and handles", "Test the name with 5 or more people in your target market", "Run the trade mark search", "Register the name"],
+      "worked_examples": [
+        {"name": "Bristol Best Plumbing Ltd", "answers": {"structure": "company", "t8_k1": "pass", "t8_s1": "4", "t8_s2": "4", "t8_s3": "0", "t8_s4": "0", "t8_s5": "0", "t8_s6": "2", "t8_s7": "2", "t8_s8": "2", "t8_s9": "2", "t8_s10": "2"}, "expect": {"score": 18, "verdict": "weak", "warnings": ["O4"]}},
+        {"name": "Tidewell Gardens (sole trader)", "answers": {"structure": "sole_trader", "t8_k2": "pass", "t8_k3": "pass", "t8_k4": "pass", "t8_k5": "pass", "t8_k6": "pass", "t8_s1": "2", "t8_s2": "4", "t8_s3": "4", "t8_s4": "4", "t8_s5": "2", "t8_s6": "4", "t8_s7": "4", "t8_s8": "2", "t8_s9": "2", "t8_s10": "4"}, "expect": {"score": 32, "verdict": "strong"}},
+        {"name": "A name with 'Bank' in it for a financial coaching limited company", "answers": {"structure": "company", "t8_k1": "fail"}, "expect": {"name_unusable": true}},
+        {"name": "A name identical to a registered trade mark in the same class", "answers": {"t8_k3": "fail"}, "expect": {"name_unusable": true}},
+        {"name": "Freelance photographer, £60, local weddings", "answers": {"t8_l1": true, "t8_l2": false, "t8_l3": false, "t8_l4": false}, "expect": {"logo_route": "diy_wordmark"}}
+      ],
+      "build_notes": [
+        "Example 1: the guide shows S5 = 0 and K1 'assume it passes'; the verdict is Weak at 18, with no knock-out fail.",
+        "K7 is not listed as fatal in the override table. Proposed: treat as fatal (removes the name), as the opening rule says any fail removes it.",
+        "The logo-route table has no stated order; see logo_route.precedence."
+      ]
+    },
+
+    "9.2": {
+      "id": "9.2",
+      "title": "Online presence: help me decide (website and email)",
+      "guide_file": "guides/09-online-presence/02-online-presence-help-me-decide.md",
+      "source_as_at": "2026-11-12 (override WO2 corrected in the guide 2026-11-20)",
+      "style": "first-match website rules W1 to W8 with overrides; first-match email rules E1 to E6; extras and warnings; cost table",
+      "questions": [
+        {"id": "t9_q1", "text": "What must the site do?", "type": "single", "options": [["info", "Tell people about us and let them contact us"], ["forms", "Take bookings or enquiries with forms"], ["few_products", "Sell a few products"], ["many_products", "Sell many products or run a full shop"], ["custom", "Member areas, apps or custom features"]], "prefill": "!in(online_sales,['none']) ? 'few_products' : null"},
+        {"id": "t9_q2", "text": "Who will build it?", "type": "single", "options": [["me", "Me"], ["freelancer", "A freelancer"], ["agency", "An agency"], ["not_sure", "Not sure"]], "prefill": "eq(website_route,'builder') || eq(website_route,'wordpress') ? 'me' : (eq(website_route,'agency') ? 'freelancer' : null)", "build_note": "G2 agency covers 'Freelancer or agency'; ask which."},
+        {"id": "t9_q3", "text": "Budget to get online (first year, excluding your time)", "type": "band", "options": [["lt300", "Under £300"], ["300_1500", "£300 to £1,500"], ["1500_5000", "£1,500 to £5,000"], ["gt5000", "Over £5,000"]]},
+        {"id": "t9_q4", "text": "How often will you update it, and who will do it?", "type": "single", "options": [["rarely", "Rarely"], ["sometimes_me", "Sometimes, me"], ["often", "Often, me or staff"], ["developer", "Developer only"]]},
+        {"id": "t9_q5", "text": "How comfortable are you with technology?", "type": "single", "options": [["not_very", "Not very"], ["okay", "Okay"], ["very", "Very"]]},
+        {"id": "t9_q6", "text": "Where do your customers find you?", "type": "single", "options": [["local", "Local area"], ["national", "National"], ["international", "International"]], "prefill": "has(reach,'international') ? 'international' : (has(reach,'national') ? 'national' : (has(reach,'local') ? 'local' : null))"},
+        {"id": "t9_q7", "text": "How many people need a business email address?", "type": "band", "options": [["1", "Just me"], ["2_5", "2 to 5"], ["6plus", "6 or more"]], "prefill": "email_users", "prefill_mode": "auto"},
+        {"id": "t9_q8", "text": "Do you already use Google (Gmail, Drive) or Microsoft (Word, Outlook, Teams)?", "type": "single", "options": [["google", "Google"], ["microsoft", "Microsoft"], ["neither", "Neither"], ["both", "Both"]]},
+        {"id": "t9_q9", "text": "Do you need shared calendars, file sharing and video meetings with email?", "type": "bool"},
+        {"id": "t9_q10", "text": "Will you handle personal or payment data on the site?", "type": "bool", "prefill": "holds_personal_data || has(payment_methods,'online')"},
+        {"id": "t9_q11", "text": "Do you run the business from home?", "type": "bool", "prefill": "home_based", "prefill_mode": "auto", "flag": "Guide 22.7 home address advice"}
+      ],
+      "website_rules": {
+        "type": "first_match",
+        "rules": [
+          {"id": "W1", "if": "eq(t9_q1,'custom')", "route": "agency", "label": "Freelancer or agency (custom build), with a written contract", "guide": "9.4"},
+          {"id": "W2", "if": "eq(t9_q1,'many_products')", "route": "wordpress", "label": "Online shop platform or WordPress with a shop plugin built carefully; follow Guide 15 starting at 15.2 to choose between your own shop and marketplaces. Budget for payments, shipping, returns and compliance (Guides 6.8, 11.6, 12.6, 15.4, 15.5).", "guide": "15", "build_note": "website_route has no 'shop platform' value; mapped to wordpress with a detail field. Decide whether to add 'shop_platform' to the vocabulary."},
+          {"id": "W3", "if": "eq(t9_q3,'lt300') && eq(t9_q2,'me')", "route": "builder", "label": "DIY website builder, plus Google Business Profile", "guide": "9.4, 9.7"},
+          {"id": "W4", "if": "eq(t9_q1,'few_products') && eq(t9_q2,'me')", "route": "builder", "label": "Builder with built-in shop features (check fees and limits); a few products may also suit a marketplace", "guide": "Guide 15.6"},
+          {"id": "W5", "if": "in(t9_q2,['freelancer','agency']) && in(t9_q3,['1500_5000','gt5000'])", "route": "agency", "label": "Freelancer or agency building on a platform you own (WordPress or a builder), with domain and hosting in your name"},
+          {"id": "W6", "if": "eq(t9_q5,'very') && eq(t9_q4,'often')", "route": "wordpress", "label": "WordPress or similar on managed hosting (more control, more responsibility; 9.5 is essential)", "guide": "9.5"},
+          {"id": "W7", "if": "eq(t9_q1,'info') && eq(t9_q6,'local')", "route": "builder", "label": "DIY builder or freelancer-built brochure site, with a strong Google Business Profile"},
+          {"id": "W8", "if": "true", "route": "builder", "label": "DIY website builder (the default)"}
+        ],
+        "not_sure_rule": "t9_q2 = not_sure: W3, W4 and W5 cannot match; the engine falls through to W6, W7 or W8. Proposed: show the result and add 'Decide who will build it: this changes the recommendation'."
+      },
+      "website_overrides": [
+        {"id": "WO1", "if": "eq(t9_q3,'lt300') && eq(t9_q2,'agency')", "effect": "warn", "text": "This budget will not cover an agency. Consider a builder, or raise the budget."},
+        {"id": "WO2", "if": "eq(t9_q5,'not_very') && matched('W2')", "effect": "downgrade", "to": "a hosted shop platform (a builder with shop features) or a freelancer with a maintenance plan", "set_route": "builder", "note": "Corrected 2026-11-20 to match the guide. It used to test W6, which needs 'very' comfortable, so it could never fire. W6 needs Q5 = very, so the override applies to W2, where the guide offers WordPress: a self-managed WordPress shop is not recommended to someone who is not very comfortable with technology."},
+        {"id": "WO3", "if": "eq(t9_q10,true)", "effect": "add", "text": "Privacy notice, cookie consent, secure payment provider, ICO fee check", "guide": "12.3, 6.8"},
+        {"id": "WO4", "if": "eq(t9_q6,'international')", "effect": "add", "text": "Multi-currency, shipping and VAT rules, and consider a .com domain", "guide": "15.4, 21.6, 21.7, 8.4"},
+        {"id": "WO5", "if": "eq(t9_q11,true)", "effect": "add", "text": "Use a service area or hide your home address on Google Business Profile, and check what the registered office and domain records will show", "guide": "22.7; 9.7 Step 2; 8.4"},
+        {"id": "WO6", "if": "in(t9_q6,['local','national']) || eq(t9_q6,'local')", "effect": "add", "text": "Google Business Profile if you serve a local area", "guide": "9.7", "build_note": "The guide says 'if you serve a local area'; coded for local only. Remove 'national' if not wanted."},
+        {"id": "WO7", "if": "true", "effect": "add", "text": "Keep domain, hosting and logins in your own name", "guide": "9.4, 9.5"}
+      ],
+      "email_rules": {
+        "type": "first_match",
+        "rules": [
+          {"id": "E1", "if": "eq(t9_q8,'google') && eq(t9_q9,true)", "provider": "google_workspace", "label": "Google Workspace (Gmail on your own domain, Drive, Calendar, Meet)"},
+          {"id": "E2", "if": "eq(t9_q8,'microsoft') && eq(t9_q9,true)", "provider": "microsoft_365", "label": "Microsoft 365 Business (Outlook, Word, Excel, Teams)"},
+          {"id": "E3", "if": "eq(t9_q7,'1') && eq(t9_q9,false) && eq(t9_q3,'lt300')", "provider": "hosting_mailbox", "label": "Mailbox bundled with your hosting or domain (cheapest; fewer features)", "note": "'Budget is tight' is read as Q3 = under £300."},
+          {"id": "E4", "if": "in(t9_q7,['2_5','6plus'])", "provider": "google_workspace_or_microsoft_365", "label": "Google Workspace or Microsoft 365, for shared calendars, security controls and easy adding and removing of users"},
+          {"id": "E5", "if": "eq(t9_q8,'neither')", "provider": "google_workspace_or_microsoft_365", "label": "Google Workspace or Microsoft 365 (try both free trials); choose the one your team finds easier"},
+          {"id": "E6", "if": "eq(t9_q8,'both')", "provider": "either", "label": "Use the one your accountant, customers or team prefer, to avoid duplication"}
+        ],
+        "fallback": {"if": "no rule matched", "text": "Use the provider they already use (Google Workspace if t9_q8 = google; Microsoft 365 if t9_q8 = microsoft).", "note": "The guide now states this fallback explicitly (2026-11-20). Example: a Google or Microsoft user with one mailbox, no shared tools and no tight budget."},
+        "order_note": "The guide now states the order (first match wins, E1 to E6). Its worked examples only work with this order."
+      },
+      "email_warnings": ["Never use a free personal address for the business.", "Switch on multi-factor authentication for every mailbox.", "Do not share one mailbox login between several people."],
+      "costs_shown": {
+        "as_at": "2026-11-12",
+        "note": "Indicative; verify (see the guide's verify section).",
+        "rows": [
+          ["DIY builder", "About £10 to £50 a month; builder plus domain and email often £100 to £350 a year"],
+          ["Freelancer brochure site", "Around £1,500 to £3,000 (agency £3,000 to £5,000), plus hosting and maintenance"],
+          ["WordPress on managed hosting", "Hosting around £9 to £18 a month, plus design time or fees"],
+          ["Google Workspace Business Starter", "About £5.90 per user per month on an annual plan, plus VAT (sources differ)"],
+          ["Microsoft 365 Business Basic", "About £5.40 per user per month, paid yearly, plus VAT, after the 1 July 2026 price rise (was £4.60)"],
+          ["Hosting-bundled mailbox", "Often included or a few pounds a month"]
+        ]
+      },
+      "outputs": {
+        "website_route": "builder | wordpress | agency (marketplace_social_only is only set by the main question G2, never by this tool)",
+        "website_detail": "the label of the matched website rule and any overrides",
+        "email_provider": "google_workspace | microsoft_365 | hosting_mailbox | google_workspace_or_microsoft_365 | either",
+        "website_extras": "the list of adds from overrides"
+      },
+      "feeds": "Sets website_route (9.4 and 9.5 included unless marketplace_social_only) and email_provider (9.6). W2 also points to Guide 15.",
+      "outcome_screen": ["Recommended website route and email provider, and why", "Estimated first-year cost and who does the work", "Must-add extras (legal pages, Google Business Profile, security, backups)", "Links to 9.3 to 9.8", "Buttons: Show me how to set this up / Add to my manual"],
+      "worked_examples": [
+        {"name": "Self-employed cleaner, local, £200", "answers": {"t9_q1": "info", "t9_q2": "me", "t9_q3": "lt300", "t9_q6": "local", "t9_q7": "1", "t9_q8": "neither", "t9_q9": false}, "expect": {"website_rule": "W3", "website_route": "builder", "email_rule": "E3", "email_provider": "hosting_mailbox"}},
+        {"name": "Cafe, 5 staff, a few products", "answers": {"t9_q1": "few_products", "t9_q2": "me", "t9_q3": "300_1500", "t9_q7": "2_5", "t9_q8": "microsoft", "t9_q9": true}, "expect": {"website_rule": "W4", "website_route": "builder", "email_rule": "E2", "email_provider": "microsoft_365"}},
+        {"name": "Interior design shop selling nationally", "answers": {"t9_q1": "many_products", "t9_q3": "gt5000", "t9_q6": "national", "t9_q7": "2_5"}, "expect": {"website_rule": "W2", "email_rule": "E4"}},
+        {"name": "Accountant with 3 staff, Google", "answers": {"t9_q1": "info", "t9_q2": "freelancer", "t9_q3": "1500_5000", "t9_q6": "local", "t9_q7": "2_5", "t9_q8": "google", "t9_q9": true}, "expect": {"website_rule": "W5", "website_route": "agency", "email_rule": "E1", "email_provider": "google_workspace"}},
+        {"name": "Tech start-up booking app", "answers": {"t9_q1": "custom"}, "expect": {"website_rule": "W1", "website_route": "agency"}},
+        {"name": "Home-based bookkeeper, spare room", "answers": {"t9_q1": "info", "t9_q2": "me", "t9_q3": "lt300", "t9_q11": true}, "expect": {"website_rule": "W3", "website_route": "builder", "extras_include": ["WO5"]}},
+        {"name": "Beginner opening a large online gift shop, building it herself", "answers": {"t9_q1": "many_products", "t9_q2": "me", "t9_q5": "not_very"}, "expect": {"website_rule": "W2", "override": "WO2", "website_route": "builder", "website_detail_includes": "hosted shop platform", "note": "Added with the 2026-11-20 guide fix: a self-managed WordPress shop is replaced by a hosted shop platform or a freelancer with a maintenance plan."}}
+      ],
+      "build_notes": [
+        "WO2 now fires on W2 (corrected in the guide 2026-11-20); example 7 tests it.",
+        "Prices in costs_shown are the guide's; they must be refreshed at publishing."
+      ]
+    },
+
+    "10.2": {
+      "id": "10.2",
+      "title": "Marketing and sales: help me decide",
+      "guide_file": "guides/10-marketing-and-sales/02-marketing-help-me-decide.md",
+      "source_as_at": "2026-11-12 (worked examples recomputed in the guide 2026-11-20; example 1 corrected and the shortlist rule decided 2026-11-20 after the prototype replay)",
+      "style": "points ranking: +2 for each 'fits if' condition met, -2 for each 'poor fit if' met, per channel; fixed tie order; shortlist of 2 to 5 by the shortlist rule; budget and time guidance",
+      "questions": [
+        {"id": "t10_q1", "text": "Who buys from you?", "type": "single", "options": [["local_consumers", "Local consumers"], ["national_consumers", "National or online consumers"], ["local_business", "Local businesses"], ["national_business", "National or international businesses"]], "prefill": "customers x reach", "build_note": "Four-way answer from two main questions (A7 customers, A8 reach). If customers has more than one value, ask."},
+        {"id": "t10_q2", "text": "Marketing budget per month", "type": "band", "options": [["0", "£0"], ["lt200", "Under £200"], ["200_1000", "£200 to £1,000"], ["gt1000", "Over £1,000"]]},
+        {"id": "t10_q3", "text": "Time you can give marketing per week", "type": "band", "options": [["lt3", "Under 3 hours"], ["3_8", "3 to 8 hours"], ["gt8", "More than 8 hours"]]},
+        {"id": "t10_q4", "text": "How long do customers take to decide?", "type": "single", "options": [["same_day", "Same day"], ["few_days", "A few days"], ["weeks_months", "Weeks or months"]]},
+        {"id": "t10_q5", "text": "Typical order value", "type": "band", "options": [["lt50", "Under £50"], ["50_500", "£50 to £500"], ["500_5000", "£500 to £5,000"], ["gt5000", "Over £5,000"]]},
+        {"id": "t10_q6", "text": "Will customers buy again?", "type": "single", "options": [["often", "Often"], ["occasionally", "Occasionally"], ["rarely", "Rarely"]]},
+        {"id": "t10_q7", "text": "What are you comfortable with? (tick all)", "type": "multi", "options": [["talking", "Talking to people"], ["writing", "Writing"], ["photos_video", "Photos or video"], ["none", "None of these"]], "build_note": "The guide now says tick all (example 3 has Writing and Talking)."},
+        {"id": "t10_q8", "text": "Do you have an existing network, customers or email list to start from?", "type": "single", "options": [["yes", "Yes"], ["little", "A little"], ["no", "No"]]},
+        {"id": "t10_q9", "text": "Do customers search for what you sell (for example 'emergency plumber')?", "type": "single", "options": [["yes", "Yes"], ["sometimes", "Sometimes"], ["no", "No"]]},
+        {"id": "t10_q10", "text": "Is your product or service visual or lifestyle-based?", "type": "bool"}
+      ],
+      "helpers": {
+        "consumers": "in(t10_q1,['local_consumers','national_consumers'])",
+        "businesses": "in(t10_q1,['local_business','national_business'])",
+        "local": "in(t10_q1,['local_consumers','local_business'])",
+        "over50": "in(t10_q5,['50_500','500_5000','gt5000'])",
+        "over500": "in(t10_q5,['500_5000','gt5000'])",
+        "under500": "in(t10_q5,['lt50','50_500'])",
+        "spend200plus": "in(t10_q2,['200_1000','gt1000'])"
+      },
+      "helpers_note": "Changed in v0.4: over50 was written as a negation (!eq(t10_q5,'lt50')), which is true when Q5 is unanswered and so added points the person had not earned. Helpers and conditions must be written as positive tests, so that an unanswered question is always false.",
+      "channels": [
+        {"id": "A", "name": "Referrals and word of mouth", "guide": "10.4, 10.7", "fits": ["in(t10_q8,['yes','little'])", "eq(t10_q6,'often')", "over50"], "poor": [], "marketing_channels": "referrals"},
+        {"id": "B", "name": "Google Business Profile and local search", "guide": "9.7, 9.8", "fits": ["local", "eq(t10_q9,'yes')"], "poor": ["eq(t10_q1,'national_business')"], "marketing_channels": "google_search"},
+        {"id": "C", "name": "Website content and search (SEO)", "guide": "9.8", "fits": ["in(t10_q9,['yes','sometimes'])", "has(t10_q7,'writing')", "eq(t10_q4,'weeks_months')"], "poor": ["eq(t10_q2,'0') && eq(t10_q3,'lt3')"], "marketing_channels": "google_search"},
+        {"id": "D", "name": "Networking and local groups", "guide": "10.4", "fits": ["local", "has(t10_q7,'talking')", "over500"], "poor": ["has(t10_q7,'none')"], "marketing_channels": "local"},
+        {"id": "E", "name": "Social media content (organic)", "guide": "9.7", "fits": ["eq(t10_q10,true)", "has(t10_q7,'photos_video')", "consumers"], "poor": ["eq(t10_q3,'lt3')", "businesses && eq(t10_q5,'gt5000')"], "marketing_channels": "social_content"},
+        {"id": "F", "name": "Google Ads (search)", "guide": "10.5", "fits": ["eq(t10_q9,'yes')", "spend200plus", "over500"], "poor": ["eq(t10_q9,'no')", "eq(t10_q2,'0')", "eq(t10_q5,'lt50') && eq(t10_q6,'rarely')"], "marketing_channels": "paid_ads"},
+        {"id": "G", "name": "Social ads (Facebook, Instagram, TikTok)", "guide": "10.5", "fits": ["eq(t10_q10,true)", "consumers", "spend200plus"], "poor": ["eq(t10_q2,'0')", "eq(t10_q4,'weeks_months') && eq(t10_q5,'gt5000')"], "marketing_channels": "paid_ads", "note": "For the second poor-fit condition the guide adds 'try other channels first'."},
+        {"id": "H", "name": "LinkedIn (organic and ads)", "guide": "", "fits": ["eq(t10_q1,'national_business')", "over500", "eq(t10_q4,'weeks_months')"], "poor": ["consumers"], "marketing_channels": "social_content (organic) or paid_ads (ads)"},
+        {"id": "I", "name": "Email marketing to your own list", "guide": "10.5", "fits": ["in(t10_q6,['often','occasionally'])", "eq(t10_q8,'yes')", "has(t10_q7,'writing')"], "poor": ["eq(t10_q6,'rarely') && eq(t10_q8,'no')"], "marketing_channels": "email"},
+        {"id": "J", "name": "Partnerships and referral partners", "guide": "10.4", "fits": ["businesses || eq(t10_q1,'local_consumers')", "over500", "eq(t10_q4,'weeks_months')"], "poor": [], "marketing_channels": "partnerships_events", "note": "The guide now writes the first condition as 'Q1 any businesses or Local consumers'."},
+        {"id": "K", "name": "Direct outreach to businesses", "guide": "10.4", "fits": ["businesses", "any(t10_q7,['talking','writing'])", "over500"], "poor": ["consumers"], "marketing_channels": "direct_outreach", "note": "Individual marketing needs consent (Guide 12.3)."},
+        {"id": "L", "name": "Local print, signs and vehicles", "guide": "", "fits": ["eq(t10_q1,'local_consumers')", "in(t10_q4,['same_day','few_days'])", "under500"], "poor": ["eq(t10_q1,'national_consumers')"], "marketing_channels": "local"},
+        {"id": "M", "name": "Marketplaces and platforms (products and some services, including trade directories)", "guide": "15", "fits": ["under500", "in(t10_q9,['yes','sometimes'])", "in(t10_q2,['0','lt200'])"], "poor": ["eq(t10_q5,'gt5000')"], "marketing_channels": "none (see Guide 15)"},
+        {"id": "N", "name": "Events, stalls and shows", "guide": "", "fits": ["eq(t10_q10,true)", "has(t10_q7,'talking')", "under500"], "poor": ["eq(t10_q3,'lt3')"], "marketing_channels": "partnerships_events"}
+      ],
+      "scoring": {
+        "per_channel": "sum of +2 for each fits expression true and -2 for each poor expression true. An expression that refers to an unanswered question counts as false, so every condition must be written as a positive test.",
+        "rank": "Rank all 14 channels by total, highest first. Ties are ordered by tie_order below.",
+        "tie_order": ["B", "A", "D", "J", "K", "H", "L", "N", "C", "E", "I", "M", "G", "F"],
+        "tie_order_note": "Decided 2026-11-20. It writes the guide's three tie-break ideas (cheap to test, fits your time, reaches people already looking for you) as one fixed order: B first because customers are already searching; free relationship channels next; paid channels (G, F) last.",
+        "shortlist_size": {"base": 3, "extended": 5, "extended_if": "eq(t10_q3,'gt8') || in(t10_q2,['200_1000','gt1000'])", "cap_if_lt3": 2, "cap_if_gt8": 4, "note": "Decided 2026-11-20. Size starts at 3, becomes 5 if time is gt8 or budget is 200_1000 or gt1000, then is capped at 2 when time is lt3 and at 4 when time is gt8. The engine takes the first 'size' channels of the ranking. The budget_time_rules entries with max_channels are the same two caps."},
+        "decision": "Decided 2026-11-20 (owner approved the proposal): the shortlist is a stated rule, not advice, and the guide's worked-example shortlists were replaced by what the rule produces. 'Also consider' advice is kept in the guide's example text only. The budget guidance lines do not change the ranking."
+      },
+      "budget_time_rules": [
+        {"if": "eq(t10_q2,'0')", "text": "Use A, B, D, J and free social. Spend time, not money, until sales start."},
+        {"if": "eq(t10_q2,'lt200')", "text": "Put most of it into B (profile quality, photos), a small email tool, local materials, and one tiny test (for example £20 to £30 a day for about two weeks on one ad)."},
+        {"if": "eq(t10_q2,'200_1000')", "text": "Allow a test budget for one paid channel (F or G), plus a tool for email and tracking. Keep at least half in channels that already work."},
+        {"if": "eq(t10_q2,'gt1000')", "text": "Consider paid help only after you know your cost of winning a customer (10.8). Avoid long contracts."},
+        {"if": "eq(t10_q3,'lt3')", "text": "Shortlist capped at two channels, with templates and scheduling.", "max_channels": 2},
+        {"if": "eq(t10_q3,'gt8')", "text": "Shortlist capped at four channels; you can run three or four, but still start with one plan per channel (10.3).", "max_channels": 4}
+      ],
+      "outputs": {
+        "marketing_channels": "the shortlisted channels mapped to the 01 vocabulary through each channel's marketing_channels field",
+        "marketing_channel_ranking": "ranked list of all 14 channel ids with totals and one-line reasons",
+        "marketing_budget_range": "from the budget rules",
+        "marketing_hours": "t10_q3"
+      },
+      "feeds": "Sets marketing_channels. 10.5 (paid ads and email) is included if paid_ads or email is in the shortlist (F, G, I).",
+      "warnings_always": [
+        "Check that your website, Google Business Profile and offer are ready before paying for traffic.",
+        "Do not pay for 'guaranteed' rankings, followers or reviews.",
+        "Marketing emails, texts and calls to individuals need consent or a valid exception (Guide 12.3).",
+        "Advertising claims must be honest and provable, and paid or gifted promotions must be labelled (Guide 12.7).",
+        "If you are VAT-registered, you can usually reclaim VAT on ad spend. If not, plan around the gross figure (Meta adds 20% VAT).",
+        "Cost-per-click figures vary hugely by industry and area; test before committing a budget."
+      ],
+      "outcome_screen": ["The shortlist, then all 14 channels ranked with a one-line reason each", "Suggested starter budget and weekly time", "A 90-day action list per channel", "Warnings that apply", "Buttons: Build my marketing plan / Add to my manual"],
+      "worked_examples": [
+        {"name": "Local plumber, no budget, 5 hours", "answers": {"t10_q1": "local_consumers", "t10_q2": "0", "t10_q3": "3_8", "t10_q4": "same_day", "t10_q5": "50_500", "t10_q6": "occasionally", "t10_q7": ["talking"], "t10_q8": "little", "t10_q9": "yes", "t10_q10": false}, "expect": {"scores": {"L": 6, "M": 6, "A": 4, "B": 4, "D": 4, "N": 4, "C": 2, "E": 2, "I": 2, "J": 2, "F": 0, "G": 0, "K": 0, "H": -2}, "shortlist": ["L", "M", "B"], "note": "Corrected 2026-11-20: K is 0 (Talking to people +2, Local consumers -2), not -2, and N (4) was missing from the earlier list. Size 3. Also consider (guide advice, not engine output): A and D score the same as B and cost nothing."}},
+        {"name": "Handmade candles, national, £300 a month", "answers": {"t10_q1": "national_consumers", "t10_q2": "200_1000", "t10_q3": "3_8", "t10_q4": "few_days", "t10_q5": "lt50", "t10_q6": "occasionally", "t10_q7": ["photos_video"], "t10_q8": "little", "t10_q9": "sometimes", "t10_q10": true}, "expect": {"scores": {"E": 6, "G": 6, "M": 4, "N": 4, "A": 2, "C": 2, "F": 2, "I": 2, "L": 2, "B": 0, "D": 0, "J": 0, "H": -2, "K": -2}, "shortlist": ["E", "G", "N", "M", "A"], "note": "Answers added in the guide: Q4, Q8, Q9. Size 5 (budget 200 or more). Also consider: I (email list) scores 2 like A."}},
+        {"name": "Management consultant, £5,000+ projects", "answers": {"t10_q1": "national_business", "t10_q2": "lt200", "t10_q3": "3_8", "t10_q4": "weeks_months", "t10_q5": "gt5000", "t10_q6": "occasionally", "t10_q7": ["writing", "talking"], "t10_q8": "little", "t10_q9": "sometimes", "t10_q10": false}, "expect": {"scores": {"C": 6, "H": 6, "J": 6, "K": 6, "A": 4, "D": 4, "I": 4, "F": 2, "M": 2, "N": 2, "L": 0, "B": -2, "E": -2, "G": -2}, "shortlist": ["J", "K", "H"], "reproducible": true, "note": "Answers added in the guide: Q2, Q6, Q8, Q9, Q10. Size 3; four channels tie at 6 and C misses the shortlist on the tie order. Also consider C."}},
+        {"name": "High-street cafe, £150 a month", "answers": {"t10_q1": "local_consumers", "t10_q2": "lt200", "t10_q3": "3_8", "t10_q4": "same_day", "t10_q5": "lt50", "t10_q6": "often", "t10_q7": ["photos_video"], "t10_q8": "yes", "t10_q9": "yes", "t10_q10": true}, "expect": {"scores": {"E": 6, "L": 6, "M": 6, "A": 4, "B": 4, "G": 4, "I": 4, "N": 4, "C": 2, "D": 2, "F": 2, "J": 2, "H": -2, "K": -2}, "shortlist": ["L", "E", "M"], "note": "Answers added in the guide: Q3, Q7, Q8, Q9. Size 3. Also consider B and A (free, score 4) and I (loyalty list, with consent)."}},
+        {"name": "Accountant with an existing client base", "answers": {"t10_q1": "local_business", "t10_q2": "lt200", "t10_q3": "3_8", "t10_q4": "weeks_months", "t10_q5": "500_5000", "t10_q6": "often", "t10_q7": ["talking"], "t10_q8": "yes", "t10_q9": "sometimes", "t10_q10": false}, "expect": {"scores": {"A": 6, "D": 6, "J": 6, "K": 6, "C": 4, "H": 4, "I": 4, "M": 4, "B": 2, "F": 2, "N": 2, "E": 0, "G": 0, "L": 0}, "shortlist": ["A", "D", "J"], "note": "Answers added in the guide: Q2, Q3, Q4, Q7, Q9, Q10. Size 3. Also consider K (same score of 6) and I (client email list); a claimed Google Business Profile is cheap hygiene."}}
+      ],
+      "build_notes": [
+        "All five worked examples were recomputed in the guide on 2026-11-20. Scores are checked exactly; shortlists now follow the shortlist rule and the tie order (replay: 5 of 5 match).",
+        "The earlier example 1 score list left out channel N (4) and showed K as -2; both are corrected here and in the guide.",
+        "Channels H, L and N have no guide link in the guide. Fill in during build.",
+        "Mapping to 01's marketing_channels vocabulary is approximate: B and C both map to google_search; D and L to local; H could be organic or paid.",
+        "With a budget of 0, channel L (a one-off cost) can still be shortlisted; the guide's 'spend time, not money' line is guidance and does not remove it."
+      ]
+    },
+
+    "11.2": {
+      "id": "11.2",
+      "title": "Customer paperwork: help me decide",
+      "guide_file": "guides/11-customers-and-contracts/02-customer-paperwork-help-me-decide.md",
+      "source_as_at": "2026-11-12 (rules and examples aligned in the guide 2026-11-20)",
+      "style": "additive rules build three lists (must have, strongly recommended, consider later) with effort tags",
+      "questions": [
+        {"id": "t11_q1", "text": "Who are your customers?", "type": "multi", "options": [["individuals", "Individuals (consumers)"], ["businesses", "Businesses"], ["public_bodies", "Public bodies"]], "prefill": "customers (consumers -> individuals)", "build_note": "The guide's fourth answer 'A mix' is represented by ticking more than one."},
+        {"id": "t11_q2", "text": "What do you supply?", "type": "multi", "options": [["services", "Services"], ["goods", "Physical goods"], ["digital", "Digital content or software"]], "prefill": "offer", "build_note": "'A mix' is more than one tick."},
+        {"id": "t11_q3", "text": "How do customers order? (tick all)", "type": "multi", "options": [["premises", "In person at my premises"], ["customer_site", "At the customer's home or workplace"], ["online", "Online"], ["phone_email", "Phone or email"], ["social", "Social media or messaging"]], "prefill": "order_channels (face_to_face -> premises; customer_home -> customer_site; online; phone -> phone_email)"},
+        {"id": "t11_q4", "text": "Do you quote or estimate before the work or sale?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["sometimes", "Sometimes"]], "prefill": "prices_in_advance ? 'yes' : null"},
+        {"id": "t11_q5", "text": "Do you take deposits or stage payments?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]], "prefill": "prices_in_advance ? null : 'no'"},
+        {"id": "t11_q6", "text": "Is the work or order made to the customer's specification (bespoke or personalised)?", "type": "bool"},
+        {"id": "t11_q7", "text": "Do you offer subscriptions, memberships, auto-renewing contracts or free trials?", "type": "bool", "prefill": "subscriptions", "prefill_mode": "auto"},
+        {"id": "t11_q8", "text": "Typical job or contract value", "type": "band", "options": [["lt500", "Under £500"], ["500_5k", "£500 to £5,000"], ["5k_50k", "£5,000 to £50,000"], ["gt50k", "Over £50,000"]]},
+        {"id": "t11_q9", "text": "Is the work long-term, ongoing or high-risk (large sums, safety, advice, data)?", "type": "bool"},
+        {"id": "t11_q10", "text": "Do you use subcontractors, suppliers or partners on customer work?", "type": "bool", "prefill": "buys_in || !empty(helpers)"},
+        {"id": "t11_q11", "text": "Do you work under a regulator or trade body that sets customer terms or complaints schemes?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]], "prefill": "is_regulated ? 'yes' : null"},
+        {"id": "t11_q12", "text": "Do you collect personal data from customers?", "type": "bool", "prefill": "holds_personal_data", "prefill_mode": "auto"}
+      ],
+      "rules": {
+        "type": "additive",
+        "lists": ["must", "strongly_recommended", "consider_later"],
+        "items": [
+          {"id": "R1", "if": "in(t11_q4,['yes','sometimes'])", "list": "must", "code": "quote_template", "text": "A quote or estimate template with scope, price, VAT, validity and deposit terms", "guide": "11.3", "effort": "quick", "output_code": "quotes"},
+          {"id": "R2", "if": "eq(t11_q5,'yes')", "list": "must", "code": "deposit_terms", "text": "Written deposit and stage-payment terms, and a refund position", "guide": "11.3", "effort": "quick", "output_code": "quotes"},
+          {"id": "R3", "if": "has(t11_q1,'individuals')", "list": "must", "code": "consumer_terms", "text": "Consumer terms and conditions, with statutory rights respected", "guide": "11.4", "effort": "medium", "output_code": "consumer_terms"},
+          {"id": "R3b", "if": "has(t11_q1,'individuals')", "list": "must", "code": "complaints_process_consumers", "text": "Complaints process", "guide": "11.7", "effort": "quick", "dedupe_with": "R_always_complaints"},
+          {"id": "R4", "if": "any(t11_q1,['businesses','public_bodies'])", "list": "must", "code": "business_terms", "text": "Business terms or contract", "guide": "11.5", "effort": "medium to specialist", "output_code": "business_terms"},
+          {"id": "R5", "if": "any(t11_q3,['online','phone_email','social','customer_site']) && has(t11_q1,'individuals')", "list": "must", "code": "distance_cancellation", "text": "Pre-contract information and the 14-day cancellation process, including a cancellation notice template", "guide": "11.6", "effort": "medium", "output_code": "distance_subscriptions"},
+          {"id": "R6", "if": "has(t11_q3,'online') && has(t11_q2,'digital')", "list": "must", "code": "digital_content_rules", "text": "Digital-content rules and the digital content waiver wording, checked against current rules", "guide": "11.6", "effort": "medium", "output_code": "distance_subscriptions", "verify": true},
+          {"id": "R7", "if": "eq(t11_q7,true) && has(t11_q1,'individuals')", "list": "must", "code": "subscription_terms", "text": "Subscription terms, clear price, renewal and cancellation information and processes, and a plan for the new subscription regime (date: {{subscription_regime_date}})", "guide": "11.6", "effort": "medium", "output_code": "distance_subscriptions", "fact_refs": ["subscription_regime_date"], "verify": "Reworded 2026-11-21. The date is a placeholder read from the registry fact subscription_regime_date (currently 'January 2027 (announced; regulations awaited)': the GOV.UK Prime Minister's Office announcement of 9 August 2026 gives January 2027, and the regulations and final guidance are not yet published). Do not hard-code the date and do not state it as final. Re-check on GOV.UK when the regulations appear and before publishing."},
+          {"id": "R8", "if": "eq(t11_q6,true) && has(t11_q1,'individuals') && any(t11_q3,['online','phone_email','social','customer_site'])", "list": "must", "code": "bespoke_goods_wording", "text": "Bespoke-goods exception wording in your pre-contract information (the 14-day right to cancel often does not apply to personalised goods; check)", "guide": "11.6", "effort": "medium", "output_code": "distance_subscriptions", "note": "Split from the old R8 on 2026-11-20: when the order is a distance or off-premises one, the wording is a must-have (it sits in the pre-contract information)."},
+          {"id": "R8b", "if": "eq(t11_q6,true) && has(t11_q1,'individuals')", "list": "strongly_recommended", "code": "design_approval", "text": "Clear customer approval of the design or specification before work starts", "guide": "11.3", "effort": "quick", "output_code": "quotes"},
+          {"id": "R8c", "if": "eq(t11_q8,'500_5k')", "list": "strongly_recommended", "code": "signed_work_order", "text": "A signed work order, or written acceptance of your quote, before work starts", "guide": "11.3", "effort": "quick", "output_code": "quotes", "replaced_by": "R9 or R10 when t11_q8 is higher (the bands do not overlap, so this only matters if the user is shown two bands)", "note": "New rule added to the guide on 2026-11-20 (examples 1 and 3 already recommended it; no rule produced it)."},
+          {"id": "R9", "if": "in(t11_q8,['5k_50k','gt50k'])", "list": "strongly_recommended", "code": "signed_contract", "text": "A signed written contract; solicitor review of terms", "guide": "11.5, 11.8", "effort": "medium to specialist", "output_code": "business_terms", "replaced_by": "R10 when both match"},
+          {"id": "R10", "if": "eq(t11_q8,'gt50k') || eq(t11_q9,true)", "list": "strongly_recommended", "code": "bespoke_contract", "text": "Bespoke contract drafted or reviewed by a solicitor; liability limits aligned with insurance", "guide": "Guide 7", "effort": "specialist", "output_code": "business_terms"},
+          {"id": "R11", "if": "eq(t11_q9,true)", "list": "strongly_recommended", "code": "scope_change_acceptance_liability", "text": "Clear scope, change-control, acceptance and liability clauses; disclaimers and professional indemnity alignment", "guide": "11.5, 7.4", "effort": "specialist", "output_code": "business_terms"},
+          {"id": "R12", "if": "eq(t11_q10,true)", "list": "strongly_recommended", "code": "subcontractor_agreements", "text": "Subcontractor agreements and clarity on who is liable to the customer", "guide": "11.5", "effort": "medium", "output_code": "business_terms"},
+          {"id": "R13", "if": "in(t11_q11,['yes','not_sure'])", "list": "must", "code": "regulator_terms_check", "text": "Check regulator or trade body customer terms and redress schemes before finalising your own terms", "guide": "5.7", "effort": "medium"},
+          {"id": "R14", "if": "eq(t11_q12,true)", "list": "must", "code": "privacy_notice", "text": "Privacy notice and lawful basis; reference it in your terms", "guide": "12", "effort": "medium"},
+          {"id": "R_always_complaints", "if": "true", "list": "must", "code": "complaints_process", "text": "A complaints process and refund approach", "guide": "11.7", "effort": "quick"},
+          {"id": "R_always_pack", "if": "true", "list": "must", "code": "paperwork_pack", "text": "A paperwork pack and records routine", "guide": "11.8", "effort": "medium"},
+          {"id": "R_always_review", "if": "true", "list": "strongly_recommended", "code": "annual_review_date", "text": "An annual review date", "effort": "quick"},
+          {"id": "R15", "if": "has(t11_q2,'goods') && has(t11_q1,'individuals')", "list": "strongly_recommended", "code": "returns_faulty_goods", "text": "Returns and faulty-goods procedure that follows the 30-day right to reject and repair or replace rules", "guide": "11.4", "effort": "medium", "output_code": "consumer_terms"}
+        ],
+        "dedupe": "If an item is triggered by more than one rule, show it once, in the highest list it reaches (guide wording 2026-11-20). Where the same code or a stronger replacement appears more than once (R9 and R10; R8c and R9 or R10; R3b and R_always_complaints), show it once, in the stronger list. R8 and R8b are different items (wording versus approval) and both show."
+      },
+      "consider_later_rules": "The guide has no rules for this list; its example is 'A formal annual review when you reach 10 customers'. Proposed: leave empty unless a rule is added.",
+      "suggested_build_order": ["quotes", "terms", "process"],
+      "outputs": {
+        "paperwork_list": "the set of output_code values on matched rules: quotes, consumer_terms, business_terms, distance_subscriptions",
+        "paperwork_items": "all matched items with list, text, guide and effort tag"
+      },
+      "output_values": {"paperwork_list": ["quotes", "consumer_terms", "business_terms", "distance_subscriptions"]},
+      "feeds": "11.3 if quotes; 11.4 if consumer_terms; 11.5 if business_terms; 11.6 if distance_subscriptions. 11.7 and 11.8 always.",
+      "always_show": "Terms are legal documents. For high-value or high-risk work, have them reviewed by a solicitor.",
+      "effort_tags": {"Signed work order": "Quick"},
+      "warnings_always": [
+        "A consumer cannot be made to give up their statutory rights; clauses that try to are not binding.",
+        "Do not copy another business's terms; they may infringe copyright and will not match what you do.",
+        "Terms only bind a customer if they had a fair chance to see them before agreeing (for example a link at checkout, not buried after payment).",
+        "If you advertise prices, include any compulsory fees upfront; hidden extras can breach the new unfair-practices rules.",
+        "Your terms must match your insurance cover and, if you are a regulated business, your regulator's rules."
+      ],
+      "outcome_screen": ["Must have list with why and links", "Strongly recommended list", "Consider later list", "A suggested build order (quotes first, then terms, then process)", "Buttons: Show me how to do each / Add to my manual"],
+      "worked_examples": [
+        {"name": "Gardener serving local households", "answers": {"t11_q1": ["individuals"], "t11_q2": ["services"], "t11_q3": ["customer_site", "phone_email"], "t11_q4": "yes", "t11_q5": "yes", "t11_q6": false, "t11_q8": "500_5k", "t11_q12": true}, "expect": {"must": ["quote_template", "deposit_terms", "consumer_terms", "distance_cancellation", "privacy_notice", "complaints_process", "paperwork_pack"], "strongly_recommended": ["signed_work_order", "annual_review_date"], "paperwork_list": ["quotes", "consumer_terms", "distance_subscriptions"], "note": "Guide aligned 2026-11-20: the signed work order now comes from the new 500_5k rule; Q12 added."}},
+        {"name": "Online shop selling personalised mugs", "answers": {"t11_q1": ["individuals"], "t11_q2": ["goods"], "t11_q3": ["online"], "t11_q6": true, "t11_q12": true}, "expect": {"must": ["consumer_terms", "distance_cancellation", "bespoke_goods_wording", "privacy_notice", "complaints_process", "paperwork_pack"], "strongly_recommended": ["design_approval", "returns_faulty_goods", "annual_review_date"], "note": "Guide aligned 2026-11-20: bespoke-goods wording is a must-have in the pre-contract information for distance orders; design approval is strongly recommended."}},
+        {"name": "Freelance web designer, £3,000 projects", "answers": {"t11_q1": ["businesses"], "t11_q2": ["services", "digital"], "t11_q3": ["phone_email"], "t11_q4": "yes", "t11_q5": "yes", "t11_q8": "500_5k", "t11_q9": false, "t11_q12": true}, "expect": {"must": ["quote_template", "deposit_terms", "business_terms", "privacy_notice", "complaints_process", "paperwork_pack"], "strongly_recommended": ["signed_work_order", "annual_review_date"], "note": "The digital-content waiver rule does not fire (needs online ordering and consumers). The fuller scope, change-control and liability clauses are a Q9 = yes item; 11.5 shows how to include them anyway."}},
+        {"name": "Gym with monthly memberships", "answers": {"t11_q1": ["individuals"], "t11_q2": ["services"], "t11_q3": ["premises", "online"], "t11_q7": true, "t11_q8": "lt500", "t11_q12": true}, "expect": {"must": ["consumer_terms", "distance_cancellation", "subscription_terms", "privacy_notice", "complaints_process", "paperwork_pack"], "strongly_recommended": ["annual_review_date"], "note": "Clear price and renewal communications are part of the subscription_terms item, not a separate strongly recommended item. The subscription_terms text shows the regime date from the registry, which now reads as announced with the regulations awaited."}},
+        {"name": "Consultancy, £80,000 projects", "answers": {"t11_q1": ["businesses"], "t11_q2": ["services"], "t11_q8": "gt50k", "t11_q9": true, "t11_q10": true}, "expect": {"must": ["business_terms", "complaints_process", "paperwork_pack"], "strongly_recommended": ["bespoke_contract", "scope_change_acceptance_liability", "subcontractor_agreements", "annual_review_date"], "note": "The guide's example lists a signed written contract and a bespoke contract; the engine shows the bespoke contract once (it replaces R9). The build should show it prominently for work of this size even though the rules place it in 'strongly recommended'."}}
+      ],
+      "build_notes": [
+        "The examples now follow the rules (guide aligned 2026-11-20); the earlier mismatches were fixed by adding the 500_5k rule, splitting the bespoke-goods rule and rewording examples.",
+        "R3b duplicates the always-on complaints item; they are de-duplicated.",
+        "Scotland and Northern Ireland differences were not researched in the guide.",
+        "R7's text uses the placeholder {{subscription_regime_date}}, filled from the facts registry (05). The registry value is 'January 2027 (announced; regulations awaited)' and guide 11.6 and the Guide 11 hub say the same (announced for January 2027, regulations awaited).",
+        "Prototype replay (2026-11-20): all five examples reproduce. R8c and R9 use a prose replaced_by; the prototype reads the leading rule id. A machine field (replaced_by_rule) is proposed in prototype/slice-1-findings.md."
+      ]
+    },
+
+    "12.2": {
+      "id": "12.2",
+      "title": "Legal and compliance: help me decide",
+      "guide_file": "guides/12-legal-and-compliance/02-legal-and-compliance-help-me-decide.md",
+      "source_as_at": "2026-11-12",
+      "style": "additive rules build three lists (applies, probably applies / check, not likely yet) with effort tags",
+      "questions": [
+        {"id": "t12_q1", "text": "Will you hold personal data? (customer names and contact details, payment details, photos, CCTV, staff records)", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]], "prefill": "holds_personal_data ? 'yes' : 'no'"},
+        {"id": "t12_q2", "text": "Will you send marketing emails, texts or calls, or run a website with cookies or analytics?", "type": "bool", "prefill": "marketing_messages"},
+        {"id": "t12_q3", "text": "Will you employ anyone?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["family", "Only family"], ["not_sure", "Not sure"]], "prefill": "has_employees ? 'yes' : (eq(employ,'none') ? 'no' : (eq(employ,'not_sure') ? 'not_sure' : null))"},
+        {"id": "t12_q4", "text": "Will customers, visitors or the public be on premises or sites you control, or will your work affect people on others' premises?", "type": "bool", "prefill": "site_visitors || has(places,'customer_sites')"},
+        {"id": "t12_q5", "text": "Do you use premises (including your home with visitors), vehicles, machinery, chemicals, heights, heat, or work with food, children or care?", "type": "bool", "prefill": "premises_based || vehicle || equipment_significant || any(sectors,['food_drink','childcare_education','health_care_beauty'])"},
+        {"id": "t12_q6", "text": "Do you have, or will you have, a business name, logo, product names, website content, photographs, designs, software or inventions you care about?", "type": "bool", "prefill": "!eq(trademark_interest,'no') ? true : null"},
+        {"id": "t12_q7", "text": "Will freelancers, agencies or staff create any of that for you?", "type": "bool", "prefill": "any(helpers,['freelancers','contractors','agency']) || has_employees"},
+        {"id": "t12_q8", "text": "Do you make, import or sell physical goods?", "type": "bool", "prefill": "sells_physical", "prefill_mode": "auto"},
+        {"id": "t12_q9", "text": "Do your goods fall in a regulated category? (cosmetics, toys, electricals, food contact, textiles, children's products, batteries, gas appliances, furniture)", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]], "prefill": "any(regulated_goods,['cosmetics','electrical','toys','chemicals']) ? 'yes' : null"},
+        {"id": "t12_q10", "text": "Do you advertise, run a website or use social media for the business?", "type": "bool", "prefill": "advertises_reviews || has_website"},
+        {"id": "t12_q11", "text": "Will you display customer reviews or testimonials, or use influencers or affiliates?", "type": "bool", "prefill": "advertises_reviews"},
+        {"id": "t12_q12", "text": "Which nation(s) will you trade in?", "type": "multi", "options": [["eng", "England"], ["sco", "Scotland"], ["wal", "Wales"], ["ni", "Northern Ireland"]], "prefill": "nation", "prefill_mode": "auto", "build_note": "The guide shows 'More than one' as an answer; the multi-select replaces it."}
+      ],
+      "rules": {
+        "type": "additive",
+        "lists": ["applies", "check", "not_likely_yet"],
+        "items": [
+          {"id": "R1", "if": "in(t12_q1,['yes','not_sure'])", "list": "applies", "code": "data_protection", "text": "UK GDPR duties: record what you hold, privacy notice, security, rights requests, breach plan", "guide": "12.3", "effort": "medium", "output_code": "data_protection", "also": {"list": "check", "text": "Whether the ICO data protection fee applies", "guide": "12.3", "effort": "quick"}},
+          {"id": "R2", "if": "eq(t12_q2,true)", "list": "applies", "code": "pecr", "text": "PECR marketing consent and cookie rules, with higher penalties since the Data (Use and Access) Act 2025", "guide": "12.3, 12.7", "effort": "medium", "output_code": "data_protection, advertising_website", "verify": true},
+          {"id": "R3", "if": "in(t12_q3,['yes','not_sure'])", "list": "applies", "code": "health_safety_employer", "text": "Health and safety duties to employees, a written policy and recorded risk assessments if five or more employees, consultation, first aid, fire safety, accident reporting; also employer's liability insurance", "guide": "12.4, 7.3", "effort": "medium", "output_code": "health_safety"},
+          {"id": "R4", "if": "eq(t12_q3,'no')", "list": "check", "code": "health_safety_short", "text": "You still must not put others at risk if your work affects them", "guide": "12.4 (short route)", "effort": "quick", "output_code": "health_safety"},
+          {"id": "R5", "if": "eq(t12_q4,true)", "list": "applies", "code": "health_safety_public", "text": "Risk assessment for non-employees, fire safety order duties for non-domestic premises, public safety", "guide": "12.4", "effort": "quick to medium", "output_code": "health_safety"},
+          {"id": "R6", "if": "eq(t12_q5,true)", "list": "applies", "code": "health_safety_fuller", "text": "A fuller risk assessment (and COSHH, work at height, vehicles, etc. as relevant); check sector regulator rules", "guide": "12.4, 5.7", "effort": "medium", "output_code": "health_safety"},
+          {"id": "R7", "if": "eq(t12_q6,true)", "list": "applies", "code": "ip_protection", "text": "IP protection steps: copyright ownership, trade mark search and registration decision, domain and social handles, design protection decision", "guide": "12.5", "effort": "medium (specialist help optional)", "output_code": "intellectual_property"},
+          {"id": "R8", "if": "eq(t12_q7,true)", "list": "applies", "code": "ip_assignment", "text": "Get written IP assignments or licences from freelancers, agencies and staff", "guide": "12.5", "effort": "quick (use a solicitor-drafted template)", "output_code": "intellectual_property"},
+          {"id": "R9", "if": "eq(t12_q8,true)", "list": "applies", "code": "product_safety", "text": "Product safety duty, correct marking and labelling, traceability, recalls, and consumer law", "guide": "12.6, 11", "effort": "medium to specialist", "output_code": "product_safety"},
+          {"id": "R10", "if": "in(t12_q9,['yes','not_sure'])", "list": "applies", "code": "product_sector_rules", "text": "Sector-specific product rules (for example cosmetics, toys, electricals, textiles); consider UKCA or CE marking and a UK responsible person; check Trading Standards or OPSS guidance", "guide": "12.6", "effort": "medium to specialist", "output_code": "product_safety", "verify": true},
+          {"id": "R11", "if": "eq(t12_q10,true)", "list": "applies", "code": "advertising_website", "text": "Advertising rules (CAP Code), truthful claims, required website information, accessibility good practice", "guide": "12.7", "effort": "quick to medium", "output_code": "advertising_website"},
+          {"id": "R12", "if": "eq(t12_q11,true)", "list": "applies", "code": "reviews_endorsements", "text": "Rules on genuine reviews, endorsements and influencer disclosure, with CMA enforcement powers", "guide": "12.7, 11.4", "effort": "quick", "output_code": "advertising_website"},
+          {"id": "R13", "if": "any(t12_q12,['sco','ni'])", "list": "check", "code": "nation_differences", "text": "Different fire law, health and safety regulator (Northern Ireland), product regimes (Northern Ireland follows different goods rules); IP is UK-wide", "guide": "12.4, 12.6", "effort": "quick"},
+          {"id": "R_always", "if": "true", "list": "applies", "code": "compliance_register", "text": "A compliance register and yearly review", "guide": "12.8", "effort": "quick"}
+        ]
+      },
+      "not_likely_yet": {
+        "note": "The guide has no rules for this list: it is the set of areas whose rule did not fire, each shown with the trigger that would change it. The build derives it.",
+        "candidates": [
+          {"area": "data_protection", "shown_if": "eq(t12_q1,'no')", "trigger": "As soon as you hold names, emails, payment details or photos of people"},
+          {"area": "pecr", "shown_if": "eq(t12_q2,false)", "trigger": "When you start emailing or texting for marketing, or add cookies or analytics to a website"},
+          {"area": "health_safety_employer", "shown_if": "in(t12_q3,['no','family'])", "trigger": "Employer duties apply when you take on your first employee"},
+          {"area": "health_safety_public", "shown_if": "eq(t12_q4,false)", "trigger": "When customers, visitors or the public are on premises you control"},
+          {"area": "ip_protection", "shown_if": "eq(t12_q6,false)", "trigger": "When you create a name, logo, product, content or software you care about"},
+          {"area": "ip_assignment", "shown_if": "eq(t12_q7,false)", "trigger": "When a freelancer, agency or member of staff creates something for you"},
+          {"area": "product_safety", "shown_if": "eq(t12_q8,false)", "trigger": "When you start making, importing or selling physical goods"},
+          {"area": "advertising_website", "shown_if": "eq(t12_q10,false)", "trigger": "When you start advertising, or run a website or social accounts"},
+          {"area": "reviews_endorsements", "shown_if": "eq(t12_q11,false)", "trigger": "When you start showing reviews or using influencers or affiliates"}
+        ]
+      },
+      "effort_tags": {
+        "Privacy notice and data record": "Medium",
+        "ICO fee check and payment": "Quick",
+        "Cookie banner and marketing consent set-up": "Medium",
+        "Risk assessment (small, low risk)": "Quick to medium",
+        "Written policy and recorded assessments (five or more employees)": "Medium",
+        "Trade mark search and application": "Medium (specialist help optional)",
+        "IP assignment wording for freelancers": "Quick (use a solicitor-drafted template)",
+        "Product marking, testing and technical file": "Medium to specialist",
+        "Website legal information and policies": "Quick to medium"
+      },
+      "outputs": {
+        "compliance_areas": "the set of output_code values on matched rules (data_protection, health_safety, intellectual_property, product_safety, advertising_website)",
+        "compliance_items": "all matched items with list, text, guide and effort tag",
+        "compliance_not_yet": "derived list with triggers"
+      },
+      "output_values": {"compliance_areas": ["data_protection", "health_safety", "intellectual_property", "product_safety", "advertising_website"]},
+      "feeds": "12.3 if data_protection; 12.4 if health_safety; 12.5 if intellectual_property (05's overrides now list 12.5); 12.6 if product_safety; 12.7 if advertising_website. 12.8 always.",
+      "always_show": "This is a starting checklist. Confirm with the regulator or an adviser for anything high-risk.",
+      "warnings_always": [
+        "Data protection applies to sole traders and small businesses as well as large ones.",
+        "If you employ anyone, you almost certainly need employer's liability insurance (Guide 7.3) as well as health and safety compliance.",
+        "Do not rely on a freelancer's invoice to give you the copyright; get a written assignment.",
+        "Goods sold online to UK consumers must meet UK product safety rules wherever they were made.",
+        "Penalties for cookie and marketing breaches can reach 4% of worldwide turnover."
+      ],
+      "outcome_screen": ["Applies to you (with why and links)", "Probably applies, check (with what to check)", "Not likely yet (with the trigger)", "A suggested order and rough effort overview", "Buttons: Show me how to do each / Add to my manual"],
+      "worked_examples": [
+        {"name": "Freelance copywriter, home, email list and website", "answers": {"t12_q1": "yes", "t12_q2": true, "t12_q3": "no", "t12_q4": false, "t12_q6": true, "t12_q8": false, "t12_q10": true}, "expect": {"applies": ["data_protection", "pecr", "ip_protection", "advertising_website", "compliance_register"], "check": ["health_safety_short"], "output": ["data_protection", "health_safety", "intellectual_property", "advertising_website"], "note": "The guide's 'ergonomics and home-working safety (12.4 short route)' check is the R4 item."}},
+        {"name": "Cafe with three staff selling food", "answers": {"t12_q1": "yes", "t12_q3": "yes", "t12_q4": true, "t12_q5": true, "t12_q8": true, "t12_q10": true}, "expect": {"applies": ["data_protection", "health_safety_employer", "health_safety_public", "health_safety_fuller", "product_safety", "advertising_website", "compliance_register"], "note": "The guide also lists IP (name and logo) as applying; that needs t12_q6 = yes, which the example does not state."}},
+        {"name": "Online shop importing children's toys", "answers": {"t12_q1": "yes", "t12_q2": true, "t12_q8": true, "t12_q9": "yes", "t12_q10": true, "t12_q11": true}, "expect": {"applies": ["data_protection", "pecr", "product_safety", "product_sector_rules", "advertising_website", "reviews_endorsements", "compliance_register"], "note": "IP (brand, product images) needs t12_q6 = yes; not stated in the example."}},
+        {"name": "Plumbing sole trader with one employee and a van", "answers": {"t12_q1": "yes", "t12_q3": "yes", "t12_q4": true, "t12_q5": true, "t12_q8": false}, "expect": {"applies": ["data_protection", "health_safety_employer", "health_safety_public", "health_safety_fuller", "compliance_register"], "note": "The guide also lists IP basics and advertising rules (needs t12_q6 and t12_q10) and a check on gas registrations in Guide 5.7 (R6 points to 5.7)."}},
+        {"name": "Software start-up with two contractors", "answers": {"t12_q1": "yes", "t12_q2": true, "t12_q6": true, "t12_q7": true}, "expect": {"applies": ["data_protection", "pecr", "ip_protection", "ip_assignment", "compliance_register"], "note": "The guide also lists advertising rules (needs t12_q10) and processor contracts, which no rule produces."}}
+      ],
+      "build_notes": [
+        "Several guide examples list items that need answers the example does not state (IP, advertising). They are consistent with the rules once those answers are added.",
+        "Q3 = 'Only family' has no rule; proposed: treat as 'no' for R4 and flag that employer's liability and health and safety may still apply.",
+        "The 'Not likely yet' list is derived (see not_likely_yet)."
+      ]
+    }
+  }
+}

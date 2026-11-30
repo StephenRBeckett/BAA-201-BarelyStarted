@@ -1,0 +1,790 @@
+{
+  "version": "0.3",
+  "as_at": "2026-11-21",
+  "updated": "2026-11-21 (v0.3: 2.2 rules L1 and X1 and worked example 6 now test the yes/no question t2_q8 (more than one owner) against true, not the text 'yes'; with the strict comparison the engine uses, the old tests could never match a true answer. v0.2: 6.5 tie-break and example 4 aligned with the fixed guide; other tools unchanged)",
+  "schema": "07-tools-00-schema.md",
+  "tools_in_file": ["1.2","2.2","4.3","5.2","6.5"],
+  "tools": {
+    "1.2": {
+      "id": "1.2",
+      "title": "Idea and viability: help me decide",
+      "guide_file": "guides/01-idea-and-viability/02-idea-help-me-decide.md",
+      "source_as_at": "2026-11-12",
+      "style": "scored: 10 questions, 0/2/4 each, total out of 40, verdict bands, two caps, warnings",
+      "questions": [
+        {
+          "id": "t1_q1",
+          "area": "customers",
+          "text": "Customer clarity: can you describe your ideal customer specifically (who, where, what problem)?",
+          "type": "single",
+          "ns": false,
+          "options": [["0","\"Everyone\", or not sure"],["2","A rough idea"],["4","A specific profile, based on conversations"]],
+          "fix_with": ["1.3"]
+        },
+        {
+          "id": "t1_q2",
+          "area": "customers",
+          "text": "Customer conversations: how many potential customers (not friends or family) have you spoken to about their problem?",
+          "type": "single",
+          "ns": false,
+          "options": [["0","None"],["2","1 to 9"],["4","10 or more"]],
+          "fix_with": ["1.3"]
+        },
+        {
+          "id": "t1_q3",
+          "area": "customers",
+          "text": "Evidence of demand: what proof is there that people want this?",
+          "type": "single",
+          "ns": false,
+          "options": [["0","None"],["2","Survey answers, interest, or competitors are busy"],["4","Strangers have paid, pre-ordered or committed"]],
+          "fix_with": ["1.3","1.6"]
+        },
+        {
+          "id": "t1_q4",
+          "area": "customers",
+          "text": "Market size and reach: are there enough buyers you can actually reach?",
+          "type": "single",
+          "ns": false,
+          "options": [["0","Not sure"],["2","Probably, not measured"],["4","Estimated from data and I know how to reach them"]],
+          "fix_with": ["1.3"]
+        },
+        {
+          "id": "t1_q5",
+          "area": "competitors",
+          "text": "Competitor knowledge: do you know who your direct and indirect competitors are and what they charge?",
+          "type": "single",
+          "ns": false,
+          "options": [["0","No"],["2","Some"],["4","Mapped at least 5, with prices and weaknesses"]],
+          "fix_with": ["1.4"]
+        },
+        {"id":"t1_q6","area":"competitors","text":"Difference (USP): can you say in one sentence why customers would choose you?","type":"single","ns":false,"options":[["0","No"],["2","Vague"],["4","Clear, specific and customers agree"]],"fix_with":["1.4"]},
+        {
+          "id": "t1_q7",
+          "area": "pricing",
+          "text": "Pricing: do you know what you will charge, and have you checked customers will pay it?",
+          "type": "single",
+          "ns": false,
+          "options": [["0","No"],["2","Rough price, untested"],["4","Priced from costs and market, and tested"]],
+          "fix_with": ["1.5"]
+        },
+        {"id":"t1_q8","area":"pricing","text":"Profit per sale: do you know your cost per sale and the margin?","type":"single","ns":false,"options":[["0","No"],["2","Rough idea"],["4","Calculated, with a margin that works"]],"fix_with":["1.5"]},
+        {
+          "id": "t1_q9",
+          "area": "test",
+          "text": "Staying power: can you cover living costs and losses for at least 6 months without profit?",
+          "type": "single",
+          "ns": false,
+          "options": [["0","No"],["2","3 to 6 months"],["4","More than 6 months, or I have other income"]],
+          "fix_with": ["1.6","2.4"],
+          "prefill": "eq(income,'side') ? '4' : null",
+          "prefill_mode": "suggest"
+        },
+        {"id":"t1_q10","area":"test","text":"Your fit: do you have the skills, time and commitment, and have you tried the work?","type":"single","ns":false,"options":[["0","Not really"],["2","Mostly"],["4","Yes, with experience or a trial"]],"fix_with":["1.6"]},
+        {
+          "id": "t1_spend",
+          "text": "Do you plan to spend more than you can afford to lose (for example a lease, stock, borrowing)?",
+          "type": "bool",
+          "ns": false,
+          "show": "eq(t1_q3,'0')",
+          "supplementary": true,
+          "help": "Not one of the ten scored questions. The guide's first cap needs this fact, so the engine asks it only when evidence of demand scores 0."
+        }
+      ],
+      "not_sure_rule": "\"Not sure\" scores 0. Every scored question has only the three listed options (no separate Not sure option), so unsure is stored as the 0 answer.",
+      "scoring": {"each_question":"points = the option value (0, 2 or 4)","total":"sum of t1_q1 to t1_q10, maximum 40"},
+      "verdict_bands": [
+        {"min":30,"max":40,"verdict":"ready_to_plan","label":"Ready to plan","next":"Go to Guide 2 (Business planning). Keep testing the lowest areas."},
+        {"min":18,"max":29,"verdict":"test_further","label":"Test further","next":"Work on every question scoring 0 or 2. Run a cheap test (1.6) before spending significant money."},
+        {"min":0,"max":17,"verdict":"rethink","label":"Rethink","next":"Do 1.3 and 1.4 first. Consider changing the customer, offer or price. Do not borrow or sign leases yet."}
+      ],
+      "overrides": [
+        {"id":"O1","if":"eq(t1_q3,'0') && t1_spend","effect":"cap_verdict","cap":"test_further","note":"Verdict is capped at Test further, whatever the total."},
+        {"id":"O2","if":"eq(t1_q8,'0') && eq(t1_q7,'0')","effect":"cap_verdict","cap":"rethink","note":"Verdict is capped at Rethink until price and costs are worked out."},
+        {"id":"O3","if":"eq(t1_q9,'0')","effect":"warn","text":"You may not be able to survive the early months. Consider starting part-time or building savings first."},
+        {"id":"O4","if":"eq(t1_q2,'0')","effect":"warn","text":"Talk to potential customers before building anything."}
+      ],
+      "cap_order": "rethink < test_further < ready_to_plan. A cap lowers the verdict to the cap if it is higher; it never raises it.",
+      "outputs": {
+        "viability_score": "total (0 to 40)",
+        "viability_verdict": "ready_to_plan | test_further | rethink, after caps",
+        "weakest_areas": "the three questions with the lowest scores, ties broken by question order; each carries its area and fix_with guides",
+        "gaps_1": "set of areas (customers, competitors, pricing, test) that contain any question scoring 0 or 2 (proposed; gaps_1 is declared in 01 but the guide does not say how it is filled)"
+      },
+      "output_values": {"viability_verdict":["ready_to_plan","test_further","rethink"]},
+      "feeds": "ready_to_plan leads to Guide 2. test_further and rethink add 1.3 to 1.6 even if route_1 was A. weakest areas become the 7-day action list.",
+      "action_list_examples": ["Book five customer conversations","List five competitors and prices"],
+      "warnings_always": [
+        "Friends and family are not evidence of demand. Strangers paying is.",
+        "A high score on enthusiasm but a low score on customers and profit is the most common pattern in failed start-ups.",
+        "Avoid committing to leases, stock, long contracts or borrowing before you have real evidence.",
+        "Check whether your idea needs licences, insurance or permissions early (Guides 5 and 7), as they can change the costs."
+      ],
+      "outcome_screen": ["Score and verdict","A bar for each question (red 0, amber 2, green 4)","Three weakest areas with links to the fixes","A suggested 7-day action list","Buttons: Show me how to do each / Add to my manual"],
+      "worked_examples": [
+        {"name":"Mobile dog groomer","answers":{"t1_q1":"4","t1_q2":"4","t1_q3":"4","t1_q4":"2","t1_q5":"4","t1_q6":"2","t1_q7":"2","t1_q8":"2","t1_q9":"2","t1_q10":"4"},"expect":{"viability_score":30,"viability_verdict":"ready_to_plan"}},
+        {"name":"Eco homeware online shop idea","answers":{"t1_q1":"2","t1_q2":"0","t1_q3":"0","t1_q4":"0","t1_q5":"2","t1_q6":"2","t1_q7":"0","t1_q8":"0","t1_q9":"2","t1_q10":"2"},"expect":{"viability_score":10,"viability_verdict":"rethink","warnings":["O4"]}},
+        {"name":"Freelance bookkeeper","answers":{"t1_q1":"2","t1_q2":"2","t1_q3":"2","t1_q4":"2","t1_q5":"2","t1_q6":"2","t1_q7":"2","t1_q8":"2","t1_q9":"4","t1_q10":"4"},"expect":{"viability_score":24,"viability_verdict":"test_further"}},
+        {
+          "name": "Cafe with a lease and no evidence beyond friends",
+          "answers": {"t1_q1":"4","t1_q2":"2","t1_q3":"0","t1_spend":true,"t1_q4":"4","t1_q5":"4","t1_q6":"4","t1_q7":"4","t1_q8":"4","t1_q9":"4","t1_q10":"4"},
+          "expect": {"viability_score":34,"viability_verdict":"test_further","note":"Guide gives no totals for this example; the answers shown are invented to reach the cap. Raw band would be ready_to_plan; the cap lowers it."}
+        }
+      ],
+      "build_notes": [
+        "The guide's example 4 gives no scores. The answers above are invented for the test; the cap logic is what is being tested.",
+        "The guide does not say how ties for 'three weakest' are broken. Proposed: lowest score first, then question order.",
+        "Prefill: only t1_q9 has a weak prefill (a side income suggests staying power). Everything else is a judgement the user must give."
+      ]
+    },
+    "2.2": {
+      "id": "2.2",
+      "title": "Business planning: help me decide",
+      "guide_file": "guides/02-business-planning/02-business-planning-help-me-decide.md",
+      "source_as_at": "2026-11-12",
+      "style": "raise_to: start at One-page, rules only raise the level; extra sections; reviewer",
+      "questions": [
+        {
+          "id": "t2_q1",
+          "text": "Who is the plan for?",
+          "type": "multi",
+          "options": [["me","Only me"],["partner","Partner or co-owner"],["lender","A bank or lender"],["grant","A grant body"],["investor","An investor"],["landlord_supplier","A landlord or supplier"]],
+          "prefill": "eq(owners,'multi') ? ['partner'] : null",
+          "build_note": "The guide shows these as alternatives; treated as multi so a plan can be for more than one reader. 'Only me' excludes the others."
+        },
+        {
+          "id": "t2_q2",
+          "text": "How much money will you need to start and run until you are profitable?",
+          "type": "band",
+          "options": [["lt5k","Under £5,000"],["5k_25k","£5,000 to £25,000"],["25k_100k","£25,000 to £100,000"],["gt100k","Over £100,000"],["not_sure","Not sure"]],
+          "prefill": "start_cost",
+          "prefill_mode": "auto"
+        },
+        {"id":"t2_q3","text":"Do you need premises, a lease or significant equipment?","type":"bool","prefill":"premises_based || equipment_significant"},
+        {"id":"t2_q4","text":"Will you employ staff in the first year?","type":"single","options":[["yes","Yes"],["no","No"],["not_sure","Not sure"]],"prefill":"has_employees ? 'yes' : (eq(employ,'none') ? 'no' : 'not_sure')"},
+        {
+          "id": "t2_q5",
+          "text": "Is it a regulated or licensed activity (food, alcohol, care, childcare, finance, construction, etc.)?",
+          "type": "single",
+          "options": [["yes","Yes"],["no","No"],["not_sure","Not sure"]],
+          "prefill": "is_regulated ? 'yes' : (has(sectors,'none') ? 'no' : 'not_sure')"
+        },
+        {"id":"t2_q6","text":"Is this your main source of income?","type":"single","ns":false,"options":[["yes","Yes"],["no","No (side business)"]],"prefill":"eq(income,'main') ? 'yes' : 'no'","prefill_mode":"auto"},
+        {"id":"t2_q7","text":"Have you tested demand and pricing (Guide 1)?","type":"single","options":[["yes","Yes, with evidence"],["partly","Partly"],["no","No"]],"prefill":"viability_verdict (ready_to_plan = yes; test_further = partly; rethink = no)"},
+        {"id":"t2_q8","text":"Do you have more than one owner?","type":"bool","prefill":"multi_owner","prefill_mode":"auto"},
+        {
+          "id": "t2_q9",
+          "text": "Will you hold or ship stock, or import or export goods?",
+          "type": "single",
+          "options": [["no","No"],["stock","Hold or ship stock in the UK"],["trade","Import or export"]],
+          "prefill": "trades_goods_abroad ? 'trade' : (has_stock ? 'stock' : 'no')"
+        },
+        {
+          "id": "t2_q10",
+          "text": "Are you buying an existing business or taking a franchise?",
+          "type": "single",
+          "options": [["no","No"],["franchise","Franchise"],["buying","Buying a business"]],
+          "prefill": "franchise ? 'franchise' : (eq(start_route,'buy_business') ? 'buying' : 'no')",
+          "build_note": "franchise_resale (buying a franchise from another franchisee) counts as 'franchise'."
+        },
+        {"id":"t2_q11","text":"Will you sell mainly online (own shop or marketplaces)?","type":"bool","prefill":"!in(online_sales,['none'])"}
+      ],
+      "levels": ["one_page","lean","full"],
+      "start_level": "one_page",
+      "rules": [
+        {"id":"L1","if":"eq(t2_q2,'5k_25k') || eq(t2_q6,'yes') || eq(t2_q4,'yes') || eq(t2_q8,true) || any(t2_q1,['partner','grant','landlord_supplier'])","raise_to":"lean"},
+        {"id":"L2","if":"has(t2_q1,'lender')","raise_to":"lean"},
+        {"id":"L3","if":"has(t2_q1,'lender') && in(t2_q2,['25k_100k','gt100k'])","raise_to":"full"},
+        {"id":"L4","if":"has(t2_q1,'investor')","raise_to":"full"},
+        {"id":"L5","if":"in(t2_q2,['25k_100k','gt100k'])","raise_to":"full"},
+        {"id":"L6","if":"eq(t2_q3,true) && in(t2_q2,['5k_25k','25k_100k','gt100k'])","raise_to":"full","why":"Lease, fit-out and equipment commitments carry high risk."},
+        {"id":"L7","if":"eq(t2_q5,'yes')","raise_to":"lean","adds_section":"licensing_compliance"},
+        {"id":"L8","if":"eq(t2_q9,'trade')","raise_to":"lean","adds_section":"trade"},
+        {"id":"L9","if":"eq(t2_q9,'stock') && in(t2_q2,['5k_25k','25k_100k','gt100k'])","raise_to":"lean","adds_section":"stock_cash"},
+        {"id":"L10","if":"in(t2_q10,['franchise','buying'])","raise_to":"lean","must_include":"Guide 23.4 numbers checks"},
+        {"id":"L11","if":"in(t2_q10,['franchise','buying']) && (in(t2_q2,['25k_100k','gt100k']) || has(t2_q1,'lender'))","raise_to":"full"},
+        {"id":"P1","if":"eq(t2_q7,'no')","effect":"plan_provisional","note":"Do Guide 1.3 to 1.6 before writing; plan type is provisional."},
+        {"id":"P2","if":"eq(t2_q7,'partly')","effect":"mark_unproven_assumptions","note":"Write the plan but mark unproven assumptions clearly."}
+      ],
+      "not_sure_rule": "The guide gives no rule for Q2 = Not sure or for Q4/Q5 = Not sure. Proposed (a build decision to confirm): treat Q2 = Not sure as 5k_25k (so at least Lean) and Q4/Q5 = Not sure as Yes for adding the section.",
+      "extra_sections": [
+        {"id":"X1","if":"eq(t2_q8,true) || has(t2_q1,'partner')","section":"owners","text":"Roles, ownership and how decisions and exits will be handled","refs":["20.4","20.6","20.8"]},
+        {"id":"X2","if":"eq(t2_q4,'yes')","section":"staffing","text":"Staffing plan and costs","refs":["16.2","16.5","4.5"]},
+        {"id":"X3","if":"eq(t2_q3,true)","section":"premises","text":"Premises, lease terms, rates and fit-out costs","refs":["17.3","17.4","17.5","17.6","5.6"]},
+        {"id":"X4","if":"eq(t2_q5,'yes')","section":"licensing_compliance","text":"Licences, approvals and timelines","refs":["5","19"]},
+        {"id":"X5","if":"eq(t2_q9,'stock')","section":"stock_cash","text":"Suppliers, landed cost, storage and stock control","refs":["18.3","18.4","18.5","18.6"]},
+        {"id":"X6","if":"eq(t2_q9,'trade')","section":"trade","text":"Registrations, duty and import VAT, and landed cost","refs":["21.3","21.4","21.5"]},
+        {"id":"X7","if":"in(t2_q10,['franchise','buying'])","section":"valuation_due_diligence","text":"Valuation, due diligence and the funding structure","refs":["23.4","23.5","23.6","23.7"]},
+        {"id":"X8","if":"eq(t2_q11,true)","section":"online","text":"Online shop or marketplace route, fees, delivery and returns","refs":["15.2","15.3","15.4","15.5","15.6"]},
+        {"id":"X9","if":"has(places,'home')","section":"home","text":"Permissions, insurance and home costs","refs":["22"],"note":"Reads the main answer 'places'; there is no tool question for this."},
+        {"id":"X10","if":"any(t2_q1,['lender','investor','grant'])","section":"funder_detail","text":"Detailed financial forecasts, security or equity terms, use of funds, management experience","refs":["6.4","6.6","6.7"]},
+        {"id":"X11","if":"eq(t2_q6,'yes')","section":"survival_budget","text":"A personal survival budget","refs":["2.4"]}
+      ],
+      "reviewers": {
+        "one_page": "A friend who will be honest, or a local adviser",
+        "lean": "A mentor, adviser or someone in your sector",
+        "full": "An accountant and a mentor or adviser; legal advice for equity or lease terms (and for a franchise agreement or purchase contract, Guides 23.5 and 23.6)"
+      },
+      "outputs": {"plan_format":"one_page | lean | full (highest level reached)","plan_extra_sections":"section ids from extra_sections whose condition matched","plan_reviewer":"reviewers[plan_format]","plan_provisional":"true when P1 matched (proposed variable)"},
+      "feeds": "plan_format sets the depth of 2.3; extra sections point to Guides 16, 17, 18, 19, 20, 21, 15, 22, 23, 24.",
+      "warnings_always": [
+        "A plan built on untested assumptions is a hypothesis, not a plan. Mark what is unproven.",
+        "If your plan only works with the best case, rework the numbers.",
+        "Do not sign leases, take on debt or buy major equipment before the plan has been checked.",
+        "Never put your home at risk without independent advice.",
+        "Lenders ask about your personal finances as well as the business's.",
+        "Do not sign a franchise agreement or a purchase contract until the numbers and legal checks are done (Guide 23)."
+      ],
+      "outcome_screen": ["Recommended plan type and why","Extra sections to add","Reviewer suggestions","Links to 2.3 (format) and 2.4 (numbers)","Buttons: Start my plan / Add to my manual"],
+      "worked_examples": [
+        {"name":"Weekend face-painter","answers":{"t2_q1":["me"],"t2_q2":"lt5k","t2_q6":"no"},"expect":{"plan_format":"one_page"}},
+        {"name":"Freelance web designer, main income","answers":{"t2_q2":"lt5k","t2_q6":"yes"},"expect":{"plan_format":"lean","sections_include":["survival_budget"]}},
+        {"name":"Start Up Loan applicant, mobile mechanic","answers":{"t2_q1":["lender"],"t2_q2":"5k_25k","t2_q4":"yes","t2_q6":"yes"},"expect":{"plan_format":"lean","sections_include":["staffing","funder_detail","survival_budget"]}},
+        {"name":"Cafe with lease, two owners","answers":{"t2_q2":"25k_100k","t2_q3":true,"t2_q5":"yes","t2_q8":true},"expect":{"plan_format":"full","sections_include":["owners","premises","licensing_compliance"],"reviewer":"full"}},
+        {"name":"Tech start-up seeking investors","answers":{"t2_q1":["investor"]},"expect":{"plan_format":"full","sections_include":["funder_detail"]}},
+        {
+          "name": "Online importer, spare room",
+          "answers": {"t2_q2":"5k_25k","t2_q6":"yes","t2_q9":"trade","t2_q11":true},
+          "expect": {"plan_format":"lean","sections_include":["trade","online","survival_budget"],"note":"X9 (home) comes from the main answer places, not a tool question."}
+        },
+        {"name":"Buying a cleaning business with a bank loan","answers":{"t2_q1":["lender"],"t2_q2":"25k_100k","t2_q10":"buying"},"expect":{"plan_format":"full","sections_include":["valuation_due_diligence","funder_detail"]}}
+      ],
+      "build_notes": [
+        "Worked example 3 in the guide adds 'Start Up Loans documents (plan, cash flow, survival budget)'; that is a note to the user, not a rule, so it is not coded.",
+        "Reading Q1 as multi-select is a build decision (the guide lists six audiences). If it must stay single, the first matching audience in the order shown should be used.",
+        "Not-sure handling for Q2, Q4 and Q5 is not in the guide (see not_sure_rule)."
+      ]
+    },
+    "4.3": {
+      "id": "4.3",
+      "title": "VAT: help me decide",
+      "guide_file": "guides/04-registration-and-tax/03-vat-help-me-decide.md",
+      "source_as_at": "2026-11-11",
+      "style": "hard rules (first match wins), then voluntary-registration scoring, then outcome screens and a monitoring routine",
+      "fact_refs": ["vat_threshold"],
+      "questions": [
+        {
+          "id": "t4_q1",
+          "text": "What was your VAT taxable turnover (sales, before VAT) in the last 12 months?",
+          "type": "single",
+          "options": [["not_trading","Not trading yet"],["lt50k","Under £50,000"],["50k_80k","£50,000 to £80,000"],["80k_90k","£80,000 to {{vat_threshold}}"],["gt90k","Over {{vat_threshold}}"]],
+          "fact_refs": ["vat_threshold"],
+          "build_note": "The band edges 80,000 and 90,000 are tied to the threshold. If vat_threshold changes, the top two bands and the hard rule must move with it."
+        },
+        {"id":"t4_q2","text":"Do you expect to exceed {{vat_threshold}} in the next 30 days alone (for example, a big contract)?","type":"single","options":[["yes","Yes"],["no","No"],["not_sure","Not sure"]],"fact_refs":["vat_threshold"]},
+        {
+          "id": "t4_q3",
+          "text": "What is your expected taxable turnover over the next 12 months?",
+          "type": "single",
+          "options": [["lt50k","Under £50,000"],["50k_90k","£50,000 to {{vat_threshold}}"],["gt90k","Over {{vat_threshold}}"]],
+          "fact_refs": ["vat_threshold"],
+          "prefill": "eq(vat_expectation,'over') ? 'gt90k' : (eq(vat_expectation,'near') ? '50k_90k' : null)",
+          "build_note": "'Well under' in E4 is not the same as under £50,000, so it is not prefilled."
+        },
+        {
+          "id": "t4_q4",
+          "text": "Are your sales mainly to...",
+          "type": "single",
+          "options": [["vat_businesses","VAT-registered businesses"],["public","The public (consumers)"],["mix","A mix"],["not_sure","Not sure"]],
+          "prefill": "eq(customers,['consumers']) ? 'public' : null",
+          "build_note": "'Businesses' in A7 does not tell us they are VAT-registered, so only the consumers-only case is prefilled."
+        },
+        {"id":"t4_q5","text":"Are your sales mainly...","type":"single","options":[["standard","Standard-rated (20%)"],["zero","Zero-rated"],["exempt","Exempt from VAT"],["not_sure","Not sure"]]},
+        {
+          "id": "t4_q6",
+          "text": "How much VAT will you pay on business costs in the first year (equipment, stock, software, vehicles, advertising)?",
+          "type": "single",
+          "options": [["little","Very little"],["some","Some"],["lot","A lot"]],
+          "prefill": "!eq(start_cost,'lt5k') && (equipment_significant || has_stock) ? 'lot' : null"
+        },
+        {"id":"t4_q7","text":"Would raising your prices by up to 20% put customers off?","type":"single","options":[["yes","Yes"],["no","No"],["not_sure","Not sure"]]},
+        {"id":"t4_q8","text":"Do you need to look established to win business customers?","type":"bool"},
+        {"id":"t4_q9","text":"Are you importing goods or selling to customers outside the UK?","type":"bool","prefill":"any(trade_abroad,['import','export','services_abroad'])","flag":"Guide 21"},
+        {
+          "id": "t4_q10",
+          "text": "Are you buying an existing business, or selling through an online marketplace?",
+          "type": "single",
+          "options": [["buying","Buying a business"],["marketplace","Marketplace"],["neither","Neither"]],
+          "prefill": "buying ? 'buying' : (in(online_sales,['marketplaces','both']) ? 'marketplace' : 'neither')",
+          "flag": "Guide 23.6 or 15.4"
+        }
+      ],
+      "hard_rules": {
+        "type": "first_match",
+        "rules": [
+          {
+            "id": "H1",
+            "if": "eq(t4_q5,'exempt')",
+            "result": "cannot_register",
+            "text": "Exempt-only businesses can't register for VAT. Explain partial exemption if some sales are taxable.",
+            "note": "The guide says 'and no taxable sales expected'. The tool has no question for that; the engine should ask a follow-up 'Will you also make some taxable sales?' and skip H1 if yes."
+          },
+          {"id":"H2","if":"eq(t4_q1,'gt90k')","result":"register_compulsory","warn":"You must register within 30 days of the end of the month you went over; late registration can lead to backdated VAT and penalties."},
+          {"id":"H3","if":"eq(t4_q2,'yes')","result":"register_compulsory","warn":"You must apply by the end of the 30-day period."},
+          {"id":"H4","if":"eq(t4_q2,'not_sure') && eq(t4_q1,'80k_90k')","result":"likely_compulsory_soon","text":"Likely compulsory soon. Ask them to check; route to the monitoring routine and recommend accountant advice."}
+        ]
+      },
+      "scoring": {
+        "applies_if": "no hard rule matched",
+        "toward": "register_voluntary",
+        "rows": [
+          {"if":"eq(t4_q4,'vat_businesses')","points":3},
+          {"if":"eq(t4_q4,'mix')","points":1},
+          {"if":"eq(t4_q4,'public')","points":-3},
+          {"if":"eq(t4_q5,'zero')","points":3},
+          {"if":"eq(t4_q6,'lot')","points":3},
+          {"if":"eq(t4_q6,'some')","points":1},
+          {"if":"eq(t4_q6,'little')","points":-1},
+          {"if":"eq(t4_q7,'yes')","points":-2},
+          {"if":"eq(t4_q7,'no')","points":1},
+          {"if":"eq(t4_q8,true)","points":2},
+          {"if":"eq(t4_q3,'50k_90k')","points":1,"note":"likely to cross soon"},
+          {"if":"eq(t4_q1,'not_trading') && eq(t4_q6,'lot')","points":2,"note":"start-up costs are high"}
+        ],
+        "not_sure_rule": "Not sure answers (t4_q4, t4_q7) score 0. t4_q5 Not sure scores 0.",
+        "bands": [{"min":4,"result":"register_voluntary"},{"min":1,"max":3,"result":"borderline"},{"max":0,"result":"monitor"}]
+      },
+      "outcome_screens": {
+        "register_compulsory": {"text":"You must register for VAT. Your deadline is [30 days rule].","button":"Show me how to register (4.4)","flag":"Show the effective date and what happens to invoices."},
+        "register_voluntary": {"text":"Registering looks worthwhile because [reasons from answers].","extras":["pros and cons","note on pre-registration VAT reclaim"],"buttons":["Show me how to register (4.4)","I'll wait (monitoring routine)"]},
+        "borderline": {"text":"It could go either way.","extras":["simple worked example comparing VAT-inclusive costs X with sales Y","recommend an accountant"],"buttons":["Show me how to register","Don't register yet"]},
+        "monitor": {
+          "text": "Don't register yet; use the monitoring routine.",
+          "routine": [
+            "Each month, add up your VAT taxable sales for the last 12 months (a rolling total).",
+            "Set a diary alert for when it reaches £80,000.",
+            "Re-check whenever a large contract is signed (forward-looking 30-day test).",
+            "If it passes {{vat_threshold}}, go to 4.4 immediately."
+          ]
+        },
+        "likely_compulsory_soon": {"text":"VAT registration is likely to become compulsory soon.","extras":["monitoring routine","recommend accountant advice"]},
+        "cannot_register": {"text":"Exempt-only businesses cannot register.","extras":["link to guidance on exempt supplies","suggest an accountant"]}
+      },
+      "outputs": {"vat_result":"register_compulsory | register_voluntary | borderline | monitor | likely_compulsory_soon | cannot_register","vat_tracking_needed":"true when vat_result is monitor, borderline or likely_compulsory_soon"},
+      "output_values": {"vat_result":["register_compulsory","register_voluntary","borderline","monitor","likely_compulsory_soon","cannot_register"]},
+      "feeds": "4.4 always included; vat_result decides 'register now' or 'tracking routine'.",
+      "warnings": [
+        {"if":"eq(t4_q4,'public') && eq(t4_q7,'yes')","text":"Registering could force a price rise or cut your margin."},
+        {"if":"eq(t4_q5,'zero')","text":"You may even get VAT repayments; registration is usually beneficial."},
+        {"if":"eq(t4_q9,true)","text":"Special VAT and customs rules apply to imports and exports, including postponed import VAT and overseas sales; see Guides 21.5 to 21.7."},
+        {"if":"eq(t4_q10,'buying')","text":"A business bought as a going concern may be outside the scope of VAT if conditions are met, and you may take over the seller's registration; see Guide 23.6."},
+        {"if":"eq(t4_q10,'marketplace')","text":"Marketplaces may account for VAT on some sales; see Guide 15.4."},
+        {"if":"in(vat_result,['register_voluntary','borderline'])","text":"If you register voluntarily, you must file returns and use compatible software from day one."}
+      ],
+      "always_show": "Check with an accountant before registering voluntarily or choosing a scheme.",
+      "worked_examples": [
+        {"name":"Freelance consultant selling to businesses","answers":{"t4_q3":"50k_90k","t4_q4":"vat_businesses","t4_q5":"standard","t4_q6":"little","t4_q7":"no","t4_q8":true},"expect":{"score":6,"vat_result":"register_voluntary"}},
+        {"name":"Mobile hairdresser selling to the public","answers":{"t4_q3":"lt50k","t4_q4":"public","t4_q5":"standard","t4_q6":"little","t4_q7":"yes","t4_q8":false},"expect":{"score":-6,"vat_result":"monitor"}},
+        {"name":"Builder over the threshold","answers":{"t4_q1":"gt90k"},"expect":{"vat_result":"register_compulsory","flag":"construction reverse charge and CIS, Guide 19.7"}},
+        {"name":"Online children's clothes shop (zero-rated)","answers":{"t4_q3":"lt50k","t4_q4":"public","t4_q5":"zero","t4_q6":"lot","t4_q7":"no"},"expect":{"score":4,"vat_result":"register_voluntary"}}
+      ],
+      "build_notes": [
+        "Guide 4.2 owns the VAT threshold. This tool repeats it in Q1, Q2, Q3 and the hard rules; the JSON uses {{vat_threshold}} in labels, but the option values (80k_90k, gt90k, 50k_90k) are fixed names. Rename them if the threshold moves far from £90,000.",
+        "The £80,000 monitoring alert and the £50,000 band are decision thresholds chosen for this tool, not official figures.",
+        "In worked example 1 the guide scores Q3 = £50,000 to £90,000 as +1; in example 4 the 12-month expectation is £40,000, which is under £50,000, so no point."
+      ]
+    },
+    "5.2": {
+      "id": "5.2",
+      "title": "Licences: help me decide",
+      "guide_file": "guides/05-licences-permits-and-regulation/02-licences-help-me-decide.md",
+      "source_as_at": "2026-11-11 (sector pointers 2026-11-19)",
+      "style": "additive rules build three lists (almost certainly required, likely, quick check); lead-time tags",
+      "questions": [
+        {"id":"t5_q1","text":"Which nation will you trade in?","type":"single","options":[["eng","England"],["sco","Scotland"],["wal","Wales"],["ni","Northern Ireland"],["multi","More than one"]],"prefill":"nation","prefill_mode":"auto"},
+        {"id":"t5_q2","text":"Which council area (or areas)?","type":"text","ns":false,"help":"Free text or postcode. Stored with the manual so the council links can be shown."},
+        {
+          "id": "t5_q3",
+          "text": "Where will you trade? (tick all)",
+          "type": "multi",
+          "options": [["home","Home"],["premises","Rented or owned premises"],["customer","Customers' premises"],["street_market","Street, market or events"],["vehicle","Vehicle or van"],["online_only","Online only"]],
+          "prefill": "places (home, premises, customer_sites, market_street, vehicle, online map across)"
+        },
+        {"id":"t5_q4","text":"Do you make, prepare, store, sell or serve food or drink?","type":"bool","prefill":"handles_food"},
+        {
+          "id": "t5_q5",
+          "text": "Do you sell or supply alcohol, or serve hot food or drink between 11pm and 5am?",
+          "type": "bool",
+          "prefill": "has(sectors,'alcohol_entertainment') ? true : null",
+          "build_note": "A6's alcohol_entertainment covers alcohol, music, events and late opening in one tick, so it cannot answer Q5 and Q6 separately; ask both."
+        },
+        {"id":"t5_q6","text":"Will you play music, show films or sport, host live performances or events, or allow dancing?","type":"bool"},
+        {"id":"t5_q7","text":"Will you trade on a pavement, street, market or event site?","type":"bool","prefill":"has(places,'market_street')"},
+        {"id":"t5_q8","text":"Do you carry waste, scrap or demolition materials, or drive vehicles over 3.5 tonnes, or carry passengers for hire?","type":"bool","prefill":"any(sectors,['waste_scrap','taxi_transport'])"},
+        {
+          "id": "t5_q9",
+          "text": "Do you provide any of these services?",
+          "type": "multi",
+          "options": [
+            ["financial","Financial, mortgage, insurance or credit services"],
+            ["legal","Legal services"],
+            ["accounting_tax","Accounting or tax services"],
+            ["health_care","Health, care or therapy"],
+            ["childcare","Childcare"],
+            ["security","Security or door supervision"],
+            ["property_agency","Property agency or lettings"],
+            ["none","None of these"]
+          ],
+          "prefill": "financial_money -> financial; childcare_education -> childcare; health_care_beauty -> health_care; security -> security; property -> property_agency; regulated_profession -> legal or accounting_tax (ask which)"
+        },
+        {"id":"t5_q10","text":"Do you do gas, electrical, asbestos, building or fire-safety work?","type":"bool","prefill":"has(sectors,'construction_trades')"},
+        {
+          "id": "t5_q11",
+          "text": "Do you work with animals (breeding, boarding, pet sales, grooming, riding, exhibits) or do tattooing, piercing, electrolysis, acupuncture or cosmetic treatments?",
+          "type": "bool",
+          "prefill": "any(sectors,['animals','health_care_beauty'])",
+          "build_note": "health_care_beauty also covers care and therapy; confirm."
+        },
+        {"id":"t5_q12","text":"Will you sell age-restricted items (tobacco, vapes, knives, fireworks, solvent products, lottery tickets) or operate gaming or betting?","type":"bool","prefill":"has(regulated_goods,'age_restricted') || has(sectors,'gambling')"},
+        {"id":"t5_q13","text":"Will you import, export, handle controlled goods, or work with hazardous materials?","type":"bool","prefill":"trades_goods_abroad || has(regulated_goods,'chemicals')"},
+        {
+          "id": "t5_q14",
+          "text": "Will you change the use of a building, add signs, extend, or use a shop, garage, warehouse or part of your home for customers or employees?",
+          "type": "single",
+          "options": [["yes","Yes"],["no","No"],["not_sure","Not sure"]],
+          "prefill": "premises_based || site_visitors"
+        },
+        {"id":"t5_q15","text":"Will you employ children or have children perform?","type":"bool"}
+      ],
+      "rules": {
+        "type": "additive",
+        "lists": ["required","likely","quick_check"],
+        "list_labels": {"required":"Almost certainly required","likely":"Likely to need checking","quick_check":"Worth a quick check"},
+        "items": [
+          {
+            "id": "R_food",
+            "if": "eq(t5_q4,true)",
+            "list": "required",
+            "output_code": "food_registration",
+            "items": [
+              {"code":"food_business_registration","text":"Food business registration with the council, at least 28 days before trading","guide":"5.4","lead_time":"food_registration"},
+              {"code":"food_safety_system","text":"Food safety system, allergens and inspections","guide":"19.3"}
+            ]
+          },
+          {
+            "id": "R_alcohol",
+            "if": "eq(t5_q5,true)",
+            "list": "required",
+            "output_code": "alcohol_entertainment",
+            "items": [
+              {"code":"premises_licence_dps","text":"Premises licence with a designated premises supervisor who holds a personal licence, or a temporary event notice for one-off events","guide":"5.5","lead_time":"premises_licence"},
+              {"code":"late_night_refreshment","text":"Late-night refreshment licence if hot food or drink is served from 11pm to 5am","guide":"5.5"}
+            ],
+            "note": "Scotland and Northern Ireland have their own regimes (5.5)."
+          },
+          {
+            "id": "R_music",
+            "if": "eq(t5_q6,true)",
+            "list": "likely",
+            "output_code": "alcohol_entertainment",
+            "items": [{"code":"music_licence","text":"Music licence (PPL PRS TheMusicLicence) for recorded or live music","guide":"5.5"},{"code":"entertainment_premises_licence","text":"Premises licence for regulated entertainment where not exempt","guide":"5.5"}]
+          },
+          {"id":"R_street","if":"eq(t5_q7,true)","list":"required","output_code":"council","items":[{"code":"street_trading","text":"Street trading consent, market pitch permit or pavement licence from the council","guide":"5.6","lead_time":"street_trading"}]},
+          {
+            "id": "R_transport_waste",
+            "if": "eq(t5_q8,true)",
+            "list": "likely",
+            "output_code": "sector",
+            "items": [
+              {"code":"waste_scrap","text":"Waste carrier registration and scrap metal licence","guide":"19.8","lead_time":"waste_carrier"},
+              {"code":"taxi_private_hire","text":"Taxi or private hire licences","guide":"19.8"},
+              {"code":"operator_licence","text":"Goods vehicle operator licence for vehicles over 3.5 tonnes","guide":"5.7"}
+            ]
+          },
+          {
+            "id": "R_services",
+            "if": "!empty(t5_q9) && !has(t5_q9,'none')",
+            "list": "required",
+            "output_code": "sector",
+            "items": [
+              {
+                "code": "regulator_authorisation",
+                "text": "The matching regulator's authorisation or registration",
+                "detail": {
+                  "financial": "FCA and AML supervisor (Guide 19.6); allow months for FCA authorisation",
+                  "health_care": "CQC and health professional registers (Guides 19.5 and 5.7)",
+                  "childcare": "Ofsted (Guide 19.4)",
+                  "security": "SIA (Guide 19.8)",
+                  "property_agency": "Property agents (Guide 19.8)",
+                  "legal": "SRA (5.7)",
+                  "accounting_tax": "AML supervision (Guide 19.6)"
+                },
+                "lead_time_by_option": {"financial":"fca","childcare":"ofsted_cqc","health_care":"ofsted_cqc"}
+              }
+            ],
+            "note": "The guide names the regulators per option in the rule; legal and accounting_tax detail is inferred from the same sentence and 19.6, confirm."
+          },
+          {
+            "id": "R_trades",
+            "if": "eq(t5_q10,true)",
+            "list": "required",
+            "output_code": "sector",
+            "items": [{"code":"gas_electrical_asbestos","text":"Gas Safe registration for gas work; competent person scheme or qualification for electrical and similar; asbestos licence if licensed work","guide":"19.7 Part C","lead_time":"gas_safe"}]
+          },
+          {
+            "id": "R_animals_treatments",
+            "if": "eq(t5_q11,true)",
+            "list": "required",
+            "output_code": "sector",
+            "items": [{"code":"animal_licences","text":"Council licences for animal activities","guide":"19.8"},{"code":"special_treatment_licences","text":"Council licences for tattoo, piercing and similar","guide":"19.5"}]
+          },
+          {
+            "id": "R_age_restricted",
+            "if": "eq(t5_q12,true)",
+            "list": "likely",
+            "output_code": "sector",
+            "items": [{"code":"age_restricted_sales","text":"Age-restricted sales rules","guide":"5.7"},{"code":"gambling_fireworks","text":"Gambling permits and fireworks licences","guide":"19.8"}]
+          },
+          {"id":"R_trade_hazard","if":"eq(t5_q13,true)","list":"likely","output_code":"sector","items":[{"code":"customs_eori","text":"Customs registration (EORI), environmental permits, hazardous materials and export controls","guide":"21; hazardous goods also 19.8"}]},
+          {
+            "id": "R_planning",
+            "if": "in(t5_q14,['yes','not_sure'])",
+            "list": "likely",
+            "output_code": "council",
+            "items": [{"code":"planning_change_of_use","text":"Planning permission or change of use, advertising consent, building regulations, fire safety","guide":"5.6","lead_time":"planning"}]
+          },
+          {
+            "id": "R_home",
+            "if": "has(t5_q3,'home')",
+            "list": "likely",
+            "output_code": "council",
+            "items": [{"code":"home_checks","text":"Check planning, mortgage or tenancy permission, and insurance. Home use rarely needs planning permission unless the character of the home changes","guide":"5.6; full home steps in Guide 22"}]
+          },
+          {"id":"R_premises","if":"has(t5_q3,'premises')","list":"likely","output_code":"council","items":[{"code":"premises_checks","text":"Check lease permitted use, planning use class, business rates","guide":"5.6"}]},
+          {"id":"R_children","if":"eq(t5_q15,true)","list":"likely","output_code":"sector","items":[{"code":"child_employment_licence","text":"Child employment or performance licence from the local authority","guide":"5.7"}]},
+          {
+            "id": "R_always",
+            "if": "true",
+            "list": "quick_check",
+            "items": [
+              {"code":"licence_finder","text":"GOV.UK licence finder","guide":"5.3"},
+              {"code":"council_page","text":"Your council's business licensing page"},
+              {"code":"trade_body","text":"Trade body requirements"},
+              {"code":"ico","text":"ICO registration and fee","guide":"12"}
+            ]
+          }
+        ],
+        "suggest_tool": {"if":"count_true([t5_q8, !empty(t5_q9) && !has(t5_q9,'none'), t5_q10, t5_q11, t5_q12]) >= 2","tool":"19.2","text":"Several sector rules match. Guide 19.2 builds a fuller list of regulators with 'do not trade until' rules and an order of work."}
+      },
+      "lead_times": {
+        "food_registration": "Register at least 28 days before trading",
+        "premises_licence": "Usually about two months or more including advertising and consultation periods (verify)",
+        "temporary_event_notice": "At least 10 working days before the event (verify; shorter late TENs are possible with limits)",
+        "street_trading": "Weeks, council-specific",
+        "planning": "Typically 8 weeks for a householder-type or minor application; longer for others (verify)",
+        "fca": "Several months",
+        "ofsted_cqc": "Several weeks to months",
+        "waste_carrier": "Online; often quick",
+        "gas_safe": "Assessment needed; weeks"
+      },
+      "outputs": {
+        "licence_checklist": "the set of output_code values from matched rules (food_registration, alcohol_entertainment, council, sector), plus the item list in three groups",
+        "licence_items": "all matched items with list, reason, guide and lead-time tag (stored for the manual)"
+      },
+      "output_values": {"licence_checklist":["food_registration","alcohol_entertainment","council","sector"]},
+      "feeds": "Adds 5.4 (food_registration), 5.5 (alcohol_entertainment), 5.6 (council) and 5.7 (sector) to the manual where the checklist says so, even if the A6 answer did not. Where 5.7 becomes a pointer to 19.2 to 19.8 (open decision), 'sector' should switch on Guide 19 sector files instead.",
+      "outcome_screen": [
+        "Almost certainly required list (with 'Do not trade until...' warnings)",
+        "Likely to need checking list",
+        "Worth a quick check list",
+        "A timeline ordered by lead time (longest first)",
+        "A cost summary with dated figures drawn from the owning guides",
+        "Buttons: Show me how to do each / Add to my manual"
+      ],
+      "always_show": "This list may not be complete. Confirm with your council and the GOV.UK licence finder (5.3). Do not start trading until each approval is confirmed.",
+      "warnings_always": ["Trading without a required licence can be a criminal offence and may invalidate your insurance.","Different councils have different rules and fees. Check yours.","Selling alcohol, food, finance or care services online or from home still needs approval."],
+      "warnings": [{"if":"eq(start_route,'buy_business') || buying","text":"If you are buying an existing business, check that licences transfer, since most do not transfer automatically (Guide 23.6)."}],
+      "worked_examples": [
+        {
+          "name": "Home cake maker at markets, England",
+          "answers": {"t5_q1":"eng","t5_q3":["home","street_market"],"t5_q4":true,"t5_q7":true},
+          "expect": {"required":["food_business_registration","food_safety_system","street_trading"],"likely":["home_checks"],"licence_checklist":["food_registration","council"]}
+        },
+        {
+          "name": "Mobile dog groomer in a van, Scotland",
+          "answers": {"t5_q1":"sco","t5_q3":["vehicle"],"t5_q11":true},
+          "expect": {"required":["animal_licences","special_treatment_licences"],"note":"Guide text says 'required to check' for Scotland; the engine should show the Scotland caveat."}
+        },
+        {
+          "name": "Cafe, rented premises, alcohol and music",
+          "answers": {"t5_q1":"eng","t5_q3":["premises"],"t5_q4":true,"t5_q5":true,"t5_q6":true,"t5_q14":"yes"},
+          "expect": {
+            "required": ["food_business_registration","food_safety_system","premises_licence_dps","late_night_refreshment"],
+            "likely": ["music_licence","entertainment_premises_licence","planning_change_of_use","premises_checks"],
+            "licence_checklist": ["food_registration","alcohol_entertainment","council"]
+          }
+        },
+        {"name":"Online financial coach, home, England","answers":{"t5_q1":"eng","t5_q3":["home","online_only"],"t5_q9":["financial"]},"expect":{"required":["regulator_authorisation"],"likely":["home_checks"],"quick_check":["ico"],"note":"No food or alcohol items."}},
+        {"name":"Self-employed gas engineer","answers":{"t5_q10":true},"expect":{"required":["gas_electrical_asbestos"]}}
+      ],
+      "build_notes": [
+        "The guide does not give the 'Likely' or 'Required' tag to every sub-item in a rule. The rule-level list (required or likely) is applied to all items in the rule.",
+        "R_alcohol puts the late-night refreshment licence under the same condition as Q5; the question combines alcohol and late-night hot food, so the engine cannot show only the half that applies. A build option: split Q5 into two questions.",
+        "5.7 is open as a possible pointer to Guide 19; 'sector' output code should be revisited when that is decided (spec section 8, item 4).",
+        "Food registration 'at least 28 days' versus the open 56-day question on 5.4 (consistency log item 6): confirm before the build."
+      ]
+    },
+    "6.5": {
+      "id": "6.5",
+      "title": "Funding: help me decide",
+      "guide_file": "guides/06-finance-and-funding/05-funding-help-me-decide.md",
+      "source_as_at": "2026-11-11 (Q6 scoring label corrected 2026-11-20; tie-break and example 4 fixed in the guide 2026-11-20)",
+      "style": "hard rules remove or mark options, then additive scoring per option; ranked shortlist",
+      "intro_if_missing": "If the user has not done 6.3, offer it first (they need the amount).",
+      "fact_refs": ["start_up_loan_max"],
+      "options_list": [
+        {"id":"own_savings","label":"Own savings","guide":"6.7"},
+        {"id":"family_friends","label":"Family or friends","guide":"6.7"},
+        {"id":"start_up_loan","label":"Start Up Loan","guide":"6.6"},
+        {"id":"bank_loan","label":"Bank loan","guide":"6.6"},
+        {"id":"overdraft_card","label":"Overdraft or credit card","guide":"6.6"},
+        {"id":"asset_finance","label":"Asset finance","guide":"6.6"},
+        {"id":"invoice_finance","label":"Invoice finance","guide":"6.6"},
+        {"id":"investors","label":"Equity investors","guide":"6.7"},
+        {"id":"crowdfunding","label":"Crowdfunding","guide":"6.7"},
+        {"id":"grants","label":"Grants","guide":"6.7"}
+      ],
+      "questions": [
+        {
+          "id": "t6_q1",
+          "text": "How much outside funding do you need (from 6.3)?",
+          "type": "single",
+          "options": [["none","None"],["lt5k","Under £5,000"],["5k_25k","£5,000 to £25,000"],["25k_100k","£25,000 to £100,000"],["gt100k","Over £100,000"],["not_sure","Not sure"]],
+          "prefill": "start_cost (minus own_money: approximate)",
+          "build_note": "Q1 is outside funding, E1 is total start-up cost; they are not the same. Prefill only as a suggestion; 6.3 should give the amount."
+        },
+        {
+          "id": "t6_q2",
+          "text": "What is the money for?",
+          "type": "single",
+          "options": [["launch","Launch costs and working capital"],["equipment","Equipment or vehicle"],["premises","Premises"],["gaps","Covering gaps while customers pay"],["innovation","Developing a product or innovation"],["growth","Fast growth"]]
+        },
+        {
+          "id": "t6_q3",
+          "text": "What is your legal structure?",
+          "type": "single",
+          "options": [["sole_trader","Sole trader"],["partnership","Partnership"],["llp","LLP"],["company","Limited company"],["not_decided","Not decided"]],
+          "prefill": "structure (social_other and undecided map to not_decided)",
+          "prefill_mode": "auto"
+        },
+        {"id":"t6_q4","text":"Has the business started trading? How long?","type":"single","options":[["not_yet","Not yet"],["lt12m","Under 12 months"],["1_5y","1 to 5 years"]],"prefill":"stage (idea, researching, ready = not_yet)"},
+        {"id":"t6_q5","text":"Who are your customers?","type":"single","options":[["businesses","Mostly other businesses (invoiced)"],["public","Mostly the public"],["mix","A mix"]],"prefill":"customers"},
+        {"id":"t6_q6","text":"Are you willing to give up part of the business for money?","type":"single","options":[["yes","Yes"],["maybe","Maybe"],["no","No"]]},
+        {"id":"t6_q7","text":"Are you willing to borrow in your own name (personal liability)?","type":"single","options":[["yes","Yes"],["maybe","Maybe"],["no","No"]]},
+        {"id":"t6_q8","text":"How is your personal credit history?","type":"single","options":[["good","Good"],["mixed","Mixed"],["poor","Poor"],["not_sure","Not sure"]]},
+        {"id":"t6_q9","text":"Can you put in your own money?","type":"single","options":[["good","Yes, a good amount"],["little","A little"],["no","No"]],"prefill":"own_money (gt25k or 5k_25k = good; lt5k = little; none = no)"},
+        {"id":"t6_q10","text":"Can family or friends help, on clear written terms?","type":"single","options":[["yes","Yes"],["maybe","Maybe"],["no","No"]]},
+        {"id":"t6_q11","text":"Do you have equipment, vehicles or invoices that could secure finance?","type":"single","options":[["equipment","Equipment or vehicle to buy"],["invoices","Invoices outstanding"],["neither","Neither"]]},
+        {"id":"t6_q12","text":"Is the business innovative, tech-based, green or in a priority sector or region?","type":"single","options":[["yes","Yes"],["no","No"],["not_sure","Not sure"]]},
+        {"id":"t6_q13","text":"How quickly do you need the money?","type":"single","options":[["weeks","Within weeks"],["months","A few months"],["no_rush","No rush"]]}
+      ],
+      "hard_rules": [
+        {"id":"H1","if":"eq(t6_q1,'none')","effect":"stop_with_result","result":"no_outside_funding_needed","text":"You may not need outside funding.","show":["savings route (6.7)","cash flow buffer guidance"]},
+        {"id":"H2","if":"in(t6_q3,['sole_trader','partnership'])","effect":"remove","options":["investors","invoice_finance"],"also":["remove SEIS/EIS","crowdfunding limited to reward or donation"],"why":"limited company needed for most"},
+        {"id":"H3","if":"eq(t6_q4,'not_yet')","effect":"remove","options":["invoice_finance"],"mark":[{"options":["bank_loan","overdraft_card"],"as":"unlikely_without_security"}]},
+        {"id":"H4","if":"eq(t6_q5,'public')","effect":"remove","options":["invoice_finance"]},
+        {"id":"H5","if":"eq(t6_q6,'no')","effect":"remove","options":["investors"],"also":["remove equity crowdfunding"]},
+        {
+          "id": "H6",
+          "if": "eq(t6_q7,'no')",
+          "effect": "remove",
+          "options": ["start_up_loan"],
+          "also": ["remove personal-guarantee bank loans and credit cards"],
+          "build_note": "'Personal-guarantee' bank loans are not a separate option. Proposed: remove bank_loan and overdraft_card when t6_q7 = no, and show a note that a non-guaranteed loan may exist."
+        },
+        {"id":"H7","if":"eq(t6_q8,'poor')","effect":"mark","options":["start_up_loan","bank_loan","overdraft_card","asset_finance"],"as":"unlikely","text":"Unlikely; consider grants, savings, family or credit-builder options."},
+        {"id":"H8","if":"eq(t6_q11,'neither')","effect":"mark","options":["asset_finance","invoice_finance"],"as":"not_suitable"},
+        {
+          "id": "H9",
+          "if": "eq(t6_q1,'gt100k')",
+          "effect": "remove",
+          "options": ["start_up_loan"],
+          "why": "Limit £25,000 per person, £100,000 per business",
+          "fact_refs": ["start_up_loan_max"],
+          "build_note": "6.6 owns the limits; the £100,000 per business figure is not in the facts registry (only £25,000 per person). Add it when confirmed."
+        },
+        {"id":"H10","if":"eq(t6_q1,'lt5k')","effect":"mark","options":["investors"],"as":"not_suitable","also":[{"options":["bank_loan"],"as":"unlikely"},"promote savings, family, small Start Up Loan"]}
+      ],
+      "scoring": {
+        "column_order": ["own_savings","family_friends","start_up_loan","bank_loan","overdraft_card","asset_finance","invoice_finance","investors","crowdfunding","grants"],
+        "rows": {
+          "t6_q1=lt5k": [3,2,1,-1,2,0,0,-3,1,1],
+          "t6_q1=5k_25k": [2,2,3,1,1,1,0,-1,1,1],
+          "t6_q1=25k_100k": [1,1,2,2,0,1,1,1,1,1],
+          "t6_q1=gt100k": [0,0,-3,2,0,1,1,3,1,1],
+          "t6_q2=launch": [1,1,2,1,1,0,0,0,1,0],
+          "t6_q2=equipment": [0,0,1,1,0,3,0,0,0,1],
+          "t6_q2=gaps": [0,0,0,0,2,0,3,0,0,0],
+          "t6_q2=innovation": [0,0,0,0,0,0,0,2,1,3],
+          "t6_q2=growth": [0,0,0,1,0,1,1,3,1,1],
+          "t6_q6=no": [0,0,1,1,1,1,1,-5,-2,1],
+          "t6_q6=yes": [0,0,0,0,0,0,0,2,1,0],
+          "t6_q7=yes": [0,0,2,1,1,1,0,0,0,0],
+          "t6_q9=good": [3,0,0,1,0,1,0,1,0,1],
+          "t6_q9=no": [-2,0,0,0,0,0,0,0,0,0],
+          "t6_q10=yes": [0,3,0,0,0,0,0,0,0,0],
+          "t6_q12=yes": [0,0,0,0,0,0,0,1,1,2],
+          "t6_q13=weeks": [1,2,0,-1,2,0,1,-2,-2,-3],
+          "t6_q4=lt12m": [0,0,2,-2,-1,0,-2,0,0,0],
+          "t6_q4=not_yet": [0,0,2,-2,-1,0,-2,0,0,0],
+          "t6_q4=1_5y": [0,0,1,2,1,1,1,1,0,0]
+        },
+        "row_notes": {
+          "t6_q6=no": "Guide label (corrected 2026-11-20): 'Q6 No (unwilling to give up equity)'. Points unchanged.",
+          "no_row": "Answers with no row score 0: t6_q3, t6_q5, t6_q8, t6_q11, Q1 = not_sure, Q2 = premises, Q6 = maybe, Q7 = maybe or no, Q9 = little, Q10 = maybe or no, Q12 = no or not_sure, Q13 = months or no_rush."
+        },
+        "ranking": "Remove options ruled out by hard rules, then sum each option's column. Top = recommendation; second = runner-up; next two = also worth considering. Break ties with tie_break.",
+        "tie_break": {
+          "added": "2026-11-20 (now in the guide)",
+          "order": ["own_savings","family_friends","grants","start_up_loan","asset_finance","invoice_finance","bank_loan","overdraft_card","crowdfunding","investors"],
+          "rule": "If options tie on points, rank them in this order (lower risk and lower cost first). If the tie is for the top place, show the top two as equal best fits and say why the first-listed is placed first.",
+          "note": "The order is a judgement chosen for this tool, not an official figure."
+        }
+      },
+      "outputs": {
+        "funding_ranking": "ordered list of remaining options with totals",
+        "funding_choices": "the top option, the runner-up and 'also worth considering' options, mapped to the 01 vocabulary: own_savings -> savings; family_friends; start_up_loan; bank_loan and overdraft_card -> bank_loan; asset_finance; invoice_finance; investors; crowdfunding; grants",
+        "funding_ruled_out": "options removed or marked not suitable, with the reason"
+      },
+      "feeds": "funding_choices includes 6.6 (borrowing) and 6.7 (investors, grants, savings). Hard rule H1 means funding_need = none and 6.6 is not included.",
+      "warnings": [
+        {"if":"in(top_or_runner_up,['start_up_loan'])","text":"This is a personal debt. If the business fails, you still owe the money.","note":"Guide says 'Start Up Loan or any personal borrowing'."},
+        {"if":"any_option_shown && in(t6_q8,['poor','not_sure'])","text":"Check your credit report for free before applying. Applications leave marks on your credit file."},
+        {"if":"eq(top_option,'overdraft_card')","text":"These are for short-term gaps. Long-term use gets expensive."},
+        {"if":"in('investors', shown_options)","text":"You give up part of your business. Get a solicitor and accountant before agreeing terms."},
+        {"if":"in('grants', shown_options)","text":"Don't spend money expecting a grant. Most only pay for spending after the award, and conditions are strict."},
+        {"if":"in(t6_q1,['25k_100k','gt100k']) && eq(t6_q4,'not_yet')","text":"Lenders will want strong evidence and often security."}
+      ],
+      "always_show": "Before you borrow or take investment, check the numbers with an accountant.",
+      "outcome_screen": ["Best fit with 3 reasons","Worth comparing: runner-up","Others to consider and why","Options ruled out and why","Warnings","Buttons: Show me how to do [Option] / Compare another / Read the overview first"],
+      "worked_examples": [
+        {
+          "name": "Freelance designer, £3,000 laptop, has savings",
+          "answers": {"t6_q1":"lt5k","t6_q2":"launch","t6_q3":"sole_trader","t6_q6":"no","t6_q7":"maybe","t6_q9":"good","t6_q13":"no_rush"},
+          "expect": {"top":"own_savings","scores":{"own_savings":7,"start_up_loan":4,"family_friends":3},"note":"Hard rules H2 and H10 apply. The guide's 'runner-up Start Up Loan' matches (4 beats family 3)."}
+        },
+        {"name":"Van-based joiner, £15,000 van, 6 months trading","answers":{"t6_q1":"5k_25k","t6_q2":"equipment","t6_q6":"no","t6_q7":"yes","t6_q4":"lt12m"},"expect":{"top":"start_up_loan","runner_up":"asset_finance","scores":{"start_up_loan":9,"asset_finance":6}}},
+        {
+          "name": "Limited company, invoice gaps, trades 2 years",
+          "answers": {"t6_q1":"none_given","t6_q2":"gaps","t6_q5":"businesses","t6_q4":"1_5y","t6_q11":"invoices"},
+          "expect": {"top":"invoice_finance","runner_up":"overdraft_card","scores":{"invoice_finance":4,"overdraft_card":3},"note":"The guide shows '4+' and '3'; Q1 is not given in the example, so these are the totals from Q2 and Q4 only."}
+        },
+        {
+          "name": "Tech start-up, £250,000, fast growth, willing to give equity",
+          "answers": {"t6_q1":"gt100k","t6_q2":"growth","t6_q3":"company","t6_q6":"yes","t6_q12":"yes"},
+          "expect": {
+            "top": "investors",
+            "runner_up": "grants",
+            "also_worth_considering": ["crowdfunding"],
+            "scores": {"investors":9,"grants":4,"crowdfunding":4,"bank_loan":3},
+            "note": "H9 removes Start Up Loan. Grants (1+1+2) and Crowdfunding (1+1+1+1) tie on 4; the tie_break order puts Grants first, so Grants is the runner-up and Crowdfunding is 'also worth considering'. Fixed in the guide 2026-11-20."
+          }
+        }
+      ],
+      "build_notes": [
+        "Worked example 4's tie (grants 4, crowdfunding 4) is resolved by the tie_break order added to the guide on 2026-11-20.",
+        "Guide 6.5 uses 'Overdraft or credit card' as a separate scored column but the main questionnaire (E3a) groups it with the bank loan. funding_choices therefore maps both to bank_loan.",
+        "Q1 = Not sure has no scoring row: the engine should offer 6.3 (start-up costs and cash flow) first and re-run."
+      ]
+    }
+  }
+}

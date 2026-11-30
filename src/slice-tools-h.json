@@ -1,0 +1,1866 @@
+{
+ "facts": {},
+ "tools": {
+  "19.2": {
+   "id": "19.2",
+   "title": "Regulated sectors: help me decide",
+   "questions": [
+    {
+     "id": "t19_q1",
+     "text": "Which nation of the UK will you operate in? (tick all)",
+     "type": "multi",
+     "options": [
+      [
+       "eng",
+       "England"
+      ],
+      [
+       "sco",
+       "Scotland"
+      ],
+      [
+       "wal",
+       "Wales"
+      ],
+      [
+       "ni",
+       "Northern Ireland"
+      ]
+     ]
+    },
+    {
+     "id": "t19_q2",
+     "text": "What will you do or sell? (tick all)",
+     "type": "multi",
+     "options": [
+      [
+       "food",
+       "Food or drink"
+      ],
+      [
+       "childcare",
+       "Childcare or tutoring"
+      ],
+      [
+       "health",
+       "Health, care or wellbeing"
+      ],
+      [
+       "beauty",
+       "Beauty or body treatments (including piercing, tattoo, injectables, lasers)"
+      ],
+      [
+       "financial",
+       "Financial products, advice, credit, payments or money handling for others"
+      ],
+      [
+       "professional",
+       "Accountancy, bookkeeping, tax, legal or property services"
+      ],
+      [
+       "construction",
+       "Construction, building or maintenance trades"
+      ],
+      [
+       "gas_electric",
+       "Gas, electrical or heating work"
+      ],
+      [
+       "security",
+       "Security (door staff, guarding, CCTV)"
+      ],
+      [
+       "taxi",
+       "Taxi, private hire or passenger transport"
+      ],
+      [
+       "animals",
+       "Animals (boarding, breeding, pet sales, riding)"
+      ],
+      [
+       "waste",
+       "Waste, scrap metal or recycling collection"
+      ],
+      [
+       "gambling",
+       "Gambling, lotteries or gaming"
+      ],
+      [
+       "alcohol_ent",
+       "Alcohol, entertainment or music for the public"
+      ],
+      [
+       "hazardous",
+       "Fireworks, chemicals, fuels or other hazardous goods"
+      ],
+      [
+       "other",
+       "Something else"
+      ]
+     ]
+    },
+    {
+     "id": "t19_q3",
+     "text": "Will you work with children or vulnerable adults?",
+     "type": "bool"
+    },
+    {
+     "id": "t19_q4",
+     "text": "Will you pay or be paid under a construction contract?",
+     "type": "single",
+     "options": [
+      [
+       "pay",
+       "Pay subcontractors"
+      ],
+      [
+       "paid",
+       "Be paid as a subcontractor"
+      ],
+      [
+       "both",
+       "Both"
+      ],
+      [
+       "no",
+       "No"
+      ]
+     ],
+     "show": "has(t19_q2,'construction') || has(t19_q2,'gas_electric')",
+     "default_if_hidden": "no"
+    },
+    {
+     "id": "t19_q5",
+     "text": "Where will you work? (tick all)",
+     "type": "multi",
+     "options": [
+      [
+       "public_premises",
+       "Own or rented premises open to the public"
+      ],
+      [
+       "private_premises",
+       "Premises not open to the public"
+      ],
+      [
+       "mobile",
+       "Customers' premises or mobile"
+      ],
+      [
+       "home",
+       "Home"
+      ],
+      [
+       "online",
+       "Online only"
+      ]
+     ]
+    },
+    {
+     "id": "t19_q6",
+     "text": "Will the business employ staff or use volunteers?",
+     "type": "bool"
+    },
+    {
+     "id": "t19_q7",
+     "text": "Do you or your staff hold, or need to hold, professional registration or qualifications?",
+     "type": "single",
+     "options": [
+      [
+       "yes",
+       "Yes"
+      ],
+      [
+       "no",
+       "No"
+      ],
+      [
+       "not_sure",
+       "Not sure"
+      ]
+     ]
+    },
+    {
+     "id": "t19_q8",
+     "text": "When do you want to start trading?",
+     "type": "single",
+     "options": [
+      [
+       "lt4w",
+       "Within 4 weeks"
+      ],
+      [
+       "1_3m",
+       "1 to 3 months"
+      ],
+      [
+       "3_6m",
+       "3 to 6 months"
+      ],
+      [
+       "later",
+       "Later"
+      ]
+     ]
+    },
+    {
+     "id": "t19_q9",
+     "text": "Will anyone else own part of the business (partner, co-founder, investor)?",
+     "type": "bool"
+    },
+    {
+     "id": "t19_q10",
+     "text": "Will you import or export the goods or equipment involved?",
+     "type": "bool"
+    },
+    {
+     "id": "t19_q11",
+     "text": "Are you buying an existing business or franchise?",
+     "type": "bool"
+    },
+    {
+     "id": "t19_dbs_done",
+     "text": "Have the right DBS checks and regulator approvals been completed?",
+     "type": "bool",
+     "show": "any_matched(['S2','S3'])"
+    },
+    {
+     "id": "t19_lease",
+     "text": "Is a lease being signed for premises open to the public?",
+     "type": "bool",
+     "show": "has(t19_q5,'public_premises')"
+    }
+   ],
+   "sector_rules": [
+    {
+     "id": "S1",
+     "if": "has(t19_q2,'food')",
+     "regulator": "council_food",
+     "adds": "Council food business registration (at least 28 days before trading; Guide 5.4), food safety system, allergens, labelling, hygiene rating; alcohol licence if serving or selling alcohol (Guide 5.5)",
+     "guides": [
+      "19.3",
+      "5.4",
+      "5.5"
+     ]
+    },
+    {
+     "id": "S2",
+     "if": "has(t19_q2,'childcare') && eq(t19_q3,true)",
+     "regulator": "ofsted_or_equivalent",
+     "adds": "Ofsted (England) or the national equivalent, enhanced DBS for everyone connected, first aid, safeguarding. Tutoring or clubs that are not childcare may fall outside registration; check.",
+     "guides": [
+      "19.4"
+     ]
+    },
+    {
+     "id": "S3",
+     "if": "has(t19_q2,'health')",
+     "regulator": "cqc_and_registers",
+     "adds": "CQC scope check (England) and professional registers; DBS where you work with vulnerable people",
+     "guides": [
+      "19.5"
+     ]
+    },
+    {
+     "id": "S4",
+     "if": "has(t19_q2,'beauty')",
+     "regulator": "council_special_treatments",
+     "adds": "Special treatment licence or registration from the council (piercing, tattoo, acupuncture, electrolysis, some lasers), hygiene standards, insurance; injectables and cosmetic procedures: check the new rules",
+     "guides": [
+      "19.5"
+     ]
+    },
+    {
+     "id": "S5",
+     "if": "has(t19_q2,'financial')",
+     "regulator": "fca",
+     "adds": "FCA authorisation or appointed-representative status, financial promotions rules, anti-money-laundering registration",
+     "guides": [
+      "19.6"
+     ]
+    },
+    {
+     "id": "S6",
+     "if": "has(t19_q2,'professional')",
+     "regulator": "aml_supervisor",
+     "adds": "Anti-money-laundering supervision (HMRC or a professional body), professional body rules, property redress scheme and client money rules for agents",
+     "guides": [
+      "19.6",
+      "19.8"
+     ]
+    },
+    {
+     "id": "S7",
+     "if": "has(t19_q2,'construction') || in(t19_q4,['pay','paid','both'])",
+     "regulator": "hmrc_cis",
+     "adds": "CIS registration and monthly routine; health and safety and building control; domestic reverse charge VAT flag",
+     "guides": [
+      "19.7"
+     ]
+    },
+    {
+     "id": "S8",
+     "if": "has(t19_q2,'gas_electric')",
+     "regulator": "gas_safe_competent_person",
+     "adds": "Gas Safe (gas), competent-person scheme or building control notification (electrical), qualifications and insurance",
+     "guides": [
+      "19.7"
+     ]
+    },
+    {
+     "id": "S9",
+     "if": "has(t19_q2,'security')",
+     "regulator": "sia",
+     "adds": "SIA licence (training, licence fee, renewals) and, for companies supplying security, the approved contractor route",
+     "guides": [
+      "19.8"
+     ]
+    },
+    {
+     "id": "S10",
+     "if": "has(t19_q2,'taxi')",
+     "regulator": "council_taxi",
+     "adds": "Council driver, vehicle and operator licences, insurance, vehicle tests",
+     "guides": [
+      "19.8"
+     ]
+    },
+    {
+     "id": "S11",
+     "if": "has(t19_q2,'animals')",
+     "regulator": "council_animal",
+     "adds": "Animal activity licence from the council (England) or national equivalent, vet inspection, record-keeping",
+     "guides": [
+      "19.8"
+     ]
+    },
+    {
+     "id": "S12",
+     "if": "has(t19_q2,'waste')",
+     "regulator": "environment_agency_waste",
+     "adds": "Waste carrier registration (Environment Agency in England) and duty-of-care paperwork; scrap metal dealer licence from the council",
+     "guides": [
+      "19.8"
+     ]
+    },
+    {
+     "id": "S13",
+     "if": "has(t19_q2,'gambling')",
+     "regulator": "gambling_commission",
+     "adds": "Gambling Commission and/or council licence, age verification, social responsibility duties",
+     "guides": [
+      "19.8"
+     ]
+    },
+    {
+     "id": "S14",
+     "if": "has(t19_q2,'alcohol_ent')",
+     "regulator": "council_licensing",
+     "adds": "Premises licence and personal licence, music licensing, temporary event notices",
+     "guides": [
+      "5.5"
+     ]
+    },
+    {
+     "id": "S15",
+     "if": "has(t19_q2,'hazardous')",
+     "regulator": "hazardous_goods",
+     "adds": "Storage and sales licences, hazardous-substance rules, carriage rules",
+     "guides": [
+      "19.8",
+      "12.6"
+     ]
+    },
+    {
+     "id": "S16",
+     "if": "has(t19_q2,'other') || eq(t19_q7,'not_sure')",
+     "regulator": "ask_the_regulator",
+     "adds": "Use the Guide 5.2 licence finder, contact the council licensing team and write down the answer",
+     "guides": [
+      "19.9",
+      "5.2"
+     ]
+    },
+    {
+     "id": "S17",
+     "if": "eq(t19_q9,true) && any_matched(['S2','S3','S4','S5','S6','S9','S10','S11','S13'])",
+     "regulator": "fit_and_proper",
+     "adds": "Owners may need to be 'fit and proper' and approved or notified to the regulator; put it in the owners' agreement",
+     "guides": [
+      "20.3",
+      "20.6"
+     ]
+    },
+    {
+     "id": "S18",
+     "if": "eq(t19_q10,true) && (any_matched(['S1','S4','S12','S15']) || has(t19_q2,'other'))",
+     "regulator": "import_export_controls",
+     "adds": "Import and export controls on top of the sector rules: certificates, notifications, restricted or controlled goods",
+     "guides": [
+      "21.2",
+      "21.4",
+      "21.8"
+     ]
+    }
+   ],
+   "t_rules": [
+    {
+     "id": "T1",
+     "type": "soft",
+     "if": "any_matched(['S2','S3','S5','S10']) && eq(t19_q8,'lt4w')",
+     "text": "Check the date before you commit. The lead-time table shows these approvals take several weeks to several months, so a start within 4 weeks is unlikely. Reset the start date or confirm the lead time with the regulator."
+    },
+    {
+     "id": "T1b",
+     "type": "soft",
+     "if": "any_matched(['S1','S4','S6','S7','S8','S9','S11','S12','S13','S14','S15']) && !any_matched(['S2','S3','S5','S10']) && eq(t19_q8,'lt4w')",
+     "text": "Check the date before you commit. Compare your start date with the lead-time table for each approval you need. Food business registration must be made at least 28 days before you trade (Guide 5.4)."
+    },
+    {
+     "id": "T2",
+     "type": "hard",
+     "if": "any_matched(['S2','S3']) && eq(t19_dbs_done,false)",
+     "text": "Do not work with children or vulnerable adults until the right DBS checks and regulator approvals are in place."
+    },
+    {
+     "id": "T3",
+     "type": "hard",
+     "if": "any_matched(['S5','S6'])",
+     "text": "Do not give regulated advice, arrange credit or handle client money until authorised or supervised."
+    },
+    {
+     "id": "T4",
+     "type": "hard",
+     "if": "any_matched(['S9','S10','S11'])",
+     "text": "Do not start the activity until the licence is granted (not just applied for)."
+    },
+    {
+     "id": "T5",
+     "type": "soft",
+     "if": "matched('S7') && in(t19_q4,['pay','both'])",
+     "text": "Register as a CIS contractor and verify each subcontractor before the first payment."
+    },
+    {
+     "id": "T6",
+     "type": "soft",
+     "if": "has(t19_q5,'home') && any_matched(['S1','S2','S3','S4','S11'])",
+     "text": "Check mortgage, tenancy, planning, business rates and insurance (Guide 22.2 to decide, 22.3, 22.4, 22.6). Some regimes will not licence a home address."
+    },
+    {
+     "id": "T7",
+     "type": "soft",
+     "if": "eq(t19_q11,true)",
+     "text": "Licences and registrations do not transfer; plan a new or varied application and make completion conditional on it (Guide 23.6, 23.7)."
+    },
+    {
+     "id": "T8",
+     "type": "soft",
+     "if": "has(t19_q5,'public_premises') && eq(t19_lease,true)",
+     "text": "Make the lease conditional on the licence or registration (Guide 17.3, 17.4)."
+    }
+   ],
+   "overrides": [
+    {
+     "id": "OV1",
+     "if": "any(t19_q1,['sco','wal','ni'])",
+     "effect": "note",
+     "text": "Use the national regulator named in 19.1; do not assume England fees and rules apply."
+    },
+    {
+     "id": "OV2",
+     "if": "eq(t19_q6,true) && any_matched(['S2','S3','S9','S10','S11'])",
+     "effect": "add_guides",
+     "guides": [
+      "16",
+      "16.3",
+      "16.8"
+     ],
+     "text": "Add staff checks and training and plan DBS or licensing for each person. Self-employed or agency workers: status check."
+    },
+    {
+     "id": "OV3",
+     "if": "has(t19_q5,'public_premises')",
+     "effect": "add_first",
+     "guides": [
+      "17",
+      "5.6",
+      "12.4",
+      "7.5"
+     ],
+     "text": "Premises approvals first: use class and planning, fire risk assessment, accessibility, insurance."
+    },
+    {
+     "id": "OV4",
+     "if": "in(t19_q8,['3_6m','later'])",
+     "effect": "note",
+     "text": "Use the lead time to complete training, qualifications and premises works."
+    },
+    {
+     "id": "OV5",
+     "if": "eq(t19_q9,true)",
+     "effect": "note",
+     "guides": [
+      "20.4",
+      "20.5",
+      "20.6"
+     ],
+     "text": "Agree the owners' split and agreement before applying, because the regulator will ask who owns and controls the business."
+    }
+   ],
+   "order_of_work": [
+    "Confirm regulators (this tool; Guide 5.2) and write to any you are unsure about",
+    "Fix the legal structure and premises position (Guides 3, 17, 5.6; owners: Guide 20; home: Guide 22)",
+    "Complete training, qualifications, DBS and fit-and-proper checks",
+    "Apply (registration, licence or authorisation) and book inspections",
+    "Arrange insurance and policies the regulator expects (Guides 7, 12)",
+    "Pass inspections; receive the approval; display it where required",
+    "Start trading; diary renewals, fees and inspection cycles (19.9)"
+   ],
+   "lead_times": {
+    "as_at": "2026-11-14",
+    "rows": [
+     [
+      "Food business registration",
+      "At least 28 days before trading; inspection soon after opening"
+     ],
+     [
+      "Ofsted childcare registration",
+      "Weeks to a few months, with DBS and visit"
+     ],
+     [
+      "CQC registration",
+      "Several months; backlogs reported"
+     ],
+     [
+      "FCA authorisation",
+      "Several months"
+     ],
+     [
+      "SIA licence",
+      "Training first, then application; weeks"
+     ],
+     [
+      "Taxi and private hire",
+      "Weeks to months with knowledge tests and medicals"
+     ],
+     [
+      "Animal activity licence",
+      "Weeks, with a vet or council inspection"
+     ],
+     [
+      "Waste carrier registration",
+      "Days to weeks"
+     ],
+     [
+      "CIS registration",
+      "Days to weeks; gross payment status needs a qualifying history"
+     ]
+    ]
+   },
+   "worked_examples": [
+    {
+     "name": "Home baker",
+     "answers": {
+      "t19_q2": [
+       "food"
+      ],
+      "t19_q5": [
+       "home"
+      ],
+      "t19_q8": "1_3m"
+     },
+     "expect": {
+      "matched": [
+       "S1"
+      ],
+      "t_rules": [
+       "T6"
+      ]
+     }
+    },
+    {
+     "name": "Home baker wanting to start within 4 weeks",
+     "answers": {
+      "t19_q2": [
+       "food"
+      ],
+      "t19_q5": [
+       "home"
+      ],
+      "t19_q8": "lt4w"
+     },
+     "expect": {
+      "t_rules": [
+       "T1b",
+       "T6"
+      ],
+      "not": [
+       "T1"
+      ]
+     }
+    },
+    {
+     "name": "Plumber and heating engineer with subcontractors",
+     "answers": {
+      "t19_q2": [
+       "construction",
+       "gas_electric"
+      ],
+      "t19_q4": "both"
+     },
+     "expect": {
+      "matched": [
+       "S7",
+       "S8"
+      ],
+      "t_rules": [
+       "T5"
+      ]
+     }
+    },
+    {
+     "name": "Mobile beautician",
+     "answers": {
+      "t19_q2": [
+       "beauty"
+      ],
+      "t19_q5": [
+       "mobile"
+      ]
+     },
+     "expect": {
+      "matched": [
+       "S4"
+      ]
+     }
+    },
+    {
+     "name": "Bookkeeper holding client money",
+     "answers": {
+      "t19_q2": [
+       "professional"
+      ]
+     },
+     "expect": {
+      "matched": [
+       "S6"
+      ],
+      "t_rules": [
+       "T3"
+      ]
+     }
+    },
+    {
+     "name": "Dog day care at home",
+     "answers": {
+      "t19_q2": [
+       "animals"
+      ],
+      "t19_q5": [
+       "home"
+      ]
+     },
+     "expect": {
+      "matched": [
+       "S11"
+      ],
+      "t_rules": [
+       "T4",
+       "T6"
+      ]
+     }
+    },
+    {
+     "name": "Small security firm",
+     "answers": {
+      "t19_q2": [
+       "security"
+      ],
+      "t19_q6": true
+     },
+     "expect": {
+      "matched": [
+       "S9"
+      ],
+      "t_rules": [
+       "T4"
+      ],
+      "overrides": [
+       "OV2"
+      ]
+     }
+    },
+    {
+     "name": "Two friends opening a nursery in rented premises",
+     "answers": {
+      "t19_q2": [
+       "childcare"
+      ],
+      "t19_q3": true,
+      "t19_q5": [
+       "public_premises"
+      ],
+      "t19_q9": true,
+      "t19_lease": true
+     },
+     "expect": {
+      "matched": [
+       "S2",
+       "S17"
+      ],
+      "t_rules": [
+       "T8"
+      ]
+     }
+    },
+    {
+     "name": "Nursery wanting to open within 4 weeks",
+     "answers": {
+      "t19_q2": [
+       "childcare"
+      ],
+      "t19_q3": true,
+      "t19_q8": "lt4w"
+     },
+     "expect": {
+      "t_rules": [
+       "T1"
+      ]
+     }
+    },
+    {
+     "name": "Buyer of a cafe importing coffee",
+     "answers": {
+      "t19_q2": [
+       "food"
+      ],
+      "t19_q10": true,
+      "t19_q11": true
+     },
+     "expect": {
+      "matched": [
+       "S1",
+       "S18"
+      ],
+      "t_rules": [
+       "T7"
+      ]
+     }
+    },
+    {
+     "name": "Nothing answered: no sector rules fire (extra)",
+     "answers": {},
+     "expect": {
+      "matched": [],
+      "t_rules": []
+     }
+    },
+    {
+     "name": "Nursery, DBS not done (extra)",
+     "answers": {
+      "t19_q2": [
+       "childcare"
+      ],
+      "t19_q3": true,
+      "t19_dbs_done": false
+     },
+     "expect": {
+      "matched": [
+       "S2"
+      ],
+      "t_rules": [
+       "T2"
+      ]
+     }
+    }
+   ]
+  },
+  "20.2": {
+   "id": "20.2",
+   "title": "Partners and co-founders: help me decide",
+   "questions": [
+    {
+     "id": "t20_q1",
+     "text": "Which structure are you using?",
+     "type": "single",
+     "options": [
+      [
+       "partnership",
+       "General partnership"
+      ],
+      [
+       "llp",
+       "LLP"
+      ],
+      [
+       "company",
+       "Limited company"
+      ],
+      [
+       "undecided",
+       "Not decided"
+      ]
+     ]
+    },
+    {
+     "id": "t20_q2",
+     "text": "How many owners?",
+     "type": "single",
+     "options": [
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3_5",
+       "3 to 5"
+      ],
+      [
+       "6plus",
+       "6 or more"
+      ]
+     ]
+    },
+    {
+     "id": "t20_q3",
+     "text": "Planned split?",
+     "type": "single",
+     "options": [
+      [
+       "equal",
+       "Equal (50/50 or equal shares)"
+      ],
+      [
+       "unequal_majority",
+       "Unequal, one person holds over 50%"
+      ],
+      [
+       "unequal_no_majority",
+       "Unequal, nobody holds over 50%"
+      ],
+      [
+       "not_decided",
+       "Not decided"
+      ]
+     ]
+    },
+    {
+     "id": "t20_q4",
+     "text": "Will every owner work in the business?",
+     "type": "single",
+     "options": [
+      [
+       "all_ft",
+       "All full time"
+      ],
+      [
+       "some_pt",
+       "Some part time or not at all"
+      ],
+      [
+       "mixed",
+       "Mixed"
+      ]
+     ]
+    },
+    {
+     "id": "t20_q5",
+     "text": "Is any owner putting in money, property or IP rather than time?",
+     "type": "bool"
+    },
+    {
+     "id": "t20_q6",
+     "text": "Will you seek outside investment, or give staff shares or options?",
+     "type": "single",
+     "options": [
+      [
+       "within12",
+       "Within 12 months"
+      ],
+      [
+       "later",
+       "Possibly later"
+      ],
+      [
+       "no",
+       "No"
+      ]
+     ]
+    },
+    {
+     "id": "t20_q7",
+     "text": "Do any owners have a business or job that could compete or overlap?",
+     "type": "bool"
+    },
+    {
+     "id": "t20_q8",
+     "text": "Is any owner a company, trust, or based outside the UK?",
+     "type": "bool"
+    },
+    {
+     "id": "t20_q9",
+     "text": "Are any owners spouses, family or close friends?",
+     "type": "bool"
+    },
+    {
+     "id": "t20_q10",
+     "text": "Do you already have a written agreement?",
+     "type": "single",
+     "options": [
+      [
+       "yes",
+       "Yes"
+      ],
+      [
+       "draft",
+       "Draft"
+      ],
+      [
+       "no",
+       "No"
+      ]
+     ]
+    },
+    {
+     "id": "t20_commit",
+     "text": "Are you about to commit money, stock or contracts?",
+     "type": "bool",
+     "show": "eq(t20_q10,'no')"
+    },
+    {
+     "id": "t20_q11",
+     "text": "Does the business need a lease, loan or licence that owners will have to guarantee or be approved for?",
+     "type": "single",
+     "options": [
+      [
+       "guarantee",
+       "Lease or loan guarantee"
+      ],
+      [
+       "regulated",
+       "Regulated licence (owners checked)"
+      ],
+      [
+       "both",
+       "Both"
+      ],
+      [
+       "no",
+       "No"
+      ]
+     ]
+    },
+    {
+     "id": "t20_q12",
+     "text": "Are you buying into or buying an existing business or franchise together?",
+     "type": "bool"
+    },
+    {
+     "id": "t20_q13",
+     "text": "Will the business run from an owner's home, or will an owner's home or property be used as security?",
+     "type": "bool"
+    }
+   ],
+   "knockouts": [
+    {
+     "id": "K1",
+     "type": "hard",
+     "if": "eq(t20_q10,'no') && eq(t20_commit,true)",
+     "text": "Stop. Sign at least a short heads-of-terms or interim agreement before spending money or trading (20.3, 20.5, 20.6)."
+    },
+    {
+     "id": "K2",
+     "type": "hard",
+     "if": "eq(t20_q1,'undecided')",
+     "text": "Go to Guide 3 first, then return."
+    },
+    {
+     "id": "K3",
+     "type": "soft",
+     "if": "eq(t20_q3,'equal') && eq(t20_q2,'2')",
+     "text": "Deadlock warning: add a deadlock clause (20.6, 20.8)."
+    },
+    {
+     "id": "K4",
+     "type": "soft",
+     "if": "eq(t20_q3,'not_decided')",
+     "text": "Complete the split worksheet before agreeing anything."
+    },
+    {
+     "id": "K5",
+     "type": "soft",
+     "if": "eq(t20_q5,true)",
+     "text": "Record contributions and assign IP to the business (Guide 12.5)."
+    },
+    {
+     "id": "K6",
+     "type": "soft",
+     "if": "in(t20_q11,['guarantee','both'])",
+     "text": "Agree who guarantees, how much, and how the guarantors are protected before anyone signs (Guide 17.4, 6.6, 20.4).",
+     "guides": [
+      "17.4",
+      "6.6",
+      "20.4"
+     ]
+    },
+    {
+     "id": "K7",
+     "type": "soft",
+     "if": "in(t20_q11,['regulated','both'])",
+     "text": "Every owner may need to be fit and proper and approved or notified to the regulator; make cooperation a condition of ownership (Guide 19.2, 19.4 to 19.8).",
+     "guides": [
+      "19.2"
+     ]
+    },
+    {
+     "id": "K8",
+     "type": "soft",
+     "if": "eq(t20_q12,true)",
+     "text": "Use Guide 23 (23.2 to decide, 23.6 and 23.7) alongside this guide: the buying agreement and the owners' agreement are separate documents and should be signed in the right order.",
+     "guides": [
+      "23.2",
+      "23.6",
+      "23.7"
+     ]
+    },
+    {
+     "id": "K9",
+     "type": "soft",
+     "if": "eq(t20_q13,true)",
+     "text": "Check the mortgage, lease and insurance first, and keep home ownership and business ownership separate in writing (Guide 22.3, 22.6; 22.5 for the tax trap).",
+     "guides": [
+      "22.3",
+      "22.6",
+      "22.5"
+     ]
+    }
+   ],
+   "agreement_rules": [
+    {
+     "id": "A1",
+     "if": "eq(t20_q1,'partnership')",
+     "agreement_type": "partnership_agreement",
+     "text": "Written partnership agreement (20.5) plus HMRC partnership registration (20.5 Part B)"
+    },
+    {
+     "id": "A2",
+     "if": "eq(t20_q1,'llp')",
+     "agreement_type": "llp_agreement",
+     "text": "LLP agreement (20.6 Part A), designated members, Companies House"
+    },
+    {
+     "id": "A3",
+     "if": "eq(t20_q1,'company') && eq(t20_q2,'2') && eq(t20_q4,'all_ft')",
+     "agreement_type": "founders_agreement",
+     "text": "Founders' agreement or short shareholders' agreement with vesting, leaver and deadlock terms (20.6 Part B)"
+    },
+    {
+     "id": "A4",
+     "if": "eq(t20_q1,'company') && (in(t20_q2,['3_5','6plus']) || eq(t20_q6,'within12') || in(t20_q4,['some_pt','mixed']))",
+     "agreement_type": "full_shareholders_agreement",
+     "text": "Full shareholders' agreement (20.6 Part B) and a matching set of articles"
+    },
+    {
+     "id": "A5",
+     "if": "eq(t20_q1,'company')",
+     "agreement_type": "shareholders_agreement",
+     "text": "Shareholders' agreement (20.6 Part B)"
+    }
+   ],
+   "add_ons": [
+    {
+     "id": "C1",
+     "if": "in(t20_q4,['some_pt','mixed'])",
+     "adds": "Time commitment, pay for working owners, remedies for non-performance"
+    },
+    {
+     "id": "C2",
+     "if": "eq(t20_q6,'within12')",
+     "adds": "Pre-emption rights, anti-dilution, drag-along and tag-along, rules for option pool (20.7)"
+    },
+    {
+     "id": "C3",
+     "if": "in(t20_q6,['later','within12'])",
+     "adds": "Share classes, EMI check (20.7)"
+    },
+    {
+     "id": "C4",
+     "if": "eq(t20_q7,true)",
+     "adds": "Non-compete, conflicts of interest and outside-work rules (reasonable scope only)"
+    },
+    {
+     "id": "C5",
+     "if": "eq(t20_q8,true)",
+     "adds": "Tax and residence advice, corporate owner rules, PSC and identity verification checks (20.6); where goods or customers cross a border, see Guide 21"
+    },
+    {
+     "id": "C6",
+     "if": "eq(t20_q9,true)",
+     "adds": "Relationship breakdown and death clauses; consider independent advice for each person"
+    },
+    {
+     "id": "C7",
+     "if": "eq(t20_q3,'unequal_majority')",
+     "adds": "Minority protections (reserved matters list)"
+    },
+    {
+     "id": "C8",
+     "if": "eq(t20_q3,'unequal_no_majority')",
+     "adds": "Voting and tie-break rules"
+    },
+    {
+     "id": "C9",
+     "if": "true",
+     "adds": "Vesting (company founders only), leaver terms, IP assignment, confidentiality, dispute process, exit terms (20.4, 20.6, 20.8)"
+    },
+    {
+     "id": "C10",
+     "if": "in(t20_q11,['guarantee','both'])",
+     "adds": "Guarantor protection clause: share of liability, indemnity between owners, release on leaving (20.4, 20.8)"
+    },
+    {
+     "id": "C11",
+     "if": "in(t20_q11,['regulated','both'])",
+     "adds": "Fit-and-proper cooperation, notification and removal of an owner who loses approval (20.6, 20.8; Guide 19.9)"
+    },
+    {
+     "id": "C12",
+     "if": "eq(t20_q12,true)",
+     "adds": "Warranties and price-adjustment terms are in the purchase documents (Guide 23.7); add a clause on how the owners fund any shortfall or deferred payments (20.4)"
+    }
+   ],
+   "worksheet": {
+    "weights": {
+     "idea": 0.15,
+     "cash": 0.2,
+     "commitment": 0.25,
+     "skills": 0.2,
+     "contacts": 0.1,
+     "assets": 0.1
+    },
+    "factors": [
+     [
+      "idea",
+      "Idea and early work already done"
+     ],
+     [
+      "cash",
+      "Cash invested"
+     ],
+     [
+      "commitment",
+      "Full-time commitment going forward"
+     ],
+     [
+      "skills",
+      "Skills critical to the business"
+     ],
+     [
+      "contacts",
+      "Contacts, customers, reputation"
+     ],
+     [
+      "assets",
+      "Assets or IP contributed"
+     ]
+    ],
+    "test": {
+     "owners": {
+      "A": {
+       "idea": 5,
+       "cash": 0,
+       "commitment": 5,
+       "skills": 3,
+       "contacts": 2,
+       "assets": 0
+      },
+      "B": {
+       "idea": 0,
+       "cash": 5,
+       "commitment": 3,
+       "skills": 4,
+       "contacts": 3,
+       "assets": 2
+      }
+     }
+    }
+   },
+   "worked_examples": [
+    {
+     "name": "Two friends, company, both full time, equal split",
+     "answers": {
+      "t20_q1": "company",
+      "t20_q2": "2",
+      "t20_q3": "equal",
+      "t20_q4": "all_ft",
+      "t20_q6": "no"
+     },
+     "expect": {
+      "agreement_type": "founders_agreement",
+      "knockouts": [
+       "K3"
+      ],
+      "add_ons": [
+       "C9"
+      ]
+     }
+    },
+    {
+     "name": "Plumber and electrician, general partnership",
+     "answers": {
+      "t20_q1": "partnership",
+      "t20_q2": "2",
+      "t20_q7": true
+     },
+     "expect": {
+      "agreement_type": "partnership_agreement",
+      "add_ons": [
+       "C4",
+       "C9"
+      ]
+     }
+    },
+    {
+     "name": "Founder, part-time developer and investor friend",
+     "answers": {
+      "t20_q1": "company",
+      "t20_q2": "3_5",
+      "t20_q3": "unequal_no_majority",
+      "t20_q4": "some_pt",
+      "t20_q5": true,
+      "t20_q6": "within12"
+     },
+     "expect": {
+      "agreement_type": "full_shareholders_agreement",
+      "add_ons": [
+       "C1",
+       "C2",
+       "C3",
+       "C8",
+       "C9"
+      ],
+      "knockouts": [
+       "K5"
+      ]
+     }
+    },
+    {
+     "name": "Couple, parents lending money",
+     "answers": {
+      "t20_q1": "company",
+      "t20_q2": "2",
+      "t20_q4": "all_ft",
+      "t20_q9": true
+     },
+     "expect": {
+      "agreement_type": "founders_agreement",
+      "add_ons": [
+       "C6",
+       "C9"
+      ]
+     }
+    },
+    {
+     "name": "Three-person LLP of consultants",
+     "answers": {
+      "t20_q1": "llp",
+      "t20_q2": "3_5"
+     },
+     "expect": {
+      "agreement_type": "llp_agreement"
+     }
+    },
+    {
+     "name": "Two partners, nursery, rented premises",
+     "answers": {
+      "t20_q1": "partnership",
+      "t20_q2": "2",
+      "t20_q11": "both"
+     },
+     "expect": {
+      "agreement_type": "partnership_agreement",
+      "knockouts": [
+       "K6",
+       "K7"
+      ],
+      "add_ons": [
+       "C10",
+       "C11",
+       "C9"
+      ]
+     }
+    },
+    {
+     "name": "Two friends buying a franchise together",
+     "answers": {
+      "t20_q1": "company",
+      "t20_q2": "2",
+      "t20_q4": "all_ft",
+      "t20_q12": true
+     },
+     "expect": {
+      "agreement_type": "founders_agreement",
+      "knockouts": [
+       "K8"
+      ],
+      "add_ons": [
+       "C12",
+       "C9"
+      ]
+     }
+    },
+    {
+     "name": "Split worksheet test (recomputed: A 2.8, B 3.05)",
+     "answers": {},
+     "expect": {
+      "A_score": 2.8,
+      "B_score": 3.05,
+      "A_share": 0.48,
+      "B_share": 0.52
+     }
+    },
+    {
+     "name": "Not decided structure, about to commit money (extra)",
+     "answers": {
+      "t20_q1": "undecided",
+      "t20_q10": "no",
+      "t20_commit": true
+     },
+     "expect": {
+      "agreement_type": null,
+      "knockouts": [
+       "K1",
+       "K2"
+      ]
+     }
+    }
+   ]
+  },
+  "21.2": {
+   "id": "21.2",
+   "title": "Import and export: help me decide",
+   "questions": [
+    {
+     "id": "t21_q1",
+     "text": "What will you do? (tick all)",
+     "type": "multi",
+     "options": [
+      [
+       "import",
+       "Import goods"
+      ],
+      [
+       "export",
+       "Export goods"
+      ],
+      [
+       "digital",
+       "Sell digital products or services abroad"
+      ],
+      [
+       "gb_ni",
+       "Move goods between Great Britain and Northern Ireland"
+      ],
+      [
+       "consumers_abroad",
+       "Sell to consumers abroad online"
+      ]
+     ]
+    },
+    {
+     "id": "t21_q2",
+     "text": "Where will goods come from or go to? (tick all)",
+     "type": "multi",
+     "options": [
+      [
+       "eu",
+       "EU"
+      ],
+      [
+       "ni",
+       "Northern Ireland"
+      ],
+      [
+       "row",
+       "Rest of the world"
+      ],
+      [
+       "not_sure",
+       "Not sure"
+      ]
+     ]
+    },
+    {
+     "id": "t21_q3",
+     "text": "VAT status",
+     "type": "single",
+     "options": [
+      [
+       "registered",
+       "VAT-registered"
+      ],
+      [
+       "will_register",
+       "Will register"
+      ],
+      [
+       "not_registered",
+       "Not registered and below the threshold"
+      ]
+     ]
+    },
+    {
+     "id": "t21_q4",
+     "text": "What goods? (tick all)",
+     "type": "multi",
+     "options": [
+      [
+       "general",
+       "General goods"
+      ],
+      [
+       "food_animal",
+       "Food, drink or animal products"
+      ],
+      [
+       "plants_wood",
+       "Plants or wood"
+      ],
+      [
+       "chemicals",
+       "Chemicals, fuel or hazardous"
+      ],
+      [
+       "electrical",
+       "Electronics or electrical"
+      ],
+      [
+       "cosmetics_medical",
+       "Cosmetics, medicines or medical devices"
+      ],
+      [
+       "textiles",
+       "Textiles or footwear"
+      ],
+      [
+       "alcohol_tobacco",
+       "Alcohol or tobacco"
+      ],
+      [
+       "controlled_tech",
+       "Technology, software or equipment that could be controlled"
+      ],
+      [
+       "not_goods",
+       "Not goods (services or digital only)"
+      ]
+     ]
+    },
+    {
+     "id": "t21_q5",
+     "text": "How often?",
+     "type": "single",
+     "options": [
+      [
+       "one_off",
+       "One-off or trial"
+      ],
+      [
+       "few_year",
+       "A few times a year"
+      ],
+      [
+       "monthly",
+       "Monthly"
+      ],
+      [
+       "weekly",
+       "Weekly or more"
+      ]
+     ]
+    },
+    {
+     "id": "t21_q6",
+     "text": "Who arranges shipping and customs?",
+     "type": "single",
+     "options": [
+      [
+       "supplier",
+       "Supplier or customer delivers and clears (DDP or similar)"
+      ],
+      [
+       "forwarder",
+       "A freight forwarder or courier"
+      ],
+      [
+       "broker",
+       "A customs broker"
+      ],
+      [
+       "not_sure",
+       "I am not sure"
+      ]
+     ]
+    },
+    {
+     "id": "t21_q7",
+     "text": "Customers or sellers abroad",
+     "type": "single",
+     "options": [
+      [
+       "businesses",
+       "Businesses"
+      ],
+      [
+       "consumers",
+       "Consumers"
+      ],
+      [
+       "both",
+       "Both"
+      ]
+     ]
+    },
+    {
+     "id": "t21_q8",
+     "text": "Do you sell through a marketplace that handles customs and VAT?",
+     "type": "single",
+     "options": [
+      [
+       "yes",
+       "Yes"
+      ],
+      [
+       "no",
+       "No"
+      ],
+      [
+       "partly",
+       "Partly"
+      ]
+     ]
+    }
+   ],
+   "knockouts": [
+    {
+     "id": "K1",
+     "type": "hard",
+     "if": "has(t21_q4,'controlled_tech')",
+     "text": "Stop. Check the UK Strategic Export Control Lists and sanctions rules before quoting or shipping (21.8)."
+    },
+    {
+     "id": "K2",
+     "type": "hard",
+     "if": "has(t21_q4,'alcohol_tobacco')",
+     "text": "Stop. Excise rules, licences and duty suspension apply; take specialist advice (21.8; Guide 5.5)."
+    },
+    {
+     "id": "K3",
+     "type": "hard",
+     "if": "any(t21_q4,['food_animal','plants_wood','chemicals']) && has(t21_q1,'import')",
+     "text": "Stop. Import conditions, certificates or notifications may apply before the goods leave the supplier (21.4 Step 5; Guide 19)."
+    },
+    {
+     "id": "K4",
+     "type": "soft",
+     "if": "eq(t21_q3,'not_registered') && has(t21_q1,'export')",
+     "text": "You cannot zero-rate in the same way; check whether registration is needed or worthwhile (Guides 4.2 to 4.4; 21.6)."
+    },
+    {
+     "id": "K5",
+     "type": "soft",
+     "if": "has(t21_q2,'not_sure')",
+     "text": "Decide the countries first; rules differ sharply between the EU, Northern Ireland and other countries."
+    },
+    {
+     "id": "K6",
+     "type": "soft",
+     "if": "has(t21_q1,'import') && eq(t21_q5,'one_off')",
+     "text": "Start with a full-service route (21.4 Step 3) rather than learning CDS on a live shipment."
+    }
+   ],
+   "applies": [
+    {
+     "id": "A1",
+     "if": "has(t21_q1,'import')",
+     "adds": "EORI, customs handling, commodity codes, duty and import VAT, landed cost",
+     "guides": [
+      "21.3",
+      "21.4",
+      "21.5",
+      "18.4"
+     ]
+    },
+    {
+     "id": "A2",
+     "if": "has(t21_q1,'import') && in(t21_q3,['registered','will_register'])",
+     "adds": "Postponed VAT accounting",
+     "guides": [
+      "21.5",
+      "4.2"
+     ]
+    },
+    {
+     "id": "A3",
+     "if": "has(t21_q1,'import') && has(t21_q2,'eu')",
+     "adds": "Origin check for zero or reduced duty; EU supplier statement on origin",
+     "guides": [
+      "21.5"
+     ]
+    },
+    {
+     "id": "A4",
+     "if": "has(t21_q1,'export')",
+     "adds": "EORI, export declarations, proof of export, VAT zero-rating, destination rules",
+     "guides": [
+      "21.3",
+      "21.6"
+     ]
+    },
+    {
+     "id": "A5",
+     "if": "has(t21_q1,'export') && has(t21_q2,'eu')",
+     "adds": "Statement on origin for zero tariff, EU VAT scheme check for consumers",
+     "guides": [
+      "21.6",
+      "21.7"
+     ]
+    },
+    {
+     "id": "A6",
+     "if": "has(t21_q1,'gb_ni') || has(t21_q2,'ni')",
+     "adds": "XI EORI, UK Internal Market Scheme and Trader Support Service check",
+     "guides": [
+      "21.7"
+     ]
+    },
+    {
+     "id": "A7",
+     "if": "has(t21_q1,'consumers_abroad') && has(t21_q2,'eu')",
+     "adds": "IOSS or EU VAT registration and EU duty check",
+     "guides": [
+      "21.7"
+     ]
+    },
+    {
+     "id": "A8",
+     "if": "has(t21_q1,'digital')",
+     "adds": "Place-of-supply VAT rules and overseas VAT schemes",
+     "guides": [
+      "21.7",
+      "4.2"
+     ]
+    },
+    {
+     "id": "A9",
+     "if": "in(t21_q8,['yes','partly'])",
+     "adds": "Marketplace customs and VAT role check; keep your own records",
+     "guides": [
+      "21.7",
+      "15.6"
+     ]
+    },
+    {
+     "id": "A10",
+     "if": "any(t21_q4,['electrical','cosmetics_medical','textiles'])",
+     "adds": "Product safety, labelling and approvals; check import conditions",
+     "guides": [
+      "12.6",
+      "19",
+      "21.4"
+     ]
+    },
+    {
+     "id": "A11",
+     "if": "true",
+     "adds": "Sanctions screening and records",
+     "guides": [
+      "21.8"
+     ]
+    }
+   ],
+   "handling": [
+    {
+     "id": "H1",
+     "if": "eq(t21_q6,'supplier') && has(t21_q1,'import')",
+     "customs_method": "check_importer_of_record",
+     "text": "Check who is the importer of record. Under DDP the seller clears and pays duty and import VAT, and you may not be able to reclaim VAT if the paperwork is in their name (21.4 Step 3)."
+    },
+    {
+     "id": "H2",
+     "if": "in(t21_q5,['one_off','few_year'])",
+     "customs_method": "full_service_forwarder",
+     "text": "Full-service freight forwarder with customs brokerage (door to door quote including duty and VAT estimates)"
+    },
+    {
+     "id": "H3",
+     "if": "eq(t21_q5,'monthly')",
+     "customs_method": "broker_standing_instruction",
+     "text": "Customs broker or forwarder with a standing instruction; consider PVA and a deferment account (21.3)"
+    },
+    {
+     "id": "H4",
+     "if": "eq(t21_q5,'weekly')",
+     "customs_method": "broker_or_in_house",
+     "text": "Compare a broker's per-declaration price with doing declarations in-house through CDS-compatible software; keep a broker for complex goods"
+    },
+    {
+     "id": "H5",
+     "if": "eq(t21_q8,'yes')",
+     "customs_method": "marketplace_programme",
+     "text": "Marketplace programme may handle part of customs and VAT; read its terms and keep your own EORI and VAT records"
+    },
+    {
+     "id": "H6",
+     "if": "true",
+     "customs_method": "courier_plus_broker",
+     "text": "Courier or forwarder quote plus a broker and review after the first shipment"
+    }
+   ],
+   "do_not_ship_until": [
+    "EORI (A1, A4)",
+    "Commodity codes",
+    "Any licences or certificates (K1 to K3)",
+    "Sanctions check (A11)",
+    "Insurance",
+    "Landed cost worked out (A1)"
+   ],
+   "worked_examples": [
+    {
+     "name": "500 mugs from China, one-off",
+     "answers": {
+      "t21_q1": [
+       "import"
+      ],
+      "t21_q2": [
+       "row"
+      ],
+      "t21_q3": "registered",
+      "t21_q4": [
+       "general"
+      ],
+      "t21_q5": "one_off"
+     },
+     "expect": {
+      "applies": [
+       "A1",
+       "A2",
+       "A11"
+      ],
+      "knockouts": [
+       "K6"
+      ],
+      "customs_method": "full_service_forwarder"
+     }
+    },
+    {
+     "name": "Bike parts importer, monthly from the EU",
+     "answers": {
+      "t21_q1": [
+       "import"
+      ],
+      "t21_q2": [
+       "eu"
+      ],
+      "t21_q3": "registered",
+      "t21_q5": "monthly"
+     },
+     "expect": {
+      "applies": [
+       "A1",
+       "A2",
+       "A3",
+       "A11"
+      ],
+      "customs_method": "broker_standing_instruction"
+     }
+    },
+    {
+     "name": "Ceramics maker exporting weekly to Germany and France",
+     "answers": {
+      "t21_q1": [
+       "export",
+       "consumers_abroad"
+      ],
+      "t21_q2": [
+       "eu"
+      ],
+      "t21_q5": "weekly"
+     },
+     "expect": {
+      "applies": [
+       "A4",
+       "A5",
+       "A7",
+       "A11"
+      ],
+      "customs_method": "broker_or_in_house"
+     }
+    },
+    {
+     "name": "Plumbing supplies, Birmingham to Belfast",
+     "answers": {
+      "t21_q1": [
+       "gb_ni"
+      ],
+      "t21_q2": [
+       "ni"
+      ]
+     },
+     "expect": {
+      "applies": [
+       "A6",
+       "A11"
+      ]
+     }
+    },
+    {
+     "name": "Software company selling to EU consumers",
+     "answers": {
+      "t21_q1": [
+       "digital"
+      ],
+      "t21_q4": [
+       "not_goods"
+      ]
+     },
+     "expect": {
+      "applies": [
+       "A8",
+       "A11"
+      ]
+     }
+    },
+    {
+     "name": "Engineering firm, machine parts abroad",
+     "answers": {
+      "t21_q1": [
+       "export"
+      ],
+      "t21_q4": [
+       "controlled_tech"
+      ]
+     },
+     "expect": {
+      "knockouts": [
+       "K1"
+      ]
+     }
+    },
+    {
+     "name": "Importer under DDP terms (extra)",
+     "answers": {
+      "t21_q1": [
+       "import"
+      ],
+      "t21_q6": "supplier",
+      "t21_q5": "monthly"
+     },
+     "expect": {
+      "customs_method": "check_importer_of_record"
+     }
+    }
+   ]
+  }
+ }
+}

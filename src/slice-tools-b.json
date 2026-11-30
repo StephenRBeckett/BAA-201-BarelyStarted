@@ -1,0 +1,1205 @@
+{
+  "note": "Slice data part 2: tools 10.2 (from 07-tools-b v0.3) and 15.2 (from 07-tools-c v0.2). Prose-only fields left out. In 15.2 the examples' '1_10 (added)' answers are sent as '1_10', as the source build note says.",
+  "tools": {
+    "10.2": {
+      "id": "10.2",
+      "title": "Marketing and sales: help me decide",
+      "questions": [
+        {
+          "id": "t10_q1",
+          "text": "Who buys from you?",
+          "type": "single",
+          "options": [
+            [
+              "local_consumers",
+              "Local consumers"
+            ],
+            [
+              "national_consumers",
+              "National or online consumers"
+            ],
+            [
+              "local_business",
+              "Local businesses"
+            ],
+            [
+              "national_business",
+              "National or international businesses"
+            ]
+          ]
+        },
+        {
+          "id": "t10_q2",
+          "text": "Marketing budget per month",
+          "type": "band",
+          "options": [
+            [
+              "0",
+              "£0"
+            ],
+            [
+              "lt200",
+              "Under £200"
+            ],
+            [
+              "200_1000",
+              "£200 to £1,000"
+            ],
+            [
+              "gt1000",
+              "Over £1,000"
+            ]
+          ]
+        },
+        {
+          "id": "t10_q3",
+          "text": "Time you can give marketing per week",
+          "type": "band",
+          "options": [
+            [
+              "lt3",
+              "Under 3 hours"
+            ],
+            [
+              "3_8",
+              "3 to 8 hours"
+            ],
+            [
+              "gt8",
+              "More than 8 hours"
+            ]
+          ]
+        },
+        {
+          "id": "t10_q4",
+          "text": "How long do customers take to decide?",
+          "type": "single",
+          "options": [
+            [
+              "same_day",
+              "Same day"
+            ],
+            [
+              "few_days",
+              "A few days"
+            ],
+            [
+              "weeks_months",
+              "Weeks or months"
+            ]
+          ]
+        },
+        {
+          "id": "t10_q5",
+          "text": "Typical order value",
+          "type": "band",
+          "options": [
+            [
+              "lt50",
+              "Under £50"
+            ],
+            [
+              "50_500",
+              "£50 to £500"
+            ],
+            [
+              "500_5000",
+              "£500 to £5,000"
+            ],
+            [
+              "gt5000",
+              "Over £5,000"
+            ]
+          ]
+        },
+        {
+          "id": "t10_q6",
+          "text": "Will customers buy again?",
+          "type": "single",
+          "options": [
+            [
+              "often",
+              "Often"
+            ],
+            [
+              "occasionally",
+              "Occasionally"
+            ],
+            [
+              "rarely",
+              "Rarely"
+            ]
+          ]
+        },
+        {
+          "id": "t10_q7",
+          "text": "What are you comfortable with? (tick all)",
+          "type": "multi",
+          "options": [
+            [
+              "talking",
+              "Talking to people"
+            ],
+            [
+              "writing",
+              "Writing"
+            ],
+            [
+              "photos_video",
+              "Photos or video"
+            ],
+            [
+              "none",
+              "None of these"
+            ]
+          ]
+        },
+        {
+          "id": "t10_q8",
+          "text": "Do you have an existing network, customers or email list to start from?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "little",
+              "A little"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ]
+        },
+        {
+          "id": "t10_q9",
+          "text": "Do customers search for what you sell (for example 'emergency plumber')?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "sometimes",
+              "Sometimes"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ]
+        },
+        {
+          "id": "t10_q10",
+          "text": "Is your product or service visual or lifestyle-based?",
+          "type": "bool"
+        }
+      ],
+      "helpers": {
+        "consumers": "in(t10_q1,['local_consumers','national_consumers'])",
+        "businesses": "in(t10_q1,['local_business','national_business'])",
+        "local": "in(t10_q1,['local_consumers','local_business'])",
+        "over50": "in(t10_q5,['50_500','500_5000','gt5000'])",
+        "over500": "in(t10_q5,['500_5000','gt5000'])",
+        "under500": "in(t10_q5,['lt50','50_500'])",
+        "spend200plus": "in(t10_q2,['200_1000','gt1000'])"
+      },
+      "channels": [
+        {
+          "id": "A",
+          "name": "Referrals and word of mouth",
+          "guide": "10.4, 10.7",
+          "fits": [
+            "in(t10_q8,['yes','little'])",
+            "eq(t10_q6,'often')",
+            "over50"
+          ],
+          "poor": []
+        },
+        {
+          "id": "B",
+          "name": "Google Business Profile and local search",
+          "guide": "9.7, 9.8",
+          "fits": [
+            "local",
+            "eq(t10_q9,'yes')"
+          ],
+          "poor": [
+            "eq(t10_q1,'national_business')"
+          ]
+        },
+        {
+          "id": "C",
+          "name": "Website content and search (SEO)",
+          "guide": "9.8",
+          "fits": [
+            "in(t10_q9,['yes','sometimes'])",
+            "has(t10_q7,'writing')",
+            "eq(t10_q4,'weeks_months')"
+          ],
+          "poor": [
+            "eq(t10_q2,'0') && eq(t10_q3,'lt3')"
+          ]
+        },
+        {
+          "id": "D",
+          "name": "Networking and local groups",
+          "guide": "10.4",
+          "fits": [
+            "local",
+            "has(t10_q7,'talking')",
+            "over500"
+          ],
+          "poor": [
+            "has(t10_q7,'none')"
+          ]
+        },
+        {
+          "id": "E",
+          "name": "Social media content (organic)",
+          "guide": "9.7",
+          "fits": [
+            "eq(t10_q10,true)",
+            "has(t10_q7,'photos_video')",
+            "consumers"
+          ],
+          "poor": [
+            "eq(t10_q3,'lt3')",
+            "businesses && eq(t10_q5,'gt5000')"
+          ]
+        },
+        {
+          "id": "F",
+          "name": "Google Ads (search)",
+          "guide": "10.5",
+          "fits": [
+            "eq(t10_q9,'yes')",
+            "spend200plus",
+            "over500"
+          ],
+          "poor": [
+            "eq(t10_q9,'no')",
+            "eq(t10_q2,'0')",
+            "eq(t10_q5,'lt50') && eq(t10_q6,'rarely')"
+          ],
+          "paid": true
+        },
+        {
+          "id": "G",
+          "name": "Social ads (Facebook, Instagram, TikTok)",
+          "guide": "10.5",
+          "fits": [
+            "eq(t10_q10,true)",
+            "consumers",
+            "spend200plus"
+          ],
+          "poor": [
+            "eq(t10_q2,'0')",
+            "eq(t10_q4,'weeks_months') && eq(t10_q5,'gt5000')"
+          ],
+          "paid": true
+        },
+        {
+          "id": "H",
+          "name": "LinkedIn (organic and ads)",
+          "guide": "",
+          "fits": [
+            "eq(t10_q1,'national_business')",
+            "over500",
+            "eq(t10_q4,'weeks_months')"
+          ],
+          "poor": [
+            "consumers"
+          ]
+        },
+        {
+          "id": "I",
+          "name": "Email marketing to your own list",
+          "guide": "10.5",
+          "fits": [
+            "in(t10_q6,['often','occasionally'])",
+            "eq(t10_q8,'yes')",
+            "has(t10_q7,'writing')"
+          ],
+          "poor": [
+            "eq(t10_q6,'rarely') && eq(t10_q8,'no')"
+          ]
+        },
+        {
+          "id": "J",
+          "name": "Partnerships and referral partners",
+          "guide": "10.4",
+          "fits": [
+            "businesses || eq(t10_q1,'local_consumers')",
+            "over500",
+            "eq(t10_q4,'weeks_months')"
+          ],
+          "poor": []
+        },
+        {
+          "id": "K",
+          "name": "Direct outreach to businesses",
+          "guide": "10.4",
+          "fits": [
+            "businesses",
+            "any(t10_q7,['talking','writing'])",
+            "over500"
+          ],
+          "poor": [
+            "consumers"
+          ]
+        },
+        {
+          "id": "L",
+          "name": "Local print, signs and vehicles",
+          "guide": "",
+          "fits": [
+            "eq(t10_q1,'local_consumers')",
+            "in(t10_q4,['same_day','few_days'])",
+            "under500"
+          ],
+          "poor": [
+            "eq(t10_q1,'national_consumers')"
+          ]
+        },
+        {
+          "id": "M",
+          "name": "Marketplaces and platforms (products and some services, including trade directories)",
+          "guide": "15",
+          "fits": [
+            "under500",
+            "in(t10_q9,['yes','sometimes'])",
+            "in(t10_q2,['0','lt200'])"
+          ],
+          "poor": [
+            "eq(t10_q5,'gt5000')"
+          ]
+        },
+        {
+          "id": "N",
+          "name": "Events, stalls and shows",
+          "guide": "",
+          "fits": [
+            "eq(t10_q10,true)",
+            "has(t10_q7,'talking')",
+            "under500"
+          ],
+          "poor": [
+            "eq(t10_q3,'lt3')"
+          ]
+        }
+      ],
+      "tie_order": [
+        "B",
+        "A",
+        "D",
+        "J",
+        "K",
+        "H",
+        "L",
+        "N",
+        "C",
+        "E",
+        "I",
+        "M",
+        "G",
+        "F"
+      ],
+      "tie_order_note": "Decided 2026-11-20. It writes the guide's three tie-break ideas (cheap to test, fits your time, reaches people already looking for you) as one fixed order: B first because customers are already searching; free relationship channels next; paid channels (G, F) last.",
+      "budget_time_rules": [
+        {
+          "if": "eq(t10_q2,'0')",
+          "text": "Use A, B, D, J and free social. Spend time, not money, until sales start."
+        },
+        {
+          "if": "eq(t10_q2,'lt200')",
+          "text": "Put most of it into B (profile quality, photos), a small email tool, local materials, and one tiny test (for example £20 to £30 a day for about two weeks on one ad)."
+        },
+        {
+          "if": "eq(t10_q2,'200_1000')",
+          "text": "Allow a test budget for one paid channel (F or G), plus a tool for email and tracking. Keep at least half in channels that already work."
+        },
+        {
+          "if": "eq(t10_q2,'gt1000')",
+          "text": "Consider paid help only after you know your cost of winning a customer (10.8). Avoid long contracts."
+        },
+        {
+          "if": "eq(t10_q3,'lt3')",
+          "text": "Choose no more than two channels, with templates and scheduling.",
+          "max_channels": 2
+        },
+        {
+          "if": "eq(t10_q3,'gt8')",
+          "text": "You can run three or four channels, but still start with one plan per channel (10.3).",
+          "max_channels": 4
+        }
+      ],
+      "shortlist_size": {
+        "base": 3,
+        "extended": 5,
+        "extended_if": "eq(t10_q3,'gt8') || in(t10_q2,['200_1000','gt1000'])",
+        "cap_if_lt3": 2,
+        "cap_if_gt8": 4
+      },
+      "warnings_always": [
+        "Check that your website, Google Business Profile and offer are ready before paying for traffic.",
+        "Do not pay for 'guaranteed' rankings, followers or reviews.",
+        "Marketing emails, texts and calls to individuals need consent or a valid exception (Guide 12.3).",
+        "Advertising claims must be honest and provable, and paid or gifted promotions must be labelled (Guide 12.7).",
+        "If you are VAT-registered, you can usually reclaim VAT on ad spend. If not, plan around the gross figure (Meta adds 20% VAT).",
+        "Cost-per-click figures vary hugely by industry and area; test before committing a budget."
+      ],
+      "worked_examples": [
+        {
+          "name": "Local plumber, no budget, 5 hours",
+          "answers": {
+            "t10_q1": "local_consumers",
+            "t10_q2": "0",
+            "t10_q3": "3_8",
+            "t10_q4": "same_day",
+            "t10_q5": "50_500",
+            "t10_q6": "occasionally",
+            "t10_q7": [
+              "talking"
+            ],
+            "t10_q8": "little",
+            "t10_q9": "yes",
+            "t10_q10": false
+          },
+          "expect": {
+            "scores": {
+              "L": 6,
+              "M": 6,
+              "A": 4,
+              "B": 4,
+              "D": 4,
+              "C": 2,
+              "E": 2,
+              "I": 2,
+              "J": 2,
+              "F": 0,
+              "G": 0,
+              "H": -2,
+              "K": 0,
+              "N": 4
+            },
+            "shortlist": [
+              "L",
+              "M",
+              "B"
+            ]
+          },
+          "note": "Guide example 1 gave K = -2. By the rules K scores +2 (talking) and -2 (consumers) = 0, so the expected value here is corrected to 0."
+        },
+        {
+          "name": "Handmade candles, national, £300 a month",
+          "answers": {
+            "t10_q1": "national_consumers",
+            "t10_q2": "200_1000",
+            "t10_q3": "3_8",
+            "t10_q4": "few_days",
+            "t10_q5": "lt50",
+            "t10_q6": "occasionally",
+            "t10_q7": [
+              "photos_video"
+            ],
+            "t10_q8": "little",
+            "t10_q9": "sometimes",
+            "t10_q10": true
+          },
+          "expect": {
+            "scores": {
+              "E": 6,
+              "G": 6,
+              "M": 4,
+              "N": 4,
+              "A": 2,
+              "C": 2,
+              "F": 2,
+              "I": 2,
+              "L": 2,
+              "B": 0,
+              "D": 0,
+              "J": 0,
+              "H": -2,
+              "K": -2
+            },
+            "shortlist": [
+              "E",
+              "G",
+              "N",
+              "M",
+              "A"
+            ]
+          }
+        },
+        {
+          "name": "Management consultant, £5,000+ projects",
+          "answers": {
+            "t10_q1": "national_business",
+            "t10_q2": "lt200",
+            "t10_q3": "3_8",
+            "t10_q4": "weeks_months",
+            "t10_q5": "gt5000",
+            "t10_q6": "occasionally",
+            "t10_q7": [
+              "writing",
+              "talking"
+            ],
+            "t10_q8": "little",
+            "t10_q9": "sometimes",
+            "t10_q10": false
+          },
+          "expect": {
+            "scores": {
+              "C": 6,
+              "H": 6,
+              "J": 6,
+              "K": 6,
+              "A": 4,
+              "D": 4,
+              "I": 4,
+              "F": 2,
+              "M": 2,
+              "N": 2,
+              "L": 0,
+              "B": -2,
+              "E": -2,
+              "G": -2
+            },
+            "shortlist": [
+              "J",
+              "K",
+              "H"
+            ]
+          }
+        },
+        {
+          "name": "High-street cafe, £150 a month",
+          "answers": {
+            "t10_q1": "local_consumers",
+            "t10_q2": "lt200",
+            "t10_q3": "3_8",
+            "t10_q4": "same_day",
+            "t10_q5": "lt50",
+            "t10_q6": "often",
+            "t10_q7": [
+              "photos_video"
+            ],
+            "t10_q8": "yes",
+            "t10_q9": "yes",
+            "t10_q10": true
+          },
+          "expect": {
+            "scores": {
+              "E": 6,
+              "L": 6,
+              "M": 6,
+              "A": 4,
+              "B": 4,
+              "G": 4,
+              "I": 4,
+              "N": 4,
+              "C": 2,
+              "D": 2,
+              "F": 2,
+              "J": 2,
+              "H": -2,
+              "K": -2
+            },
+            "shortlist": [
+              "L",
+              "E",
+              "M"
+            ]
+          }
+        },
+        {
+          "name": "Accountant with an existing client base",
+          "answers": {
+            "t10_q1": "local_business",
+            "t10_q2": "lt200",
+            "t10_q3": "3_8",
+            "t10_q4": "weeks_months",
+            "t10_q5": "500_5000",
+            "t10_q6": "often",
+            "t10_q7": [
+              "talking"
+            ],
+            "t10_q8": "yes",
+            "t10_q9": "sometimes",
+            "t10_q10": false
+          },
+          "expect": {
+            "scores": {
+              "A": 6,
+              "D": 6,
+              "J": 6,
+              "K": 6,
+              "C": 4,
+              "H": 4,
+              "I": 4,
+              "M": 4,
+              "B": 2,
+              "F": 2,
+              "N": 2,
+              "E": 0,
+              "G": 0,
+              "L": 0
+            },
+            "shortlist": [
+              "A",
+              "D",
+              "J"
+            ]
+          }
+        }
+      ]
+    },
+    "15.2": {
+      "id": "15.2",
+      "title": "E-commerce: help me decide (own shop or marketplace)",
+      "questions": [
+        {
+          "id": "t15_q1",
+          "text": "What are you selling?",
+          "type": "single",
+          "options": [
+            [
+              "handmade",
+              "Handmade or craft"
+            ],
+            [
+              "resale",
+              "Resale or sourced products"
+            ],
+            [
+              "own_brand",
+              "Own-brand manufactured products"
+            ],
+            [
+              "digital",
+              "Digital downloads"
+            ],
+            [
+              "food_drink",
+              "Food or drink"
+            ],
+            [
+              "services_products",
+              "Services with products"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q2",
+          "text": "How many products at launch?",
+          "type": "band",
+          "options": [
+            [
+              "1_10",
+              "1 to 10"
+            ],
+            [
+              "11_50",
+              "11 to 50"
+            ],
+            [
+              "51_500",
+              "51 to 500"
+            ],
+            [
+              "gt500",
+              "Over 500"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q3",
+          "text": "Average selling price?",
+          "type": "band",
+          "options": [
+            [
+              "lt10",
+              "Under £10"
+            ],
+            [
+              "10_50",
+              "£10 to £50"
+            ],
+            [
+              "50_200",
+              "£50 to £200"
+            ],
+            [
+              "gt200",
+              "Over £200"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q4",
+          "text": "Do you already have an audience (social following, email list, local customers)?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "some",
+              "Some"
+            ],
+            [
+              "no",
+              "No"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q5",
+          "text": "Budget to launch (first year, excluding stock)",
+          "type": "band",
+          "options": [
+            [
+              "lt300",
+              "Under £300"
+            ],
+            [
+              "300_1500",
+              "£300 to £1,500"
+            ],
+            [
+              "1500_5000",
+              "£1,500 to £5,000"
+            ],
+            [
+              "gt5000",
+              "Over £5,000"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q6",
+          "text": "How technical are you?",
+          "type": "single",
+          "options": [
+            [
+              "not_very",
+              "Not very"
+            ],
+            [
+              "okay",
+              "Okay"
+            ],
+            [
+              "very",
+              "Very"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q7",
+          "text": "How important is building your own brand and customer list?",
+          "type": "single",
+          "options": [
+            [
+              "essential",
+              "Essential"
+            ],
+            [
+              "useful",
+              "Useful"
+            ],
+            [
+              "not_important",
+              "Not important"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q8",
+          "text": "Is it a product that people search for by type (for example 'phone case', 'handmade candle')?",
+          "type": "single",
+          "options": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "no",
+              "No"
+            ],
+            [
+              "not_sure",
+              "Not sure"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q9",
+          "text": "Will you ship abroad?",
+          "type": "single",
+          "options": [
+            [
+              "no",
+              "No"
+            ],
+            [
+              "maybe_later",
+              "Maybe later"
+            ],
+            [
+              "yes",
+              "Yes"
+            ]
+          ]
+        },
+        {
+          "id": "t15_q10",
+          "text": "Where will you store and pack stock?",
+          "type": "single",
+          "options": [
+            [
+              "home",
+              "At home"
+            ],
+            [
+              "rented",
+              "Rented space"
+            ],
+            [
+              "partner",
+              "Fulfilment partner"
+            ],
+            [
+              "none",
+              "No stock (digital or made to order)"
+            ]
+          ]
+        }
+      ],
+      "route_labels": {
+        "own_shop": "Your own shop",
+        "etsy": "Etsy",
+        "amazon": "Amazon",
+        "ebay": "eBay"
+      },
+      "routes": [
+        "own_shop",
+        "etsy",
+        "amazon",
+        "ebay"
+      ],
+      "helpers": {
+        "q3_50plus": "in(t15_q3,['50_200','gt200'])",
+        "q3_under50": "in(t15_q3,['lt10','10_50'])",
+        "q3_under200": "in(t15_q3,['lt10','10_50','50_200'])",
+        "q3_10_to_200": "in(t15_q3,['10_50','50_200'])",
+        "q2_11plus": "in(t15_q2,['11_50','51_500','gt500'])",
+        "q2_1_to_50": "in(t15_q2,['1_10','11_50'])",
+        "q5_300plus": "in(t15_q5,['300_1500','1500_5000','gt5000'])"
+      },
+      "scoring": {
+        "own_shop": {
+          "fits": [
+            "in(t15_q4,['yes','some'])",
+            "eq(t15_q7,'essential')",
+            "q3_50plus",
+            "in(t15_q1,['own_brand','digital'])",
+            "q5_300plus"
+          ],
+          "poor": [
+            "eq(t15_q4,'no') && eq(t15_q5,'lt300')",
+            "eq(t15_q6,'not_very') && eq(t15_q5,'lt300')"
+          ]
+        },
+        "etsy": {
+          "fits": [
+            "eq(t15_q1,'handmade')",
+            "q3_under50",
+            "eq(t15_q8,'yes')",
+            "eq(t15_q4,'no')"
+          ],
+          "poor": [
+            "eq(t15_q1,'resale')",
+            "eq(t15_q1,'food_drink')",
+            "eq(t15_q3,'gt200')",
+            "eq(t15_q2,'gt500')"
+          ]
+        },
+        "amazon": {
+          "fits": [
+            "in(t15_q1,['resale','own_brand'])",
+            "eq(t15_q8,'yes')",
+            "q3_10_to_200",
+            "q2_11plus"
+          ],
+          "poor": [
+            "eq(t15_q1,'handmade')",
+            "eq(t15_q3,'lt10')",
+            "eq(t15_q5,'lt300')"
+          ]
+        },
+        "ebay": {
+          "fits": [
+            "eq(t15_q1,'resale')",
+            "q3_under200",
+            "eq(t15_q4,'no')",
+            "q2_1_to_50"
+          ],
+          "poor": [
+            "eq(t15_q7,'essential')",
+            "eq(t15_q1,'digital')"
+          ]
+        }
+      },
+      "knockouts": [
+        {
+          "id": "K1",
+          "if": "eq(t15_q1,'food_drink')",
+          "effect": "add_guides",
+          "guides": [
+            "5.4",
+            "19.3",
+            "12.6"
+          ],
+          "text": "Many marketplaces restrict food; check each platform's rules. Prefer own shop."
+        },
+        {
+          "id": "K2",
+          "if": "eq(t15_q1,'digital')",
+          "effect": "restrict_routes",
+          "allow": [
+            "etsy",
+            "own_shop"
+          ],
+          "text": "Etsy and own shop only. Skip shipping. Note VAT on digital sales (Guides 4.2 and 15.4)."
+        },
+        {
+          "id": "K3",
+          "if": "eq(t15_q1,'own_brand')",
+          "effect": "add_guides",
+          "guides": [
+            "12.6",
+            "15.6"
+          ],
+          "text": "Product safety and labelling are mandatory (12.6). Amazon may need brand registration and barcodes (15.6)."
+        },
+        {
+          "id": "K4",
+          "if": "eq(t15_q9,'yes')",
+          "effect": "add_guides",
+          "guides": [
+            "21.2",
+            "21.7"
+          ],
+          "text": "Read Guide 21 before listing abroad: start with 21.2 to decide, and 21.7 for selling to consumers abroad (VAT, duty and Northern Ireland rules)."
+        },
+        {
+          "id": "K5",
+          "if": "eq(t15_q10,'home')",
+          "effect": "add_guides",
+          "guides": [
+            "22.3",
+            "22.6",
+            "22.7"
+          ],
+          "text": "Check the home-business basics before you fill the spare room with stock: permissions, insurance and home address privacy."
+        }
+      ],
+      "result_rules": {
+        "order": [
+          "R4",
+          "R1",
+          "R3",
+          "R2",
+          "R5"
+        ],
+        "rules": [
+          {
+            "id": "R4",
+            "if": "all_routes_le(0)",
+            "result": "revisit_product",
+            "text": "Revisit pricing and product choice (Guide 1.5, 1.6) before building anything."
+          },
+          {
+            "id": "R1",
+            "if": "top_minus_second_ge(4)",
+            "result": "top_route_first",
+            "text": "That route first."
+          },
+          {
+            "id": "R3",
+            "if": "eq(t15_q4,'no') && eq(t15_q7,'essential')",
+            "result": "marketplace_then_own_shop",
+            "text": "Marketplace to find customers, own shop as the long-term base; start collecting emails from day one (Guide 10, 12.3)."
+          },
+          {
+            "id": "R2",
+            "if": "abs(score('own_shop') - best_marketplace_score) <= 2",
+            "result": "both",
+            "text": "Marketplace for reach, own shop for repeat customers. Launch on the marketplace first if the launch budget is under £1,500.",
+            "launch_marketplace_first_if": "in(t15_q5,['lt300','300_1500'])"
+          },
+          {
+            "id": "R5",
+            "if": "true",
+            "result": "top_route_first",
+            "text": "The top-scoring route first."
+          }
+        ]
+      },
+      "platform_rules": [
+        {
+          "id": "P1",
+          "if": "eq(t15_q6,'not_very') && q2_1_to_50",
+          "platform": "hosted_builder",
+          "label": "Hosted builder shop (Shopify, Squarespace, Wix or similar): simplest"
+        },
+        {
+          "id": "P2",
+          "if": "eq(t15_q6,'very') && in(t15_q5,['1500_5000','gt5000'])",
+          "platform": "wordpress_woocommerce",
+          "label": "WordPress with WooCommerce on managed hosting: more control, more upkeep (Guide 9.5)"
+        },
+        {
+          "id": "P3",
+          "if": "eq(t15_q2,'gt500') || eq(t15_q5,'gt5000')",
+          "platform": "shopify_grow_or_above",
+          "label": "Shopify (Grow or above) or a built-for-purpose platform; consider an agency (Guide 9.4)"
+        },
+        {
+          "id": "P4",
+          "if": "true",
+          "platform": "shopify_basic",
+          "label": "Shopify Basic or Starter as the default"
+        }
+      ],
+      "worked_examples": [
+        {
+          "name": "Handmade candles, £15, no audience, £200",
+          "answers": {
+            "t15_q1": "handmade",
+            "t15_q2": "1_10",
+            "t15_q3": "10_50",
+            "t15_q4": "no",
+            "t15_q5": "lt300",
+            "t15_q8": "yes"
+          },
+          "expect": {
+            "scores": {
+              "etsy": 8,
+              "ebay": 6,
+              "amazon": 0,
+              "own_shop": -2
+            },
+            "result": "top_route_first",
+            "rule": "R5",
+            "route": "etsy"
+          }
+        },
+        {
+          "name": "Branded skincare, £35, some audience, £3,000",
+          "answers": {
+            "t15_q1": "own_brand",
+            "t15_q2": "1_10",
+            "t15_q3": "10_50",
+            "t15_q4": "some",
+            "t15_q5": "1500_5000",
+            "t15_q7": "essential"
+          },
+          "expect": {
+            "scores": {
+              "own_shop": 8,
+              "amazon": 4,
+              "etsy": 2,
+              "ebay": 2
+            },
+            "result": "top_route_first",
+            "rule": "R1",
+            "route": "own_shop",
+            "platform": "shopify_basic",
+            "adds": [
+              "12.6",
+              "15.6"
+            ]
+          }
+        },
+        {
+          "name": "Reselling phone accessories, £8, no audience, £500",
+          "answers": {
+            "t15_q1": "resale",
+            "t15_q2": "1_10",
+            "t15_q3": "lt10",
+            "t15_q4": "no",
+            "t15_q5": "300_1500",
+            "t15_q8": "yes"
+          },
+          "expect": {
+            "scores": {
+              "ebay": 8,
+              "etsy": 4,
+              "amazon": 2,
+              "own_shop": 2
+            },
+            "result": "top_route_first",
+            "rule": "R1",
+            "route": "ebay"
+          }
+        },
+        {
+          "name": "Digital planners (PDF), £6",
+          "answers": {
+            "t15_q1": "digital",
+            "t15_q3": "lt10"
+          },
+          "expect": {
+            "restrict_routes": [
+              "etsy",
+              "own_shop"
+            ]
+          }
+        },
+        {
+          "name": "Furniture, £600, national",
+          "answers": {
+            "t15_q1": "own_brand",
+            "t15_q3": "gt200"
+          },
+          "expect": {
+            "scores": {
+              "own_shop": 4,
+              "etsy": -2
+            }
+          }
+        },
+        {
+          "name": "Reselling imported homewares, £25, EU, garage",
+          "answers": {
+            "t15_q1": "resale",
+            "t15_q3": "10_50",
+            "t15_q9": "yes",
+            "t15_q10": "home"
+          },
+          "expect": {
+            "knockouts": [
+              "K4",
+              "K5"
+            ],
+            "adds": [
+              "21.2",
+              "21.7",
+              "22.3",
+              "22.6",
+              "22.7"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

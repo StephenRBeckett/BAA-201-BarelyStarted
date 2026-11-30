@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Manual: prototype slice (tools 1.2, 3.2, 10.2, 11.2, 15.2, 17.2, 18.2)</title>
+<style>
+  :root { --bg:#faf9f6; --card:#fff; --ink:#1f2933; --mute:#5f6b76; --line:#dcd8cf; --accent:#2f5d50; --accent-ink:#fff; --red:#b3402f; --amber:#c98a1b; --green:#3a7d5a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16191c; --card:#1f2428; --ink:#e8e6e1; --mute:#9aa4ad; --line:#323a41; --accent:#6fb59d; --accent-ink:#10201a; --red:#e07a68; --amber:#e0b04f; --green:#6fc29a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:820px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:1.35rem; margin:0 0 4px; }
+  .sub { color:var(--mute); margin:0 0 16px; font-size:.92rem; }
+  nav { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+  nav button { border:1px solid var(--line); background:var(--card); color:var(--ink); padding:8px 14px; border-radius:8px; cursor:pointer; font:inherit; }
+  nav button[aria-selected=true] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  fieldset { border:0; padding:0; margin:0 0 16px; }
+  legend { font-weight:600; margin-bottom:6px; padding:0; }
+  label.opt { display:flex; gap:8px; align-items:flex-start; padding:5px 0; cursor:pointer; }
+  label.opt input { margin-top:5px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+  select, button.act { font:inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+  button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); cursor:pointer; }
+  .tag { display:inline-block; font-size:.75rem; padding:1px 8px; border-radius:99px; border:1px solid var(--line); color:var(--mute); margin-left:6px; }
+  .big { font-size:2rem; font-weight:700; line-height:1.1; }
+  .bar { display:flex; align-items:center; gap:8px; margin:5px 0; font-size:.88rem; }
+  .bar .track { flex:1; height:10px; background:var(--line); border-radius:6px; overflow:hidden; }
+  .bar .fill { height:100%; }
+  .warn { border-left:4px solid var(--amber); padding:6px 12px; margin:8px 0; background:rgba(201,138,27,.08); border-radius:0 8px 8px 0; }
+  ul.items { list-style:none; padding:0; margin:0; }
+  ul.items li { padding:8px 0; border-top:1px solid var(--line); }
+  ul.items li:first-child { border-top:0; }
+  .meta { color:var(--mute); font-size:.82rem; }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  td, th { text-align:left; padding:6px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  .pass { color:var(--green); font-weight:600; } .fail { color:var(--red); font-weight:600; }
+  .notice { font-size:.85rem; color:var(--mute); border:1px dashed var(--line); border-radius:8px; padding:8px 12px; margin-top:16px; }
+@media print{#tabs,.row,header,.noprint{display:none!important} body{background:#fff;color:#000} .card{border:0;box-shadow:none;break-inside:avoid-page} .gd{page-break-before:always}}
+.gd h1{font-size:1.25rem}.gd h2{font-size:1.05rem}.gd h3{font-size:.98rem}.gd table{border-collapse:collapse;width:100%;margin:8px 0}.gd td,.gd th{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top;font-size:.9rem}.gd ul{padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Business Manual: prototype</h1>
+  <p class="sub">Stage 3 build. The first two tabs are the main questionnaire and the manual contents it produces. The other tabs are the 24 decision tools, each testable on its own. Figures and rules as at 21 November 2026. Not yet the full text of the manual (stage 4).</p>
+  <nav id="tabs" role="tablist"></nav>
+  <div id="view"></div>
+  <p class="notice">General information only; not legal, tax or financial advice. This is a test build to check that the rules data produces the results the guides describe. Nothing you enter is stored or sent.</p>
+</main>
+<script>/*ENGINE*/</script>
+<script>/*ENGINE2*/</script>
+<script>const DATA = /*DATA*/;</script>
+<script>const MAIN = /*MAIN*/;</script>
+<script>const GUIDES = /*GUIDES*/;</script>
+<script>/*MAINJS*/</script>
+<script>/*MAINUI*/</script>
+<script>
+(function () {
+  const E = window.Engine;
+  const tools = DATA.tools;
+  const order = ["start", "manual"].concat(Object.keys(tools).sort((x, y) => { const p = (s) => s.split(".").map(Number); const a = p(x), b = p(y); return a[0] - b[0] || a[1] - b[1]; }).concat(["tests"]));
+  const short = { "1.2": "Idea", "3.2": "Structure", "10.2": "Marketing", "11.2": "Paperwork", "15.2": "E-commerce", "17.2": "Premises", "18.2": "Stock" };
+  const names = { tests: "Self-test", start: "★ Questionnaire", manual: "★ Your manual" };
+  order.forEach((id) => { if (id !== "tests" && id !== "start" && id !== "manual") names[id] = id + " " + (short[id] || tools[id].title.split(":")[0]); });
+  const state = { tab: "start", answers: {}, result: {}, calc: { "17.2": {}, "18.2": {}, "16.2": {}, "20.2": {}, "23.2": {} } };
+  order.forEach((id) => { if (id !== "tests" && id !== "start" && id !== "manual") state.answers[id] = {}; });
+  const $ = (s, el) => (el || document).querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function tabs() {
+    $("#tabs").innerHTML = order.map((t) => `<button role="tab" aria-selected="${t === state.tab}" data-t="${t}">${names[t]}</button>`).join("");
+    $("#tabs").querySelectorAll("button").forEach((b) => b.onclick = () => { state.tab = b.dataset.t; render(); try { location.hash = "t" + b.dataset.t.replace(".", "-"); } catch (e) {} });
+  }
+
+
+  function qlist(id, tool) {
+    if (tool.questions) return tool.questions;
+    if (id === "8.2") return [{ id: "structure", text: "Your legal structure", type: "single", options: [["sole_trader", "Sole trader"], ["partnership", "Partnership"], ["company", "Limited company"], ["llp", "LLP"]] }]
+      .concat(tool.knockouts.map((k) => ({ id: k.id, text: k.text + (k.where ? " (Check: " + k.where + ")" : ""), type: "single", show: k.applies, options: [["pass", "Pass"], ["fail", "Fail"]] })), tool.scoring_questions.map((q) => Object.assign({ type: "single" }, q)), tool.logo_questions);
+    if (id === "14.2") return tool.checks.map((c) => ({ id: c.id, text: c.text + (c.type === "hard" ? "" : " (advisory)"), type: "single", options: [["yes", "Yes"], ["no", "No"], ["na", "Not applicable"]] })).concat(tool.stage2_questions);
+    return [];
+  }
+  function visibleQ(id, tool, q, answers) {
+    if (!q.show) return true;
+    let m = [];
+    try { const r = E.runTool(id, tool, answers); m = r && r.matched ? r.matched.map((x) => (typeof x === "string" ? x : x.id)) : []; } catch (e) {}
+    const ctx = { matched: (x) => m.includes(x), any_matched: (xs) => xs.some((x) => m.includes(x)), count_true: () => 0, any_fail: () => false };
+    try { return E.evalExpr(q.show, answers, ctx); } catch (e) { return true; }
+  }
+
+  function questionHtml(tool, q, answers) {
+    const a = answers[q.id];
+    let opts = q.options;
+    if (q.type === "bool") opts = [["true", "Yes"], ["false", "No"]];
+    const name = "q_" + q.id;
+    if (q.type === "text") {
+      return `<fieldset data-q="${q.id}"><legend>${esc(q.text)}</legend><input type="text" name="${name}" value="${esc(a == null ? "" : a)}" style="width:100%;max-width:28rem" autocomplete="off">` + (q.help ? `<div style="font-size:.85em;opacity:.75">${esc(q.help)}</div>` : "") + `</fieldset>`;
+    }
+    if (q.type === "multi") {
+      return `<fieldset data-q="${q.id}"><legend>${esc(q.text)}</legend>` + opts.map((o) =>
+        `<label class="opt"><input type="checkbox" name="${name}" value="${esc(o[0])}" ${(a || []).includes(o[0]) ? "checked" : ""}> <span>${esc(o[1])}</span></label>`).join("") + `</fieldset>`;
+    }
+    const cur = q.type === "bool" ? (a === true ? "true" : a === false ? "false" : "") : (a == null ? "" : a);
+    return `<fieldset data-q="${q.id}"><legend>${esc(q.text)}</legend>` + opts.map((o) =>
+      `<label class="opt"><input type="radio" name="${name}" value="${esc(o[0])}" ${cur === o[0] ? "checked" : ""}> <span>${esc(o[1])}</span></label>`).join("") + `</fieldset>`;
+  }
+
+  function readForm(tool, root) {
+    const ans = {};
+    qlist(tool.id, tool).forEach((q) => {
+      const els = root.querySelectorAll(`[name="q_${q.id}"]`);
+      if (!els.length) return;
+      if (q.type === "text") {
+        const v = (els[0].value || "").trim();
+        if (v) ans[q.id] = v;
+      } else if (q.type === "multi") {
+        const v = Array.from(els).filter((e) => e.checked).map((e) => e.value);
+        if (v.length) ans[q.id] = v;
+      } else {
+        const c = Array.from(els).find((e) => e.checked);
+        if (c) ans[q.id] = q.type === "bool" ? c.value === "true" : c.value;
+      }
+    });
+    return ans;
+  }
+
+  function toolView(id) {
+    const tool = tools[id];
+    const answers = state.answers[id];
+    const ex = tool.worked_examples.map((e, i) => `<option value="${i}">${esc(e.name)}</option>`).join("");
+    const qs = qlist(id, tool).filter((q) => visibleQ(id, tool, q, answers)).map((q) => questionHtml(tool, q, answers)).join("");
+    $("#view").innerHTML = `
+      <div class="card">
+        <div class="row"><strong>${esc(tool.title)}</strong>
+          <select id="ex" aria-label="Load a worked example"><option value="">Load a worked example…</option>${ex}</select>
+          <button class="act" id="clear">Clear</button></div>
+        <form id="f">${qs}</form>
+        <div class="row"><button class="act primary" id="go">Show my result</button></div>
+      </div>
+      <div id="out"></div>
+      <div id="calc"></div>`;
+    calcView(id);
+    const form = $("#f");
+    form.addEventListener("submit", (e) => e.preventDefault());
+    form.addEventListener("change", () => { state.answers[id] = readForm(tool, form); toolView(id); });
+    $("#go").onclick = () => { state.answers[id] = readForm(tool, form); showResult(id); };
+    $("#clear").onclick = () => { state.answers[id] = {}; toolView(id); };
+    $("#ex").onchange = (e) => {
+      if (e.target.value === "") return;
+      const ex = tool.worked_examples[+e.target.value];
+      const xe = ex.expect || {};
+      const isCalc = ((id === "17.2" || id === "18.2") && (xe.break_even_sales != null || xe.first_order_cost != null)) || (id === "16.2" && xe.employer_ni != null) || (id === "23.2" && xe.fee_test != null) || (id === "20.2" && xe.A_score != null);
+      if (isCalc) { state.calc[id] = id === "20.2" ? { owners: Object.keys(tool.worksheet.test.owners).map((n) => Object.assign({ name: "Owner " + n }, tool.worksheet.test.owners[n])) } : JSON.parse(JSON.stringify(ex.answers)); toolView(id); const co=document.querySelector("[data-cout]"); if(co) co.innerHTML=runCalc(id); return; }
+      state.answers[id] = JSON.parse(JSON.stringify(ex.answers)); toolView(id); showResult(id);
+    };
+    if (state.result[id]) showResult(id);
+  }
+
+  function resultHtml(id, a) {
+    const tool = tools[id];
+    let h = "";
+    if (id === "1.2") h = view12(tool, E.run12(tool, a), a);
+    if (id === "3.2") h = view32(tool, E.run32(tool, a));
+    if (id === "11.2") h = view112(tool, E.run112(tool, a, DATA.facts));
+    if (id === "10.2") h = view102(tool, E.run102(tool, a));
+    if (id === "15.2") h = view152(tool, E.run152(tool, a));
+    if (id === "17.2") h = viewRanked(tool, E.run172(tool, a), tool.type_labels, "premises");
+    if (id === "18.2") h = viewRanked(tool, E.run182(tool, a), tool.model_labels, "stock");
+    if (!h) h = viewGeneric(tool, E.runTool(id, tool, a));
+    return h;
+  }
+  function showResult(id) {
+    state.result[id] = true;
+    $("#out").innerHTML = resultHtml(id, state.answers[id]);
+    $("#out").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  const SKIP = { if: 1, show: 1, fits: 1, poor: 1, extended_if: 1 };
+  const label = (k) => k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+  function gv(v, depth) {
+    if (v == null) return `<span class="meta">none</span>`;
+    if (typeof v === "boolean") return v ? "Yes" : "No";
+    if (typeof v === "number") return String(Number.isInteger(v) ? v : Number(v.toFixed(3)));
+    if (typeof v === "string") return esc(v);
+    if (Array.isArray(v)) {
+      if (!v.length) return `<span class="meta">none</span>`;
+      if (v.every((x) => typeof x !== "object" || x === null)) return v.map((x) => `<span class="tag" style="margin:0 4px 4px 0">${esc(x)}</span>`).join("");
+      return `<ul class="items">${v.map((x) => `<li>${gv(x, depth + 1)}</li>`).join("")}</ul>`;
+    }
+    const keys = Object.keys(v).filter((k) => !SKIP[k]);
+    const txt = v.text || v.adds;
+    if (txt && keys.every((k) => ["id", "type", "text", "adds", "guides", "guide", "effect", "regulator", "label", "why"].includes(k))) {
+      return `${v.id ? `<strong>${esc(v.id)}</strong> ` : ""}${v.type ? `<span class="tag">${esc(v.type)}</span> ` : ""}${esc(txt)}${v.guides || v.guide ? `<div class="meta">Guide ${esc([].concat(v.guides || v.guide).join(", "))}</div>` : ""}`;
+    }
+    return `<table>${keys.map((k) => `<tr><td style="width:34%">${esc(label(k))}</td><td>${gv(v[k], depth + 1)}</td></tr>`).join("")}</table>`;
+  }
+  function viewGeneric(tool, r) {
+    const keys = Object.keys(r).filter((k) => !SKIP[k] && !/_items$/.test(k) && k !== "matched");
+    return `<div class="card"><strong>Result: ${esc(tool.title)}</strong>
+      <div class="meta" style="margin:4px 0 10px">Generic layout for this build. A tailored result screen comes in the full build.</div>
+      <table>${keys.map((k) => `<tr><td style="width:30%">${esc(label(k))}</td><td>${gv(r[k], 0)}</td></tr>`).join("")}</table></div>`;
+  }
+
+  function view12(tool, r, a) {
+    const colour = { ready_to_plan: "var(--green)", test_further: "var(--amber)", rethink: "var(--red)" }[r.viability_verdict];
+    const answered = tool.scored_questions.filter((id) => a[id] != null).length;
+    const bars = tool.questions.filter((q) => tool.scored_questions.includes(q.id)).map((q) => {
+      const p = r.per_question[q.id];
+      const c = p === 4 ? "var(--green)" : p === 2 ? "var(--amber)" : "var(--red)";
+      return `<div class="bar"><span style="width:110px">${esc(q.area)}</span><div class="track"><div class="fill" style="width:${p * 25}%;background:${c}"></div></div><span>${p}</span></div>`;
+    }).join("");
+    return `<div class="card"><div class="big" style="color:${colour}">${r.viability_score} / 40</div>
+      <div><strong>${esc(r.label)}</strong>${r.caps_applied.length ? `<span class="tag">capped by ${r.caps_applied.join(", ")}</span>` : ""}${answered < 10 ? `<span class="tag">${10 - answered} unanswered score 0</span>` : ""}</div>
+      <p>${esc(r.next)}</p>${bars}</div>
+      <div class="card"><strong>Three weakest areas</strong><ul class="items">${r.weakest_areas.map((w) => `<li>${esc(w.text)}<div class="meta">Scored ${w.score}. Fix with Guide ${w.fix_with.join(", ")}</div></li>`).join("")}</ul></div>
+      ${r.warnings.map((w) => `<div class="warn">${esc(w.text)}</div>`).join("")}
+      ${tool.warnings_always.map((w) => `<div class="meta" style="margin:4px 0">• ${esc(w)}</div>`).join("")}`;
+  }
+
+  function view32(tool, r) {
+    if (!r.recommended) return `<div class="card">No structure is left after your answers. Check your answers.</div>`;
+    const L = tool.structure_labels;
+    const rows = tool.structures.map((s) => `<tr><td>${esc(L[s])}</td><td>${r.removed.includes(s) ? `<span class="meta">ruled out</span>` : r.scores[s]}</td></tr>`).join("");
+    return `<div class="card"><div class="meta">Suggested structure</div><div class="big">${esc(L[r.recommended])}</div>
+      ${r.runner_up ? `<p>Also worth considering: <strong>${esc(L[r.runner_up])}</strong></p>` : ""}
+      ${r.tie ? `<div class="warn">Two structures tie. Choose between them yourself, or ask an accountant.</div>` : ""}
+      <table><tr><th>Structure</th><th>Score</th></tr>${rows}</table></div>
+      ${r.warnings.concat(r.flags).map((w) => `<div class="warn">${esc(w)}</div>`).join("")}
+      <div class="meta">Before you commit, check with an accountant, especially if you are deciding between sole trader and limited company.</div>`;
+  }
+
+  function view112(tool, r) {
+    const sec = (title, list) => `<div class="card"><strong>${title}</strong>${list.length ? `<ul class="items">${list.map((i) => `<li>${esc(i.text)}<div class="meta">Guide ${esc(i.guide || "—")} · effort: ${esc(i.effort || "—")}</div></li>`).join("")}</ul>` : `<p class="meta">Nothing in this list.</p>`}</div>`;
+    return sec("Must have", r.must) + sec("Strongly recommended", r.strongly_recommended) +
+      `<div class="card"><strong>Guides this switches on</strong><p class="meta">${r.paperwork_list.map((p) => ({ quotes: "11.3 Quotes", consumer_terms: "11.4 Consumer terms", business_terms: "11.5 Business terms", distance_subscriptions: "11.6 Distance sales and subscriptions" }[p])).join(" · ") || "None beyond 11.7 and 11.8"} · plus 11.7 Complaints and 11.8 Paperwork pack (always)</p></div>` +
+      tool.warnings_always.map((w) => `<div class="meta" style="margin:4px 0">• ${esc(w)}</div>`).join("");
+  }
+
+
+  function view102(tool, r) {
+    const byId = {}; tool.channels.forEach((c) => (byId[c.id] = c));
+    const rows = r.ranked.map((id) => {
+      const s = r.scores[id], inList = r.shortlist.includes(id);
+      const c = s >= 4 ? "var(--green)" : s >= 2 ? "var(--amber)" : "var(--mute)";
+      return `<tr><td>${inList ? "<strong>" : ""}${id}. ${esc(byId[id].name)}${inList ? "</strong>" : ""}${byId[id].paid ? '<span class="tag">paid</span>' : ""}</td><td style="color:${c};white-space:nowrap">${s}</td><td class="meta">${inList ? "shortlist" : ""}</td></tr>`;
+    }).join("");
+    return `<div class="card"><strong>Suggested channels (top ${r.size})</strong>
+      <ul class="items">${r.shortlist.map((id) => `<li><strong>${esc(byId[id].name)}</strong> <span class="meta">score ${r.scores[id]}${byId[id].guide ? " · Guide " + esc(byId[id].guide) : ""}</span></li>`).join("")}</ul>
+      <p class="meta">The guide's own shortlists are chosen with judgement and can run to 4 or 5 channels; this screen applies the stated rule (rank, then tie-break, then the time cap).</p></div>
+      ${r.notes.map((n) => `<div class="warn">${esc(n)}</div>`).join("")}
+      <div class="card"><strong>All 14 channels, ranked</strong><table><tr><th>Channel</th><th>Score</th><th></th></tr>${rows}</table></div>
+      ${tool.warnings_always.map((w) => `<div class="meta" style="margin:4px 0">• ${esc(w)}</div>`).join("")}`;
+  }
+
+  function view152(tool, r) {
+    const L = tool.route_labels;
+    const resultText = { top_route_first: "Start with", both: "Use both", marketplace_then_own_shop: "Start on a marketplace, then build your own shop", revisit_product: "Revisit your product and pricing first" }[r.result];
+    const head = r.result === "revisit_product" ? "" : r.result === "both" ? `${esc(L[r.routes[0]])} and ${esc(L[r.routes[1]])}` : esc(L[r.route]);
+    const rows = r.ranked.map((x) => `<tr><td>${esc(L[x])}</td><td>${r.scores[x]}</td></tr>`).join("");
+    return `<div class="card"><div class="meta">${esc(resultText)}</div><div class="big">${head}</div>
+      <p>${esc(r.text)}</p><div class="meta">Decided by rule ${r.rule}</div>
+      ${r.platform ? `<p><strong>Shop platform:</strong> ${esc(r.platform.label)}</p>` : ""}
+      <table><tr><th>Route</th><th>Score</th></tr>${rows}</table></div>
+      ${r.notes.map((n) => `<div class="warn">${esc(n)}</div>`).join("")}
+      ${r.adds.length ? `<div class="card"><strong>Guides added to your manual</strong><p class="meta">${r.adds.map((g) => "Guide " + esc(g)).join(" · ")}</p></div>` : ""}`;
+  }
+
+  function viewRanked(tool, r, L, kind) {
+    const stops = r.notes.filter((n) => n.type === "hard");
+    const rest = r.notes.filter((n) => n.type !== "hard");
+    const revisit = r.rule === "R4" || r.rule === "R5";
+    const ruleText = (tool.result_rules.rules.find((x) => x.id === r.rule) || {}).text || "";
+    const own = r.lead === "do_own_fulfilment";
+    const rows = r.ranked.map((x) => `<tr><td>${esc(L[x])}</td><td>${r.scores[x]}</td><td class="meta">${x === r.lead ? "recommended" : x === r.runner_up ? "runner-up" : ""}</td></tr>`).join("");
+    const head = revisit ? `<div class="big">Revisit your plan first</div>` : `<div class="big">${esc(L[r.lead])}</div>`;
+    const sub = revisit ? "" : (r.runner_up && !own ? `<p>Runner-up: <strong>${esc(L[r.runner_up])}</strong></p>` : (own && r.runner_up ? `<p>Then consider: <strong>${esc(L[r.runner_up])}</strong></p>` : ""));
+    return `${stops.map((n) => `<div class="warn" style="border-left-color:var(--red);background:rgba(179,64,47,.08)"><strong>Stop (${n.id}).</strong> ${esc(n.text)}</div>`).join("")}
+      <div class="card"><div class="meta">${kind === "premises" ? "Suggested premises" : "Suggested sourcing model"}</div>${head}${sub}
+        <p>${esc(ruleText)}</p>
+        <div class="meta">Rules applied: ${r.rules.length ? r.rules.join(", ") : "none"}</div>
+        <table><tr><th>${kind === "premises" ? "Type" : "Model"}</th><th>Score</th><th></th></tr>${rows}</table></div>
+      ${rest.map((n) => `<div class="warn">${esc(n.text)}</div>`).join("")}
+      ${r.warnings.map((w) => `<div class="warn">${esc(w)}</div>`).join("")}
+      ${r.adds.length ? `<div class="card"><strong>Guides added to your manual</strong><p class="meta">${r.adds.map((g) => "Guide " + esc(g)).join(" · ")}</p></div>` : ""}`;
+  }
+
+  // ---------- calculators (17.2, 18.2, 16.2, 20.2, 23.2) ----------
+  const CALC_IDS = ["17.2", "18.2", "16.2", "20.2", "23.2"];
+  const money = (n) => (n == null || isNaN(n) ? "not enough information" : "£" + Number(n).toLocaleString("en-GB", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 }));
+  const pct = (n, d) => (n == null || isNaN(n) ? "not enough information" : (n * 100).toFixed(d == null ? 0 : d) + "%");
+  function calcDef(id) {
+    const tool = tools[id];
+    if (id === "17.2") {
+      const inputs = tool.affordability_test.inputs.slice();
+      inputs.unshift({ id: "monthly_occupancy", text: "Monthly occupancy cost, if you already know the total (leave the lines below blank)", type: "number", unit: "GBP" });
+      return { title: "Affordability test", inputs };
+    }
+    if (id === "18.2") {
+      const inputs = tool.cash_tied_up_test.inputs.slice();
+      inputs.push({ id: "t18_cash_available", text: "Cash you can put into stock (£), to test the half-of-cash rule (leave blank to use your earlier cash band)", type: "number", unit: "GBP" });
+      return { title: "Cash-tied-up test", inputs };
+    }
+    if (id === "16.2") return { title: "Cost of one employee", inputs: [
+      { id: "t16_salary", text: "Gross salary for the year", type: "number", unit: "GBP" },
+      { id: "t16_other_costs", text: "Other yearly cost of employing them (equipment, training, uniform)", type: "number", unit: "GBP" },
+      { id: "t16_claim_allowance", text: "Will you claim the Employment Allowance (only if you are eligible)?", type: "select", options: [["no", "No"], ["yes", "Yes"]] },
+      { id: "t16_expected_gain", text: "Extra income or saved cost per year you expect from this person", type: "number", unit: "GBP" },
+      { id: "t16_hours", text: "Hours they will work each week (optional: checks pay against the minimum wage)", type: "number", unit: "hours" },
+    ] };
+    if (id === "23.2") return { title: "Affordability and price tests", inputs: [
+      { id: "t23_price", text: "Price or franchise fee", type: "number", unit: "GBP" },
+      { id: "t23_startup", text: "Start-up costs (equipment, stock, fit-out, vehicle)", type: "number", unit: "GBP" },
+      { id: "t23_fees", text: "Legal and adviser fees", type: "number", unit: "GBP" },
+      { id: "t23_working_capital", text: "Working capital for at least three months", type: "number", unit: "GBP" },
+      { id: "t23_own_cash", text: "Your own cash (not borrowed)", type: "number", unit: "GBP" },
+      { id: "t23_fee_pct", text: "Franchise: ongoing fees and levies as a % of sales", type: "number", unit: "%" },
+      { id: "t23_cost_pct", text: "Franchise: your costs (before fees) as a % of sales", type: "number", unit: "%" },
+      { id: "t23_normalised_profit", text: "Purchase: normalised yearly profit (after a fair wage for the owner)", type: "number", unit: "GBP" },
+      { id: "t23_loan_repayments", text: "Yearly loan repayments you would take on", type: "number", unit: "GBP" },
+      { id: "t23_owner_earnings", text: "Yearly earnings you expect to take out for yourself", type: "number", unit: "GBP" },
+    ] };
+    if (id === "20.2") return { title: "Ownership split worksheet", worksheet: true };
+    return null;
+  }
+  function inStyle() { return "font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"; }
+  function calcBoxHtml(id) {
+    const def = calcDef(id);
+    const v = state.calc[id] || {};
+    if (def.worksheet) {
+      const ws = tools[id].worksheet, owners = (v.owners && v.owners.length ? v.owners : [{ name: "Owner A" }, { name: "Owner B" }]);
+      const head = owners.map((o, i) => `<th><input aria-label="Name of owner ${i + 1}" data-own="${i}" data-f="name" value="${esc(o.name || "")}" style="width:110px;${inStyle()}"></th>`).join("");
+      const rows = ws.factors.map((f) => `<tr><td>${esc(f[1])}<div class="meta">weight ${Math.round(ws.weights[f[0]] * 100)}%</div></td>${owners.map((o, i) => `<td><input type="number" min="0" max="5" step="1" inputmode="numeric" aria-label="${esc(f[1])} for owner ${i + 1}" data-own="${i}" data-f="${f[0]}" value="${o[f[0]] != null ? esc(o[f[0]]) : ""}" style="width:64px;${inStyle()}"></td>`).join("")}</tr>`).join("");
+      return `<div class="card"><strong>${esc(def.title)}</strong>
+        <div class="meta" style="margin:4px 0 10px">Score each person from 0 (none) to 5 (a great deal) on each line. The result is a starting point for your discussion, not a decision (Guide 20.4 Step 2). Nothing is stored.</div>
+        <div style="overflow-x:auto"><table><tr><th>Factor</th>${head}</tr>${rows}</table></div>
+        <div class="row"><button class="act" data-wsadd="1" ${owners.length >= 5 ? "disabled" : ""}>Add an owner</button><button class="act" data-wsdel="1" ${owners.length <= 2 ? "disabled" : ""}>Remove last owner</button><button class="act primary" data-cgo="${id}">Work it out</button></div><div data-cout="${id}"></div></div>`;
+    }
+    return `<div class="card"><strong>${esc(def.title)}</strong>
+      <div class="meta" style="margin:4px 0 10px">Enter numbers only; leave blank anything you do not know yet. Nothing is stored.</div>
+      <form data-cf="${id}">${def.inputs.map((i) => `<div class="row"><label for="c_${id}_${i.id}" style="flex:1;min-width:240px">${esc(i.text)}${i.unit ? " (" + esc(i.unit === "GBP" ? "£" : i.unit) + ")" : ""}</label>${i.type === "select" ? `<select id="c_${id}_${i.id}" data-k="${i.id}" style="width:130px;${inStyle()}">${i.options.map((o) => `<option value="${o[0]}" ${v[i.id] === o[0] ? "selected" : ""}>${esc(o[1])}</option>`).join("")}</select>` : `<input id="c_${id}_${i.id}" data-k="${i.id}" type="number" step="any" inputmode="decimal" style="width:130px;${inStyle()}" value="${v[i.id] != null ? esc(v[i.id]) : ""}">`}</div>`).join("")}</form>
+      <div class="row"><button class="act primary" data-cgo="${id}">Work it out</button></div><div data-cout="${id}"></div></div>`;
+  }
+  function readCalc(id, box) {
+    if (calcDef(id).worksheet) {
+      const owners = [];
+      box.querySelectorAll("[data-own]").forEach((el) => { const i = +el.dataset.own; owners[i] = owners[i] || {}; if (el.dataset.f === "name") owners[i].name = el.value; else if (el.value !== "") owners[i][el.dataset.f] = Math.max(0, Math.min(5, Number(el.value))); });
+      state.calc[id] = { owners };
+    } else {
+      const o = {};
+      box.querySelectorAll("[data-k]").forEach((el) => { if (el.value !== "") o[el.dataset.k] = el.tagName === "SELECT" ? el.value : Number(el.value); });
+      state.calc[id] = o;
+    }
+  }
+  // Attach behaviour to every calculator placeholder inside root (<div data-calc="id">).
+  function mountCalcs(root) {
+    root.querySelectorAll("[data-calc]").forEach((host) => {
+      const id = host.dataset.calc;
+      if (!CALC_IDS.includes(id) || !tools[id]) return;
+      host.innerHTML = calcBoxHtml(id);
+      const go = () => { readCalc(id, host); const out = host.querySelector(`[data-cout="${id}"]`); out.innerHTML = runCalc(id); };
+      host.querySelector(`[data-cgo="${id}"]`).onclick = go;
+      host.querySelectorAll("form").forEach((f) => f.addEventListener("submit", (e) => e.preventDefault()));
+      const add = host.querySelector("[data-wsadd]"), del = host.querySelector("[data-wsdel]");
+      if (add) add.onclick = () => { readCalc(id, host); const o = state.calc[id].owners; o.push({ name: "Owner " + String.fromCharCode(65 + o.length) }); mountCalcs(root); };
+      if (del) del.onclick = () => { readCalc(id, host); state.calc[id].owners.pop(); mountCalcs(root); };
+      if (state.calc[id] && Object.keys(state.calc[id]).length) host.querySelector(`[data-cout="${id}"]`).innerHTML = runCalc(id);
+    });
+  }
+  function calcView(id) {
+    const box = $("#calc");
+    if (!box || !CALC_IDS.includes(id)) return;
+    box.innerHTML = `<div data-calc="${id}"></div>`;
+    mountCalcs(box);
+  }
+  function warn(t) { return `<div class="warn">${esc(t)}</div>`; }
+  function runCalc(id) {
+    const tool = tools[id];
+    const v = state.calc[id] || {};
+    let h = "";
+    if (id === "17.2") {
+      const c = E.calc172(tool, v);
+      h = `<table><tr><td>Monthly occupancy cost</td><td>${money(c.monthly_occupancy)}</td></tr>
+        <tr><td>Monthly sales needed just to cover premises</td><td>${money(c.break_even_sales)}</td></tr>
+        <tr><td>Cash buffer (3 months plus deposit and fit-out)</td><td>${money(c.cash_buffer)}</td></tr></table>
+        <p class="meta">Then test against your forecasts (Guides 2.4 and 6.3).</p>`;
+    } else if (id === "18.2") {
+      const c = E.calc182(tool, v);
+      h = `<table><tr><td>First order cost</td><td>${money(c.first_order_cost)}</td></tr>
+        <tr><td>Weeks of cover</td><td>${c.weeks_of_cover == null ? "not enough information" : Number(c.weeks_of_cover.toFixed(1))}</td></tr>
+        <tr><td>Cash tied up</td><td>${money(c.cash_tied_up)}</td></tr>
+        <tr><td>Most units for 8 weeks of cover</td><td>${c.max_units_for_cover == null ? "not enough information" : c.max_units_for_cover}</td></tr></table>
+        ${c.messages.map((m) => `<div class="warn">${esc(m)}</div>`).join("")}
+        ${c.cash_check === "not_tested" ? `<p class="meta">Enter the cash you have available to test the half-of-cash rule.</p>` : ""}`;
+    } else if (id === "16.2") {
+      const c = E.calc162(tool, v);
+      if (!c) return `<p class="meta">Enter a gross salary to see the cost.</p>`;
+      const k = tool.constants;
+      h = `<table><tr><td>Gross salary</td><td>${money(v.t16_salary)}</td></tr>
+        <tr><td>Employer National Insurance (${pct(k.employer_ni_rate)} above ${money(k.employer_ni_threshold)}${v.t16_claim_allowance === "yes" ? ", after the Employment Allowance" : ""})</td><td>${money(c.employer_ni - (v.t16_claim_allowance === "yes" ? Math.min(c.employer_ni, k.employment_allowance) : 0))}</td></tr>
+        <tr><td>Employer pension (${pct(k.pension_rate)} of earnings between ${money(k.pension_lower)} and ${money(k.pension_upper)}; applies if pay is over ${money(k.pension_trigger)})</td><td>${money(c.employer_pension)}</td></tr>
+        <tr><td>Other costs</td><td>${money(v.t16_other_costs || 0)}</td></tr>
+        <tr><td><strong>Total yearly cost</strong></td><td><strong>${money(c.total_cost)}</strong></td></tr>
+        <tr><td>Cash buffer (three months of this cost)</td><td>${money(c.cash_buffer)}</td></tr></table>`;
+      if (v.t16_hours) { const rate = v.t16_salary / (v.t16_hours * 52); h += rate < k.min_wage_21plus ? warn(`Pay works out at about ${money(rate)} an hour, below the ${money(k.min_wage_21plus)} minimum for workers aged 21 and over. Check the rate for their age (Guide 16.4).`) : `<p class="meta">Pay works out at about ${money(rate)} an hour, at or above the ${money(k.min_wage_21plus)} minimum for age 21 and over (the rate for younger workers is lower; Guide 16.4).</p>`; }
+      else h += `<p class="meta">For comparison, a 37.5-hour week all year at ${money(k.min_wage_21plus)} an hour is ${money(c.min_wage_check)}.</p>`;
+      h += c.affordability == null ? `<p class="meta">Add the income or saving you expect to test whether it pays for itself.</p>` : c.affordability === "pass" ? `<p class="pass">Passes the affordability test: expected gain is at least 1.5 times the total cost.</p>` : warn("Fails the affordability test: expected gain is less than 1.5 times the total cost. Reconsider timing, hours or a different way to get the work done (16.2, Guide 16.8).");
+      h += `<p class="meta">Figures: employer NI, Employment Allowance, pension thresholds and minimum wage are 2026/27 and must be re-checked (Guides 16.4, 16.5).</p>`;
+    } else if (id === "23.2") {
+      const c = E.calc232(tool, v);
+      const rows = [];
+      if (c.total_need != null) rows.push(["Total need (price + start-up + fees + working capital)", money(c.total_need)]);
+      if (c.own_cash_share != null) rows.push(["Your own cash as a share of the total", pct(c.own_cash_share)]);
+      if (c.fee_test != null) rows.push(["Share of your pre-fee profit taken by franchise fees", pct(c.fee_test)]);
+      if (c.earnings_multiple != null) rows.push(["Price as a multiple of normalised yearly profit", c.earnings_multiple.toFixed(1) + " times"]);
+      if (c.debt_cover != null) rows.push(["Profit divided by loan repayments (debt cover)", c.debt_cover.toFixed(2) + " times"]);
+      if (c.payback_years != null) rows.push(["Years to recover your own cash from your earnings", c.payback_years.toFixed(1) + " years"]);
+      if (!rows.length) return `<p class="meta">Enter at least some of the figures above.</p>`;
+      h = `<table>${rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table>`;
+      if (c.own_cash_share != null && c.own_cash_share < 0.3) h += warn("Own cash is under 30% of the total need. Reported guidance for franchise lending is at least 30%, and it is a risk for any purchase (Guides 23.2, 23.4).");
+      if (c.fee_test != null) h += `<p class="meta">Fees are ${pct(c.fee_test)} of your profit before fees. A fee that looks small as a share of sales can take a large share of profit (Guide 23.4 Step 2).</p>`;
+      if (c.earnings_multiple != null) h += `<p class="meta">Typical ranges quoted in Guide 23.4 are about 1.5 to 3 times for high street and hospitality and 3 to 5 times for B2B services; they are rough market quotes. A multiple well above the range for your sector needs a reason.</p>`;
+      if (c.debt_cover != null) h += c.debt_cover >= 1.25 ? `<p class="pass">Debt cover is at least 1.25 times (a rule of thumb; your lender sets its own test).</p>` : warn("Debt cover is under 1.25 times, a rule of thumb. A lender may not lend on these terms (Guide 23.4 Part C).");
+    } else if (id === "20.2") {
+      const ws = tool.worksheet;
+      const owners = (v.owners || []).filter((o) => ws.factors.some((f) => o[f[0]] != null));
+      if (owners.length < 2) return `<p class="meta">Score at least two owners to see a suggested split.</p>`;
+      const map = {}; owners.forEach((o, i) => { map[(o.name && o.name.trim()) || "Owner " + (i + 1)] = o; });
+      const r = E.split202(tool, map);
+      h = `<table><tr><th>Owner</th><th>Weighted score</th><th>Suggested share</th></tr>${Object.keys(map).map((n) => `<tr><td>${esc(n)}</td><td>${r.scores[n].toFixed(2)}</td><td>${pct(r.shares[n], 0)}</td></tr>`).join("")}</table>
+        <p class="meta">Weights: ${ws.factors.map((f) => esc(f[1]) + " " + Math.round(ws.weights[f[0]] * 100) + "%").join(", ")}. Treat the shares as a starting point; adjust for risk and commitment, add vesting for company founders, and take advice before you sign (Guide 20.4 Steps 2 to 3).</p>`;
+    }
+    return h;
+  }
+
+  function testsView() {
+    const res = E.replayAll2 ? E.replayAll2(DATA) : E.replayAll(DATA);
+    const pass = res.filter((r) => r.pass).length;
+    $("#view").innerHTML = `<div class="card"><strong>Worked examples from the guides</strong>
+      <p class="${pass === res.length ? "pass" : "fail"}">${pass} of ${res.length} reproduce their expected results.</p>
+      <table><tr><th>Tool</th><th>Example</th><th>Result</th></tr>${res.map((r) => `<tr><td>${r.tool}</td><td>${esc(r.name)}</td><td class="${r.pass ? "pass" : "fail"}">${r.pass ? "Pass" : "Fail: " + esc(r.fails.join("; "))}${r.advisory.length ? `<div class="meta">Shortlist note: ${esc(r.advisory.join("; "))}</div>` : ""}</td></tr>`).join("")}</table>
+      <p class="meta">Scores, rules, leads and knock-outs are checked exactly. Examples marked (extra) were added in the prototype to exercise rules the guides' examples never reach.</p></div>`;
+  }
+
+  function render() {
+    tabs();
+    if (state.tab === "tests") testsView();
+    else if (state.tab === "start" || state.tab === "manual") window.MainUI.render(state.tab, $("#view"));
+    else toolView(state.tab);
+  }
+  window.ToolUI = { mountCalcs, tools, qlist, visibleQ, questionHtml, readForm, resultHtml, esc, setTab: (x) => { state.tab = x; render(); window.scrollTo(0, 0); } };
+  render();
+})();
+</script>
+</body>
+</html>

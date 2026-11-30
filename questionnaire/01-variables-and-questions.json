@@ -1,0 +1,1816 @@
+{
+  "version": "0.3",
+  "as_at": "2026-11-20",
+  "changes_in_0_3": "Spec section 3a variables added to vars (launch_status, launch_style, launch_style_label, home_rating, customs_method, trade_rules_apply, deal_structure, start_route_ranking, agreement_type, help_type, sourcing_model, premises_type, r11_suggestion_shown, compliance_areas); the other tool outputs named in 05 (insurance_covers and the rest) are noted in conventions.tool_output_vars. structure_purpose_form list reconciled with 02 v0.4 and tool 24.2 (adds cic_shares_or_cbs, not_purpose_led, resolve_conflict, unsure). income_band_24 re-banded around the £40,000 charity examination threshold (five bands). No other change.",
+  "changes_in_0_2": "Guide 24 merged from 06-guide-24-addendum.json: new variables (purpose_led, route_24, structure_purpose_form and the Guide 24 tool inputs), four derived variables, question A2a, route_24 in I2, and gate_question_map G24.",
+  "conventions": {
+    "type_codes": "single = one answer; multi = tick all that apply; bool = yes/no; band = single choice from ranges; date; text; flow = a multi-screen flow defined in another file; per_decision = the A/B/C screen for each decision",
+    "not_sure": "Every question except text, date, flow and any question marked ns:false allows 'Not sure' (stored in unsure_flags). See spec section 1, principle 2.",
+    "option_format": "[value, label]",
+    "fact_placeholders": "Text like {{vat_threshold}} is replaced from the facts registry in 05-tools-and-facts.json, with its as-at date.",
+    "tool_output_vars": "Variables written by the Route B tools. The ones in spec section 3a are declared in vars below. Further tool outputs that are lists built by the tool (insurance_covers, insurance_required, insurance_very_likely, insurance_worth_considering, insurance_not_needed_yet, licence_checklist, licence_items, paperwork_list, paperwork_items, compliance_items, compliance_not_yet, regulator_list, do_not_trade_until, lead_times, funding_ranking, funding_ruled_out, marketing_channel_ranking, marketing_budget_range, marketing_hours, route_scores, platform_choice, systems_checklist, website_detail, website_extras, name_results, chosen_name, logo_route, vat_result, vat_tracking_needed, viability_score, viability_verdict, weakest_areas, plan_extra_sections, plan_reviewer, plan_provisional, employee_cost, hire_now, premises_tenure, occupancy_cost_test, holds_stock, stock_cash_test, agreement_add_ons, split_worksheet, do_not_ship_until, home_applies, do_not_start_until, move_out_triggers, affordability_test, needs_trading_arm, conflicts_to_resolve, wants_charity_status, launch_blockers) are declared in each tool's outputs block in 07-tools-a to d and used by 05-tools-and-facts.json; they are held as lists or structured values and not offered as questions, so they have no entry in vars.",
+    "tool_input_vars": "purpose_main, wants_charity_status, main_income, return_to_investors, control_style, pay_people, income_band_24, starting_point_24 and holds_assets_or_staff are asked inside Route B tool 24.2 (Q1 to Q10), not on the main screens. They are declared here so the catalogue expressions can use them."
+  },
+  "vars": {
+    "nation": "multi:eng,wal,sco,ni",
+    "start_route": "single:scratch,franchise_new,franchise_resale,buy_business,not_sure",
+    "stage": "single:idea,researching,ready,trading_sole,trading_partnership,trading_company",
+    "income": "single:main,side",
+    "offer": "multi:services,goods,digital",
+    "purpose_led": "single:yes,no,not_sure",
+    "sectors": "multi:food_drink,alcohol_entertainment,childcare_education,health_care_beauty,financial_money,construction_trades,security,taxi_transport,animals,waste_scrap,gambling,property,regulated_profession,other_regulated,none",
+    "customers": "multi:consumers,businesses,public_bodies",
+    "reach": "multi:local,national,international",
+    "places": "multi:home,premises,online,customer_sites,market_street,vehicle",
+    "home_extent": "single:all,some,admin_only",
+    "tenure": "single:owned_mortgage,owned_outright,private_rent,social_rent,leasehold",
+    "home_visitors": "bool",
+    "premises_status": "single:have,looking,not_sure",
+    "premises_tenure": "single:rent,buy,coworking,not_sure",
+    "site_visitors": "bool",
+    "online_sales": "single:none,own_shop,marketplaces,both",
+    "owners": "single:solo,multi",
+    "owner_count": "single:2,3,4plus",
+    "owner_abroad_or_entity": "bool",
+    "shares_incentives": "multi:investors,staff_options,none",
+    "employ": "single:none,now,within12,not_sure",
+    "helpers": "multi:freelancers,contractors,agency,apprentice,unpaid_family",
+    "director_salary": "single:yes,no,na",
+    "structure_status": "single:known,help,learn,undecided",
+    "structure": "single:sole_trader,partnership,llp,company,social_other,undecided",
+    "structure_candidates": "multi:sole_trader,partnership,llp,company,social_other",
+    "structure_purpose_form": "single:cio,scio,charitable_company,charitable_trust,unincorporated_charity,cic_guarantee,cic_shares,clg_not_for_profit,co_operative_society,community_benefit_society,cic_shares_or_cbs,not_purpose_led,resolve_conflict,unsure",
+    "purpose_main": "single:charitable,community,members,profit",
+    "wants_charity_status": "single:yes,no,not_sure",
+    "main_income": "single:donations_grants,mix,trading",
+    "return_to_investors": "single:none,capped,share_of_surplus",
+    "control_style": "single:board,one_member_one_vote",
+    "pay_people": "single:none,staff,director_or_trustee",
+    "income_band_24": "single:lt5k,5k_25k,25k_40k,40k_250k,gt250k",
+    "starting_point_24": "single:new,unincorporated,company,trust",
+    "holds_assets_or_staff": "bool",
+    "holds_stock": "single:yes,no,supplier_ships",
+    "goods_origin": "multi:made,bought_uk,bought_overseas",
+    "trade_abroad": "multi:import,export,services_abroad,ni_gb",
+    "regulated_goods": "multi:food,cosmetics,electrical,toys,chemicals,age_restricted,none",
+    "start_cost": "band:lt5k,5k_25k,25k_100k,gt100k",
+    "own_money": "band:none,lt5k,5k_25k,gt25k",
+    "funding_need": "single:none,some,not_sure",
+    "funding_choices": "multi:savings,family_friends,start_up_loan,bank_loan,asset_finance,invoice_finance,investors,crowdfunding,grants",
+    "vat_expectation": "single:under,near,over,not_sure",
+    "payment_methods": "multi:cash,card_in_person,online,bank_transfer,direct_debit,invoice",
+    "prices_in_advance": "bool",
+    "subscriptions": "bool",
+    "order_channels": "multi:face_to_face,online,phone,customer_home",
+    "holds_personal_data": "bool",
+    "marketing_messages": "bool",
+    "advertises_reviews": "bool",
+    "name_status": "single:chosen,shortlist,none",
+    "website_route": "single:builder,wordpress,agency,marketplace_social_only,not_sure",
+    "email_users": "band:1,2_5,6plus",
+    "trademark_interest": "single:yes,maybe,no",
+    "buys_in": "bool",
+    "equipment_significant": "bool",
+    "vehicle": "bool",
+    "marketing_channels": "multi:referrals,local,google_search,paid_ads,email,social_content,partnerships_events,direct_outreach",
+    "plan_format": "single:one_page,lean,full",
+    "launch_target": "date",
+    "default_route": "single:A,B,C,ask",
+    "route_1": "single:A,B,C",
+    "route_2": "single:A,B,C",
+    "route_3": "single:A,B,C",
+    "route_4": "single:A,B,C",
+    "route_5": "single:A,B,C",
+    "route_6": "single:A,B,C",
+    "route_7": "single:A,B,C",
+    "route_8": "single:A,B,C",
+    "route_9": "single:A,B,C",
+    "route_10": "single:A,B,C",
+    "route_11": "single:A,B,C",
+    "route_12": "single:A,B,C",
+    "route_13": "single:A,B,C",
+    "route_14": "single:A,B,C",
+    "route_15": "single:A,B,C",
+    "route_16": "single:A,B,C",
+    "route_17": "single:A,B,C",
+    "route_18": "single:A,B,C",
+    "route_19": "single:A,B,C",
+    "route_20": "single:A,B,C",
+    "route_21": "single:A,B,C",
+    "route_22": "single:A,B,C",
+    "route_23": "single:A,B,C",
+    "route_24": "single:A,B,C",
+    "gaps_1": "multi:customers,competitors,pricing,test",
+    "unsure_flags": "multi:any variable name",
+    "launch_status": "single:ready,ready_with_warnings,not_yet",
+    "launch_style": "single:soft_invite_only,soft_public_quiet,timed_full,full,phased",
+    "launch_style_label": "text:'Your launch style' or 'Your plan for when your blockers are cleared'",
+    "home_rating": "single:green,amber,red",
+    "customs_method": "single:check_importer_of_record,full_service_forwarder,broker_standing_instruction,broker_or_in_house,marketplace_programme,courier_plus_broker",
+    "trade_rules_apply": "multi:A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11",
+    "deal_structure": "single:asset_purchase,share_purchase,ask_sellers_accountant",
+    "start_route_ranking": "multi:scratch,franchise_new,franchise_resale,buy_assets,buy_shares",
+    "agreement_type": "single:partnership_agreement,llp_agreement,founders_agreement,full_shareholders_agreement,shareholders_agreement",
+    "help_type": "single:employee,contractor,apprentice,agency",
+    "sourcing_model": "single:make,buy_hold,dropship,pod,three_pl,do_own_fulfilment",
+    "premises_type": "single:home,coworking,shared_kitchen,popup,lease,buy",
+    "r11_suggestion_shown": "bool",
+    "compliance_areas": "multi:data_protection,health_safety,intellectual_property,product_safety,advertising_website"
+  },
+  "vars_notes": {
+    "tool_output_vars_section_3a": "The last fourteen entries in vars are the spec section 3a tool-output variables, added in v0.3. Values are copied from each tool's output_values block and the spec table. start_route_ranking holds the top two routes. launch_style_label is text, not a choice.",
+    "income_band_24": "Re-banded in v0.3 to match 24.2's Q8: lt5k, 5k_25k, 25k_40k, 40k_250k, gt250k. The £40,000 edge follows the charity independent examination threshold in the facts registry (charity_independent_exam_threshold, owned by 24.8); if 24.8 changes the figure, change the band edge too."
+  },
+  "derived": {
+    "sells_physical": "has(offer,'goods')",
+    "sells_digital": "has(offer,'digital')",
+    "online_any": "!eq(online_sales,'none') || has(places,'online')",
+    "has_employees": "in(employ,['now','within12'])",
+    "needs_payroll": "has_employees || eq(director_salary,'yes')",
+    "uses_workers": "has_employees || !empty(helpers)",
+    "multi_owner": "eq(owners,'multi')",
+    "home_based": "has(places,'home')",
+    "premises_based": "has(places,'premises')",
+    "franchise": "in(start_route,['franchise_new','franchise_resale'])",
+    "buying": "in(start_route,['franchise_resale','buy_business'])",
+    "trades_goods_abroad": "any(trade_abroad,['import','export'])",
+    "has_stock": "eq(holds_stock,'yes')",
+    "handles_food": "has(sectors,'food_drink') || has(regulated_goods,'food')",
+    "street_trading": "any(places,['market_street','vehicle'])",
+    "is_regulated": "any(sectors,['food_drink','childcare_education','health_care_beauty','financial_money','construction_trades','security','taxi_transport','animals','waste_scrap','gambling','property','regulated_profession','other_regulated'])",
+    "sells_by_enquiry": "prices_in_advance || has(order_channels,'phone') || any(customers,['businesses','public_bodies'])",
+    "uses_ads_or_email": "any(marketing_channels,['paid_ads','email'])",
+    "has_website": "!eq(website_route,'marketplace_social_only')",
+    "uses_borrowing": "any(funding_choices,['start_up_loan','bank_loan','asset_finance','invoice_finance'])",
+    "uses_equity_grants": "any(funding_choices,['investors','crowdfunding','grants','savings','family_friends'])",
+    "purpose_body": "eq(purpose_led,'yes') || eq(structure,'social_other')",
+    "charity_route": "eq(wants_charity_status,'yes') || eq(purpose_main,'charitable')",
+    "needs_trading_arm": "charity_route && in(main_income,['mix','trading'])",
+    "public_fundraising": "in(main_income,['donations_grants','mix'])"
+  },
+  "sections": [
+    {
+      "id": "A",
+      "title": "Your idea and where you will trade"
+    },
+    {
+      "id": "B",
+      "title": "Legal structure (special flow, see 02-structure-decision.json)"
+    },
+    {
+      "id": "C",
+      "title": "People: owners, staff and helpers"
+    },
+    {
+      "id": "D",
+      "title": "Goods, suppliers and trade"
+    },
+    {
+      "id": "E",
+      "title": "Money"
+    },
+    {
+      "id": "F",
+      "title": "Customers and rules"
+    },
+    {
+      "id": "G",
+      "title": "Brand and online"
+    },
+    {
+      "id": "H",
+      "title": "Equipment and vehicles"
+    },
+    {
+      "id": "I",
+      "title": "How you want to be guided"
+    },
+    {
+      "id": "J",
+      "title": "Launch"
+    }
+  ],
+  "questions": [
+    {
+      "id": "A1",
+      "sec": "A",
+      "type": "multi",
+      "text": "Which part of the UK will you trade in?",
+      "help": "Rules and regulators differ in England, Wales, Scotland and Northern Ireland. Tick every nation you will trade in.",
+      "opts": [
+        [
+          "eng",
+          "England"
+        ],
+        [
+          "wal",
+          "Wales"
+        ],
+        [
+          "sco",
+          "Scotland"
+        ],
+        [
+          "ni",
+          "Northern Ireland"
+        ]
+      ],
+      "sets": "nation",
+      "ns": false
+    },
+    {
+      "id": "A2",
+      "sec": "A",
+      "type": "single",
+      "text": "How are you starting?",
+      "help": "Starting from scratch, joining a franchise, or buying a business someone else has built each need different steps.",
+      "opts": [
+        [
+          "scratch",
+          "Starting from scratch"
+        ],
+        [
+          "franchise_new",
+          "Joining a franchise (new)"
+        ],
+        [
+          "franchise_resale",
+          "Buying an existing franchise from another franchisee"
+        ],
+        [
+          "buy_business",
+          "Buying an existing independent business"
+        ],
+        [
+          "not_sure",
+          "I haven't decided between starting and buying"
+        ]
+      ],
+      "sets": "start_route",
+      "ns": false,
+      "guide": "23"
+    },
+    {
+      "id": "A3",
+      "sec": "A",
+      "type": "single",
+      "text": "Where are you now?",
+      "opts": [
+        [
+          "idea",
+          "Just an idea"
+        ],
+        [
+          "researching",
+          "Researching and planning"
+        ],
+        [
+          "ready",
+          "Ready to register or start"
+        ],
+        [
+          "trading_sole",
+          "Already trading as a sole trader"
+        ],
+        [
+          "trading_partnership",
+          "Already trading as a partnership"
+        ],
+        [
+          "trading_company",
+          "Already a limited company"
+        ]
+      ],
+      "sets": "stage",
+      "ns": false
+    },
+    {
+      "id": "A4",
+      "sec": "A",
+      "type": "single",
+      "text": "Will this be your main income, or a side business?",
+      "opts": [
+        [
+          "main",
+          "My main income"
+        ],
+        [
+          "side",
+          "A side business (I have another income)"
+        ]
+      ],
+      "sets": "income"
+    },
+    {
+      "id": "A2a",
+      "sec": "A",
+      "type": "single",
+      "text": "Will the organisation exist mainly to deliver a social, community or charitable purpose rather than to make a profit for its owners?",
+      "help": "Examples: a charity, a community group, a social enterprise, a co-operative or a community-owned shop. Choose 'No' for an ordinary business, even if you care about social impact.",
+      "opts": [
+        [
+          "yes",
+          "Yes"
+        ],
+        [
+          "no",
+          "No, it is an ordinary business"
+        ],
+        [
+          "not_sure",
+          "Not sure"
+        ]
+      ],
+      "sets": "purpose_led",
+      "guide": "24",
+      "after": "If yes or not_sure: structure flow B1a offers the purpose-led option and routes to Guide 24 (Route A, B or C by route_24). Asked straight after A4, before section B.",
+      "note": "Placed after A4 in the live flow so that the structure flow (section B) can use purpose_led."
+    },
+    {
+      "id": "A5",
+      "sec": "A",
+      "type": "multi",
+      "text": "What will you sell?",
+      "help": "Tick everything that applies.",
+      "opts": [
+        [
+          "services",
+          "A service (my time or skills)"
+        ],
+        [
+          "goods",
+          "Physical products"
+        ],
+        [
+          "digital",
+          "Digital products or downloads"
+        ]
+      ],
+      "sets": "offer"
+    },
+    {
+      "id": "A6",
+      "sec": "A",
+      "type": "multi",
+      "text": "Does any of this describe what you will do?",
+      "help": "These activities usually need a licence, registration or regulator. Tick any that apply.",
+      "opts": [
+        [
+          "food_drink",
+          "Prepare, store, sell or serve food or drink"
+        ],
+        [
+          "alcohol_entertainment",
+          "Sell alcohol, play music, host events or open late"
+        ],
+        [
+          "childcare_education",
+          "Look after or teach children"
+        ],
+        [
+          "health_care_beauty",
+          "Health, care, beauty or other treatments"
+        ],
+        [
+          "financial_money",
+          "Give financial advice, arrange credit or handle other people's money"
+        ],
+        [
+          "construction_trades",
+          "Construction or a building trade (including gas, electrics)"
+        ],
+        [
+          "security",
+          "Security services"
+        ],
+        [
+          "taxi_transport",
+          "Taxi, private hire or carrying goods for hire"
+        ],
+        [
+          "animals",
+          "Work with animals (boarding, breeding, grooming, selling)"
+        ],
+        [
+          "waste_scrap",
+          "Carry waste or deal in scrap metal"
+        ],
+        [
+          "gambling",
+          "Gambling or gaming"
+        ],
+        [
+          "property",
+          "Sell or let property"
+        ],
+        [
+          "regulated_profession",
+          "A regulated profession (solicitor, accountant, architect, etc.)"
+        ],
+        [
+          "other_regulated",
+          "Something else that may need a licence"
+        ],
+        [
+          "none",
+          "None of these"
+        ]
+      ],
+      "sets": "sectors",
+      "guide": "5,19"
+    },
+    {
+      "id": "A7",
+      "sec": "A",
+      "type": "multi",
+      "text": "Who will your customers be?",
+      "opts": [
+        [
+          "consumers",
+          "Individuals (the public)"
+        ],
+        [
+          "businesses",
+          "Businesses"
+        ],
+        [
+          "public_bodies",
+          "Public bodies (councils, schools, NHS)"
+        ]
+      ],
+      "sets": "customers"
+    },
+    {
+      "id": "A8",
+      "sec": "A",
+      "type": "multi",
+      "text": "Where will your customers be?",
+      "opts": [
+        [
+          "local",
+          "Locally"
+        ],
+        [
+          "national",
+          "Across the UK"
+        ],
+        [
+          "international",
+          "Abroad"
+        ]
+      ],
+      "sets": "reach"
+    },
+    {
+      "id": "A9",
+      "sec": "A",
+      "type": "multi",
+      "text": "Where will you work from or sell?",
+      "help": "Tick all that apply.",
+      "opts": [
+        [
+          "home",
+          "From home"
+        ],
+        [
+          "premises",
+          "From premises (shop, office, studio, unit, kitchen, co-working space)"
+        ],
+        [
+          "online",
+          "Online (website, shop or marketplaces)"
+        ],
+        [
+          "customer_sites",
+          "At customers' homes or workplaces"
+        ],
+        [
+          "market_street",
+          "Markets, stalls, events or the street"
+        ],
+        [
+          "vehicle",
+          "From a vehicle (van, food truck, mobile unit)"
+        ]
+      ],
+      "sets": "places"
+    },
+    {
+      "id": "A9a",
+      "sec": "A",
+      "type": "single",
+      "text": "How much of the work will happen at home?",
+      "opts": [
+        [
+          "all",
+          "All of it"
+        ],
+        [
+          "some",
+          "Some of it"
+        ],
+        [
+          "admin_only",
+          "Only admin (laptop, paperwork)"
+        ]
+      ],
+      "sets": "home_extent",
+      "show": "has(places,'home')",
+      "guide": "22"
+    },
+    {
+      "id": "A9b",
+      "sec": "A",
+      "type": "single",
+      "text": "How do you live in your home?",
+      "opts": [
+        [
+          "owned_mortgage",
+          "I own it with a mortgage"
+        ],
+        [
+          "owned_outright",
+          "I own it outright"
+        ],
+        [
+          "private_rent",
+          "I rent from a private landlord"
+        ],
+        [
+          "social_rent",
+          "I rent from a council or housing association"
+        ],
+        [
+          "leasehold",
+          "It is a leasehold flat"
+        ]
+      ],
+      "sets": "tenure",
+      "show": "has(places,'home') && !eq(home_extent,'admin_only')",
+      "guide": "22.3"
+    },
+    {
+      "id": "A9c",
+      "sec": "A",
+      "type": "bool",
+      "text": "Will customers, clients or staff come to your home?",
+      "sets": "home_visitors",
+      "show": "has(places,'home')",
+      "guide": "22.2"
+    },
+    {
+      "id": "A9d",
+      "sec": "A",
+      "type": "single",
+      "text": "Do you already have premises?",
+      "opts": [
+        [
+          "have",
+          "Yes, I have them"
+        ],
+        [
+          "looking",
+          "I'm looking"
+        ],
+        [
+          "not_sure",
+          "Not sure what I need"
+        ]
+      ],
+      "sets": "premises_status",
+      "show": "has(places,'premises')",
+      "guide": "17"
+    },
+    {
+      "id": "A9e",
+      "sec": "A",
+      "type": "single",
+      "text": "Will you rent, buy or share?",
+      "opts": [
+        [
+          "rent",
+          "Rent (a lease)"
+        ],
+        [
+          "buy",
+          "Buy"
+        ],
+        [
+          "coworking",
+          "Co-working or shared space"
+        ],
+        [
+          "not_sure",
+          "Not sure"
+        ]
+      ],
+      "sets": "premises_tenure",
+      "show": "has(places,'premises')",
+      "guide": "17.2"
+    },
+    {
+      "id": "A9f",
+      "sec": "A",
+      "type": "bool",
+      "text": "Will customers or visitors come to the premises?",
+      "sets": "site_visitors",
+      "show": "has(places,'premises') || has(places,'home')",
+      "guide": "12.4"
+    },
+    {
+      "id": "A10",
+      "sec": "A",
+      "type": "single",
+      "text": "How will you sell online?",
+      "opts": [
+        [
+          "none",
+          "I won't sell online"
+        ],
+        [
+          "own_shop",
+          "My own website shop"
+        ],
+        [
+          "marketplaces",
+          "Marketplaces (Amazon, eBay, Etsy and similar)"
+        ],
+        [
+          "both",
+          "Both"
+        ]
+      ],
+      "sets": "online_sales",
+      "show": "has(offer,'goods') || has(offer,'digital')",
+      "guide": "15"
+    },
+    {
+      "id": "B1",
+      "sec": "B",
+      "type": "flow",
+      "text": "Legal structure",
+      "flow": "02-structure-decision.json",
+      "sets": "structure,structure_status,structure_candidates,structure_purpose_form",
+      "guide": "3,24"
+    },
+    {
+      "id": "C1",
+      "sec": "C",
+      "type": "single",
+      "text": "Will anyone else own part of the business with you?",
+      "help": "A partner, a co-founder, a family member or spouse, or an investor.",
+      "opts": [
+        [
+          "solo",
+          "No, only me"
+        ],
+        [
+          "multi",
+          "Yes, one or more other owners"
+        ]
+      ],
+      "sets": "owners",
+      "guide": "20",
+      "note": "Asked before section B in the live flow, because the structure rules need it; shown here for grouping."
+    },
+    {
+      "id": "C1a",
+      "sec": "C",
+      "type": "single",
+      "text": "How many owners, including you?",
+      "opts": [
+        [
+          "2",
+          "Two"
+        ],
+        [
+          "3",
+          "Three"
+        ],
+        [
+          "4plus",
+          "Four or more"
+        ]
+      ],
+      "sets": "owner_count",
+      "show": "eq(owners,'multi')"
+    },
+    {
+      "id": "C1b",
+      "sec": "C",
+      "type": "bool",
+      "text": "Is any owner based outside the UK, or a company or trust?",
+      "sets": "owner_abroad_or_entity",
+      "show": "eq(owners,'multi')",
+      "guide": "20.2"
+    },
+    {
+      "id": "C2",
+      "sec": "C",
+      "type": "multi",
+      "text": "Will you give shares or options to anyone?",
+      "opts": [
+        [
+          "investors",
+          "Outside investors"
+        ],
+        [
+          "staff_options",
+          "Staff (shares or options)"
+        ],
+        [
+          "none",
+          "No"
+        ]
+      ],
+      "sets": "shares_incentives",
+      "guide": "20.7"
+    },
+    {
+      "id": "C3",
+      "sec": "C",
+      "type": "single",
+      "text": "Will you employ anyone?",
+      "help": "Include part-time, casual and temporary staff and apprentices.",
+      "opts": [
+        [
+          "none",
+          "No"
+        ],
+        [
+          "now",
+          "Yes, from the start"
+        ],
+        [
+          "within12",
+          "Yes, within the first 12 months"
+        ],
+        [
+          "not_sure",
+          "Not sure yet"
+        ]
+      ],
+      "sets": "employ",
+      "ns": false,
+      "guide": "16"
+    },
+    {
+      "id": "C4",
+      "sec": "C",
+      "type": "multi",
+      "text": "Will anyone work for you who is not an employee?",
+      "opts": [
+        [
+          "freelancers",
+          "Freelancers"
+        ],
+        [
+          "contractors",
+          "Subcontractors"
+        ],
+        [
+          "agency",
+          "Agency staff"
+        ],
+        [
+          "apprentice",
+          "An apprentice"
+        ],
+        [
+          "unpaid_family",
+          "Unpaid family help"
+        ]
+      ],
+      "sets": "helpers",
+      "guide": "16.8"
+    },
+    {
+      "id": "C5",
+      "sec": "C",
+      "type": "single",
+      "text": "Will your company pay you a salary?",
+      "help": "Only relevant if you will be a limited company director.",
+      "opts": [
+        [
+          "yes",
+          "Yes"
+        ],
+        [
+          "no",
+          "No (dividends or nothing at first)"
+        ],
+        [
+          "na",
+          "Not applicable"
+        ]
+      ],
+      "sets": "director_salary",
+      "show": "in(structure,['company','undecided'])",
+      "guide": "4.5"
+    },
+    {
+      "id": "D1",
+      "sec": "D",
+      "type": "single",
+      "text": "Will you hold stock?",
+      "opts": [
+        [
+          "yes",
+          "Yes, I'll hold it"
+        ],
+        [
+          "no",
+          "No"
+        ],
+        [
+          "supplier_ships",
+          "A supplier or fulfilment partner ships for me"
+        ]
+      ],
+      "sets": "holds_stock",
+      "show": "has(offer,'goods')",
+      "guide": "18"
+    },
+    {
+      "id": "D2",
+      "sec": "D",
+      "type": "multi",
+      "text": "Where will the products come from?",
+      "opts": [
+        [
+          "made",
+          "I make them myself"
+        ],
+        [
+          "bought_uk",
+          "I buy finished goods or materials in the UK"
+        ],
+        [
+          "bought_overseas",
+          "I buy from overseas"
+        ]
+      ],
+      "sets": "goods_origin",
+      "show": "has(offer,'goods')",
+      "guide": "18.3"
+    },
+    {
+      "id": "D3",
+      "sec": "D",
+      "type": "multi",
+      "text": "Will goods, money or customers cross a UK border?",
+      "opts": [
+        [
+          "import",
+          "I'll import goods"
+        ],
+        [
+          "export",
+          "I'll export goods"
+        ],
+        [
+          "services_abroad",
+          "I'll sell services or digital products to people abroad"
+        ],
+        [
+          "ni_gb",
+          "I'll move goods between Great Britain and Northern Ireland"
+        ]
+      ],
+      "sets": "trade_abroad",
+      "guide": "21"
+    },
+    {
+      "id": "D4",
+      "sec": "D",
+      "type": "multi",
+      "text": "Do any of your products fall into these groups?",
+      "opts": [
+        [
+          "food",
+          "Food or drink"
+        ],
+        [
+          "cosmetics",
+          "Cosmetics or toiletries"
+        ],
+        [
+          "electrical",
+          "Electrical products"
+        ],
+        [
+          "toys",
+          "Toys or children's products"
+        ],
+        [
+          "chemicals",
+          "Chemicals or cleaning products"
+        ],
+        [
+          "age_restricted",
+          "Age-restricted goods (alcohol, tobacco, knives, vapes)"
+        ],
+        [
+          "none",
+          "None of these"
+        ]
+      ],
+      "sets": "regulated_goods",
+      "show": "has(offer,'goods')",
+      "guide": "12.6,19"
+    },
+    {
+      "id": "D5",
+      "sec": "D",
+      "type": "bool",
+      "text": "Will you buy in goods, materials or subcontracted work from suppliers?",
+      "sets": "buys_in",
+      "guide": "13.5"
+    },
+    {
+      "id": "E1",
+      "sec": "E",
+      "type": "band",
+      "text": "Roughly how much will you need to start and run until you are profitable?",
+      "opts": [
+        [
+          "lt5k",
+          "Under £5,000"
+        ],
+        [
+          "5k_25k",
+          "£5,000 to £25,000"
+        ],
+        [
+          "25k_100k",
+          "£25,000 to £100,000"
+        ],
+        [
+          "gt100k",
+          "Over £100,000"
+        ]
+      ],
+      "sets": "start_cost",
+      "guide": "2.2,6.3"
+    },
+    {
+      "id": "E2",
+      "sec": "E",
+      "type": "band",
+      "text": "How much can you put in yourself?",
+      "opts": [
+        [
+          "none",
+          "Nothing"
+        ],
+        [
+          "lt5k",
+          "Under £5,000"
+        ],
+        [
+          "5k_25k",
+          "£5,000 to £25,000"
+        ],
+        [
+          "gt25k",
+          "Over £25,000"
+        ]
+      ],
+      "sets": "own_money",
+      "guide": "6.5"
+    },
+    {
+      "id": "E3",
+      "sec": "E",
+      "type": "single",
+      "text": "Will you need outside money (a loan, investor, grant)?",
+      "opts": [
+        [
+          "none",
+          "No"
+        ],
+        [
+          "some",
+          "Yes"
+        ],
+        [
+          "not_sure",
+          "Not sure"
+        ]
+      ],
+      "sets": "funding_need",
+      "guide": "6.4-6.7"
+    },
+    {
+      "id": "E3a",
+      "sec": "E",
+      "type": "multi",
+      "text": "Which sources are you considering?",
+      "help": "Leave blank if you want help choosing.",
+      "opts": [
+        [
+          "savings",
+          "My own savings"
+        ],
+        [
+          "family_friends",
+          "Family or friends"
+        ],
+        [
+          "start_up_loan",
+          "A Start Up Loan"
+        ],
+        [
+          "bank_loan",
+          "A bank loan, overdraft or credit card"
+        ],
+        [
+          "asset_finance",
+          "Asset finance"
+        ],
+        [
+          "invoice_finance",
+          "Invoice finance"
+        ],
+        [
+          "investors",
+          "Investors"
+        ],
+        [
+          "crowdfunding",
+          "Crowdfunding"
+        ],
+        [
+          "grants",
+          "Grants"
+        ]
+      ],
+      "sets": "funding_choices",
+      "show": "!eq(funding_need,'none')",
+      "guide": "6.6,6.7"
+    },
+    {
+      "id": "E4",
+      "sec": "E",
+      "type": "single",
+      "text": "What taxable sales do you expect in your first 12 months?",
+      "help": "Compare with the VAT registration threshold ({{vat_threshold}}). If you are close, you will need to track it.",
+      "opts": [
+        [
+          "under",
+          "Well under the threshold"
+        ],
+        [
+          "near",
+          "Close to the threshold"
+        ],
+        [
+          "over",
+          "Over the threshold"
+        ],
+        [
+          "not_sure",
+          "Not sure"
+        ]
+      ],
+      "sets": "vat_expectation",
+      "guide": "4.2-4.4",
+      "fact_refs": [
+        "vat_threshold"
+      ]
+    },
+    {
+      "id": "E5",
+      "sec": "E",
+      "type": "multi",
+      "text": "How will customers pay you?",
+      "opts": [
+        [
+          "cash",
+          "Cash"
+        ],
+        [
+          "card_in_person",
+          "Card in person"
+        ],
+        [
+          "online",
+          "Online payment"
+        ],
+        [
+          "bank_transfer",
+          "Bank transfer"
+        ],
+        [
+          "direct_debit",
+          "Direct debit"
+        ],
+        [
+          "invoice",
+          "Invoice (pay later)"
+        ]
+      ],
+      "sets": "payment_methods",
+      "guide": "6.8"
+    },
+    {
+      "id": "F1",
+      "sec": "F",
+      "type": "bool",
+      "text": "Will you give quotes or estimates, or take deposits or stage payments?",
+      "sets": "prices_in_advance",
+      "guide": "11.3"
+    },
+    {
+      "id": "F2",
+      "sec": "F",
+      "type": "bool",
+      "text": "Will you offer subscriptions, memberships or free trials?",
+      "sets": "subscriptions",
+      "guide": "11.6"
+    },
+    {
+      "id": "F3",
+      "sec": "F",
+      "type": "multi",
+      "text": "How will customers order?",
+      "opts": [
+        [
+          "face_to_face",
+          "Face to face"
+        ],
+        [
+          "online",
+          "Online"
+        ],
+        [
+          "phone",
+          "By phone, email or message"
+        ],
+        [
+          "customer_home",
+          "At their home or workplace"
+        ]
+      ],
+      "sets": "order_channels",
+      "guide": "11.6"
+    },
+    {
+      "id": "F4",
+      "sec": "F",
+      "type": "bool",
+      "text": "Will you keep personal information about customers, staff or suppliers (names, emails, addresses, payments, photos)?",
+      "help": "Almost every business does.",
+      "sets": "holds_personal_data",
+      "guide": "12.3"
+    },
+    {
+      "id": "F5",
+      "sec": "F",
+      "type": "bool",
+      "text": "Will you send marketing emails or texts, or use cookies or analytics on a website?",
+      "sets": "marketing_messages",
+      "guide": "12.3,10.5"
+    },
+    {
+      "id": "F6",
+      "sec": "F",
+      "type": "bool",
+      "text": "Will you advertise, show customer reviews or run a website or social accounts?",
+      "sets": "advertises_reviews",
+      "guide": "12.7"
+    },
+    {
+      "id": "G1",
+      "sec": "G",
+      "type": "single",
+      "text": "Have you chosen your business name?",
+      "opts": [
+        [
+          "chosen",
+          "Yes"
+        ],
+        [
+          "shortlist",
+          "I have a shortlist"
+        ],
+        [
+          "none",
+          "No"
+        ]
+      ],
+      "sets": "name_status",
+      "guide": "8"
+    },
+    {
+      "id": "G2",
+      "sec": "G",
+      "type": "single",
+      "text": "How do you want to be online?",
+      "help": "A route you already know, or 'not sure' and we'll recommend one.",
+      "opts": [
+        [
+          "builder",
+          "Website builder"
+        ],
+        [
+          "wordpress",
+          "WordPress or similar"
+        ],
+        [
+          "agency",
+          "Freelancer or agency"
+        ],
+        [
+          "marketplace_social_only",
+          "Marketplace or social page only"
+        ],
+        [
+          "not_sure",
+          "Not sure"
+        ]
+      ],
+      "sets": "website_route",
+      "guide": "9"
+    },
+    {
+      "id": "G3",
+      "sec": "G",
+      "type": "band",
+      "text": "How many people will need a business email address?",
+      "opts": [
+        [
+          "1",
+          "Just me"
+        ],
+        [
+          "2_5",
+          "Two to five"
+        ],
+        [
+          "6plus",
+          "Six or more"
+        ]
+      ],
+      "sets": "email_users",
+      "guide": "9.6"
+    },
+    {
+      "id": "G4",
+      "sec": "G",
+      "type": "single",
+      "text": "Do you want to protect your brand with a trade mark?",
+      "opts": [
+        [
+          "yes",
+          "Yes"
+        ],
+        [
+          "maybe",
+          "Maybe later"
+        ],
+        [
+          "no",
+          "No"
+        ]
+      ],
+      "sets": "trademark_interest",
+      "guide": "12.5"
+    },
+    {
+      "id": "G5",
+      "sec": "G",
+      "type": "multi",
+      "text": "Which ways do you expect to find customers?",
+      "help": "Leave blank for help choosing.",
+      "opts": [
+        [
+          "referrals",
+          "Referrals and word of mouth"
+        ],
+        [
+          "local",
+          "Local marketing and networking"
+        ],
+        [
+          "google_search",
+          "Google search and listings"
+        ],
+        [
+          "paid_ads",
+          "Paid ads"
+        ],
+        [
+          "email",
+          "Email marketing"
+        ],
+        [
+          "social_content",
+          "Social media content"
+        ],
+        [
+          "partnerships_events",
+          "Partnerships and events"
+        ],
+        [
+          "direct_outreach",
+          "Direct outreach"
+        ]
+      ],
+      "sets": "marketing_channels",
+      "guide": "10"
+    },
+    {
+      "id": "H1",
+      "sec": "H",
+      "type": "bool",
+      "text": "Will you need significant equipment or machinery (over about £1,000)?",
+      "sets": "equipment_significant",
+      "guide": "17.7"
+    },
+    {
+      "id": "H2",
+      "sec": "H",
+      "type": "bool",
+      "text": "Will you use a vehicle for the business?",
+      "help": "Vehicles are only briefly covered in the manual (see spec section 7).",
+      "sets": "vehicle",
+      "guide": "7.5,17.7"
+    },
+    {
+      "id": "I1",
+      "sec": "I",
+      "type": "single",
+      "text": "How would you like to be guided through decisions?",
+      "help": "You can change this for any individual decision.",
+      "opts": [
+        [
+          "A",
+          "I mostly know what I want: go straight to the how-to steps"
+        ],
+        [
+          "B",
+          "Help me decide: ask me questions and recommend"
+        ],
+        [
+          "C",
+          "Teach me first: explain the options before I choose"
+        ],
+        [
+          "ask",
+          "Ask me each time"
+        ]
+      ],
+      "sets": "default_route",
+      "ns": false
+    },
+    {
+      "id": "I2",
+      "sec": "I",
+      "type": "per_decision",
+      "text": "For each decision that applies to you, how would you like to be guided?",
+      "help": "Shown only for the decisions your manual includes; defaults to your answer above.",
+      "decisions": [
+        {
+          "v": "route_1",
+          "l": "Is my idea viable?",
+          "guide": "1",
+          "show": "true"
+        },
+        {
+          "v": "route_2",
+          "l": "What kind of business plan?",
+          "guide": "2",
+          "show": "true"
+        },
+        {
+          "v": "route_3",
+          "l": "Which legal structure?",
+          "guide": "3",
+          "show": "false",
+          "note": "Handled by the section B flow"
+        },
+        {
+          "v": "route_4",
+          "l": "Do I need to register for VAT?",
+          "guide": "4",
+          "show": "true"
+        },
+        {
+          "v": "route_5",
+          "l": "Which licences and permits do I need?",
+          "guide": "5",
+          "show": "true"
+        },
+        {
+          "v": "route_6",
+          "l": "How should I fund it?",
+          "guide": "6",
+          "show": "!eq(funding_need,'none')"
+        },
+        {
+          "v": "route_7",
+          "l": "Which insurance do I need?",
+          "guide": "7",
+          "show": "true"
+        },
+        {
+          "v": "route_8",
+          "l": "Business name",
+          "guide": "8",
+          "show": "true"
+        },
+        {
+          "v": "route_9",
+          "l": "Website route and email provider",
+          "guide": "9",
+          "show": "true"
+        },
+        {
+          "v": "route_10",
+          "l": "Marketing channels",
+          "guide": "10",
+          "show": "true"
+        },
+        {
+          "v": "route_11",
+          "l": "Customer paperwork and terms",
+          "guide": "11",
+          "show": "true"
+        },
+        {
+          "v": "route_12",
+          "l": "Legal and compliance areas",
+          "guide": "12",
+          "show": "true"
+        },
+        {
+          "v": "route_13",
+          "l": "Which systems do I need?",
+          "guide": "13",
+          "show": "true"
+        },
+        {
+          "v": "route_14",
+          "l": "Am I ready to launch?",
+          "guide": "14",
+          "show": "true"
+        },
+        {
+          "v": "route_15",
+          "l": "Own shop or marketplace?",
+          "guide": "15",
+          "show": "online_any"
+        },
+        {
+          "v": "route_16",
+          "l": "Employee, contractor, apprentice or agency?",
+          "guide": "16",
+          "show": "uses_workers || eq(employ,'not_sure')"
+        },
+        {
+          "v": "route_17",
+          "l": "What kind of premises?",
+          "guide": "17",
+          "show": "premises_based || equipment_significant"
+        },
+        {
+          "v": "route_18",
+          "l": "How will goods get from source to customer?",
+          "guide": "18",
+          "show": "sells_physical"
+        },
+        {
+          "v": "route_19",
+          "l": "Which regulators apply?",
+          "guide": "19",
+          "show": "is_regulated"
+        },
+        {
+          "v": "route_20",
+          "l": "Which agreement do the owners need?",
+          "guide": "20",
+          "show": "multi_owner || !empty(shares_incentives)"
+        },
+        {
+          "v": "route_21",
+          "l": "What applies to importing or exporting?",
+          "guide": "21",
+          "show": "!empty(trade_abroad)"
+        },
+        {
+          "v": "route_22",
+          "l": "Is working from home realistic?",
+          "guide": "22",
+          "show": "home_based"
+        },
+        {
+          "v": "route_23",
+          "l": "Start, franchise or buy?",
+          "guide": "23",
+          "show": "buying || franchise || eq(start_route,'not_sure')"
+        },
+        {
+          "v": "route_24",
+          "l": "Which purpose-led structure?",
+          "guide": "24",
+          "show": "purpose_body || eq(purpose_led,'not_sure')"
+        }
+      ],
+      "rule": "Route for any decision = default_route if set to A, B or C; the user's per-decision choice overrides it. If default_route = 'ask', the per-decision screen is mandatory."
+    },
+    {
+      "id": "J1",
+      "sec": "J",
+      "type": "date",
+      "text": "When do you want to launch (roughly)?",
+      "sets": "launch_target",
+      "guide": "14"
+    }
+  ],
+  "tool_only_questions": {
+    "note": "Asked inside Route B tool 24.2 (Guide 24), not on the main screens. Prefilled from main-screen answers where marked.",
+    "24.2": [
+      {
+        "q": "Q1",
+        "sets": "purpose_main",
+        "prefill": "A2a"
+      },
+      {
+        "q": "Q2",
+        "sets": "nation",
+        "prefill": "A1"
+      },
+      {
+        "q": "Q3",
+        "sets": "wants_charity_status"
+      },
+      {
+        "q": "Q4",
+        "sets": "main_income",
+        "prefill": "none"
+      },
+      {
+        "q": "Q5",
+        "sets": "return_to_investors"
+      },
+      {
+        "q": "Q6",
+        "sets": "control_style"
+      },
+      {
+        "q": "Q7",
+        "sets": "pay_people",
+        "prefill": "C3"
+      },
+      {
+        "q": "Q8",
+        "sets": "income_band_24",
+        "prefill": "E1",
+        "note": "Five bands since v0.3: under £5,000; £5,000 to £25,000; £25,000 to £40,000; £40,000 to £250,000; over £250,000."
+      },
+      {
+        "q": "Q9",
+        "sets": "starting_point_24",
+        "prefill": "C1"
+      },
+      {
+        "q": "Q10",
+        "sets": "holds_assets_or_staff",
+        "prefill": "C3"
+      }
+    ]
+  },
+  "gate_question_map": {
+    "note": "Which hub gate questions are covered by which questionnaire question (for the 'every guide's gate questions appear' check). Guide-specific answers that are better asked inside the Route B tool are marked tool.",
+    "G1": {
+      "1": "A2",
+      "2": "A4",
+      "3": "A7",
+      "4": "tool 1.2 Q5",
+      "5": "tool 1.2 Q2",
+      "6": "tool 1.2 Q7/Q8",
+      "7": "tool 1.2 Q9"
+    },
+    "G2": {
+      "1": "tool 2.2 Q1",
+      "2": "E1",
+      "3": "A9,D1,C3,H1",
+      "4": "A4",
+      "5": "tool 1.2",
+      "6": "C1",
+      "7": "A1,A6"
+    },
+    "G3": {
+      "all": "section B flow and tool 3.2"
+    },
+    "G4": {
+      "1": "B",
+      "2": "C5,C3",
+      "3": "E4,A7",
+      "4": "A6 (construction_trades)",
+      "5": "D3",
+      "6": "D3"
+    },
+    "G5": {
+      "1": "A6",
+      "2": "A1",
+      "3": "A9",
+      "4": "A6,D4",
+      "5": "A6 (alcohol_entertainment)",
+      "6": "A6",
+      "7": "A6",
+      "8": "A6",
+      "9": "A9d,A9e"
+    },
+    "G6": {
+      "1": "B",
+      "2": "D1,H1,A9d",
+      "3": "E1,E2",
+      "4": "A7",
+      "5": "E3,tool 6.5",
+      "6": "tool 6.5",
+      "7": "E5"
+    },
+    "G7": {
+      "1": "C3",
+      "2": "H2",
+      "3": "A9",
+      "4": "tool 7.2",
+      "5": "A5",
+      "6": "F4,E5",
+      "7": "H1,D1",
+      "8": "tool 7.2"
+    },
+    "G8": {
+      "1": "B",
+      "2": "tool 8.2",
+      "3": "G2",
+      "4": "A8",
+      "5": "G1",
+      "6": "G4",
+      "7": "tool 8.2",
+      "8": "A1"
+    },
+    "G9": {
+      "1": "tool 9.2",
+      "2": "A8",
+      "3": "G2",
+      "4": "G3",
+      "5": "tool 9.2",
+      "6": "A10",
+      "7": "F4",
+      "8": "G5",
+      "9": "A9"
+    },
+    "G10": {
+      "1": "A7,A8",
+      "2": "tool 10.2",
+      "3": "tool 10.2",
+      "4": "tool 10.2",
+      "5": "F1",
+      "6": "tool 10.2",
+      "7": "tool 10.2",
+      "8": "A6"
+    },
+    "G11": {
+      "1": "A7",
+      "2": "A5",
+      "3": "F3",
+      "4": "F1",
+      "5": "F2",
+      "6": "tool 11.2",
+      "7": "A6",
+      "8": "F4",
+      "9": "C4"
+    },
+    "G12": {
+      "1": "F4",
+      "2": "F5",
+      "3": "C3,A9f",
+      "4": "A6",
+      "5": "G4",
+      "6": "C4",
+      "7": "A5,D4",
+      "8": "A10,G2",
+      "9": "F6",
+      "10": "A1"
+    },
+    "G13": {
+      "1": "C1,C3,C4",
+      "2": "D5",
+      "3": "D1,H1,H2",
+      "4": "F4",
+      "5": "A9",
+      "6": "tool 13.2",
+      "7": "A6",
+      "8": "tool 13.2"
+    },
+    "G14": {
+      "1": "B",
+      "2": "tool 14.2",
+      "3": "E4",
+      "4": "C3",
+      "5": "A6",
+      "6": "F4",
+      "7": "A9,D1,A10,D3,C1,A2",
+      "8": "J1"
+    },
+    "G15": {
+      "1": "A5,A10",
+      "2": "A5",
+      "3": "A10",
+      "4": "D3,A8",
+      "5": "D4",
+      "6": "D1"
+    },
+    "G16": {
+      "1": "C3",
+      "2": "C4",
+      "3": "C5",
+      "4": "C4",
+      "5": "A6",
+      "6": "A2 (buying)"
+    },
+    "G17": {
+      "1": "A9,A9d",
+      "2": "A9f,A6",
+      "3": "H1",
+      "4": "H2",
+      "5": "tool 17.2",
+      "6": "A1"
+    },
+    "G18": {
+      "1": "A5",
+      "2": "D1",
+      "3": "D2",
+      "4": "D2,D3",
+      "5": "A7",
+      "6": "tool 18.2",
+      "7": "D4",
+      "8": "tool 18.2"
+    },
+    "G19": {
+      "1": "A6",
+      "2": "A1",
+      "3": "A6 (construction_trades)",
+      "4": "A6 (childcare_education)",
+      "5": "A6 (financial_money)",
+      "6": "A9f,A6",
+      "7": "tool 19.2",
+      "8": "C3"
+    },
+    "G20": {
+      "1": "C1,C1a,C1b",
+      "2": "B",
+      "3": "tool 20.2",
+      "4": "tool 20.2",
+      "5": "tool 20.2",
+      "6": "C2",
+      "7": "C1b",
+      "8": "tool 20.2"
+    },
+    "G21": {
+      "1": "D3",
+      "2": "tool 21.2",
+      "3": "E4",
+      "4": "D4",
+      "5": "tool 21.2",
+      "6": "tool 21.2",
+      "7": "A7",
+      "8": "tool 21.2"
+    },
+    "G22": {
+      "1": "A9a",
+      "2": "A9b",
+      "3": "A9c",
+      "4": "tool 22.2",
+      "5": "tool 22.2",
+      "6": "H2",
+      "7": "B",
+      "8": "tool 22.2"
+    },
+    "G23": {
+      "1": "A2",
+      "2": "E1,E2",
+      "3": "tool 23.2",
+      "4": "tool 23.2",
+      "5": "tool 23.2",
+      "6": "A4",
+      "7": "E3",
+      "8": "A9"
+    },
+    "G24": {
+      "1": "A2a,tool 24.2 Q1",
+      "2": "tool 24.2 Q3",
+      "3": "tool 24.2 Q4",
+      "4": "tool 24.2 Q5",
+      "5": "tool 24.2 Q6",
+      "6": "A1",
+      "7": "tool 24.2 Q7,C3",
+      "8": "tool 24.2 Q4,F5",
+      "9": "tool 24.2 Q9",
+      "10": "tool 24.2 Q10,C3"
+    }
+  }
+}

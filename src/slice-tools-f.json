@@ -1,0 +1,240 @@
+{
+  "facts": {},
+  "tools": {
+    "7.2": {
+      "id": "7.2", "title": "Insurance: help me decide",
+      "questions": [
+        {"id": "t7_q1", "text": "Will you employ anyone?", "type": "single", "options": [["no", "No"], ["family", "Only close family"], ["employees", "Yes, employees"], ["casual", "Yes, casual or agency or contractors"], ["not_sure", "Not sure"]]},
+        {"id": "t7_q2", "text": "Do you use a vehicle for work (beyond commuting)?", "type": "single", "options": [["no", "No"], ["car", "Own car"], ["van", "Van or commercial vehicle"], ["several", "Several vehicles"]]},
+        {"id": "t7_q3", "text": "Where do you work? (tick all)", "type": "multi", "options": [["home", "Home"], ["rented", "Rented premises"], ["own", "Own premises"], ["customer", "Customers' premises or sites"], ["online", "Online only"]]},
+        {"id": "t7_q4", "text": "Do members of the public or clients visit you, or are they affected by your work on their premises?", "type": "bool"},
+        {"id": "t7_q5", "text": "Do you give advice, design, or provide a service where mistakes could cost clients money?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]]},
+        {"id": "t7_q6", "text": "Do you make, sell, supply or import products?", "type": "bool"},
+        {"id": "t7_q7", "text": "Do you hold personal data or take online payments?", "type": "bool"},
+        {"id": "t7_q8", "text": "Value of equipment, tools or stock", "type": "single", "options": [["lt2k", "Under £2,000"], ["2k_20k", "£2,000 to £20,000"], ["gt20k", "Over £20,000"]]},
+        {"id": "t7_q9", "text": "Could a fire, flood or supplier failure stop you trading?", "type": "single", "options": [["quickly", "Yes, quickly"], ["maybe", "Maybe"], ["no", "No"]]},
+        {"id": "t7_q10", "text": "If you were ill for three months, would the business survive and could you pay your bills?", "type": "single", "options": [["yes", "Yes"], ["partly", "Partly"], ["no", "No"]]},
+        {"id": "t7_q11", "text": "Does the business depend on one key person other than you?", "type": "bool"},
+        {"id": "t7_q12", "text": "Has a client, landlord, lender or licensing body told you to hold specific cover?", "type": "single", "options": [["yes", "Yes (list)"], ["no", "No"], ["not_sure", "Not sure"]]},
+        {"id": "t7_q12_list", "text": "Which covers were you told to hold?", "type": "multi", "show": "eq(t7_q12,'yes')", "options": [["employers_liability", "Employers' liability"], ["public_liability", "Public liability"], ["product_liability", "Product liability"], ["professional_indemnity", "Professional indemnity"], ["property", "Property or contents"], ["vehicle", "Vehicle"], ["cyber", "Cyber"], ["other", "Something else"]]},
+        {"id": "t7_q13", "text": "Do you work at height, with machinery, chemicals or heat?", "type": "bool"}
+      ],
+      "covers": ["public_liability", "product_liability", "professional_indemnity", "contents_stock_equipment", "buildings", "business_interruption", "cyber", "legal_expenses", "income_protection", "key_person"],
+      "cover_labels": {"employers_liability": "Employers' liability", "motor": "Motor", "public_liability": "Public liability", "product_liability": "Product liability", "professional_indemnity": "Professional indemnity", "contents_stock_equipment": "Contents, stock and equipment", "buildings": "Buildings", "business_interruption": "Business interruption", "cyber": "Cyber", "legal_expenses": "Legal expenses", "income_protection": "Income protection", "key_person": "Key person"},
+      "thresholds": {"very": 3, "worth": 1},
+      "hard_rules": [
+        {"id": "H1", "if": "in(t7_q1,['employees','casual'])", "list": "required", "cover": "employers_liability", "guide": "7.3"},
+        {"id": "H2", "if": "eq(t7_q1,'family')", "list": "none", "text": "Likely exempt in some cases; see 7.3 exemptions; do not assume."},
+        {"id": "H2b", "if": "eq(t7_q1,'not_sure')", "list": "none", "text": "Confirm whether anyone you use counts as an employee (7.3) before deciding on employers' liability."},
+        {"id": "H3", "if": "in(t7_q2,['car','van','several'])", "list": "required", "cover": "motor", "guide": "7.5"},
+        {"id": "H4", "if": "eq(t7_q12,'yes')", "list": "required"}
+      ],
+      "scoring_rows": [
+        {"if": "has(t7_q3,'customer')", "points": {"public_liability": 3}},
+        {"if": "any(t7_q3,['rented','own'])", "points": {"public_liability": 2, "contents_stock_equipment": 1, "buildings": 2, "business_interruption": 1}},
+        {"if": "has(t7_q3,'home')", "points": {"public_liability": 1, "contents_stock_equipment": 1}},
+        {"if": "has(t7_q3,'online')", "points": {"cyber": 1}},
+        {"if": "eq(t7_q4,true)", "points": {"public_liability": 3}},
+        {"if": "eq(t7_q5,'yes')", "points": {"professional_indemnity": 3}},
+        {"if": "eq(t7_q5,'not_sure')", "points": {"professional_indemnity": 1}},
+        {"if": "eq(t7_q6,true)", "points": {"product_liability": 3}},
+        {"if": "eq(t7_q7,true)", "points": {"cyber": 3}},
+        {"if": "eq(t7_q8,'2k_20k')", "points": {"contents_stock_equipment": 2}},
+        {"if": "eq(t7_q8,'gt20k')", "points": {"contents_stock_equipment": 3, "business_interruption": 1}},
+        {"if": "eq(t7_q9,'quickly')", "points": {"business_interruption": 3}},
+        {"if": "eq(t7_q9,'maybe')", "points": {"business_interruption": 1}},
+        {"if": "eq(t7_q10,'no')", "points": {"income_protection": 3}},
+        {"if": "eq(t7_q10,'partly')", "points": {"income_protection": 2}},
+        {"if": "eq(t7_q11,true)", "points": {"key_person": 3}},
+        {"if": "in(t7_q1,['employees','casual'])", "points": {"legal_expenses": 2}},
+        {"if": "eq(t7_q13,true)", "points": {"public_liability": 1, "legal_expenses": 1, "income_protection": 1}}
+      ],
+      "warnings": [
+        {"if": "in(t7_q1,['casual','family','not_sure'])", "text": "Whether you need employers' liability depends on the legal status of the person. Check 7.3 before assuming you are exempt."},
+        {"if": "eq(t7_q2,'car')", "text": "Standard car insurance usually excludes business use. Tell your insurer before you start."},
+        {"if": "has(t7_q3,'home')", "text": "Home insurance may not cover business equipment, visitors or stock. Tell your insurer."},
+        {"if": "eq(t7_q5,'yes')", "text": "Public liability does not cover mistakes in advice or design; that is professional indemnity."},
+        {"if": "eq(t7_q10,'no')", "text": "Without income protection, savings must cover your bills during illness. Consider a cash buffer (Guide 6.3) as well."}
+      ],
+      "always_show": "Check requirements in your client contracts, lease, licence and professional body rules; they can demand specific cover and limits.",
+      "worked_examples": [
+        {"name": "Home-based freelance web designer", "answers": {"t7_q1": "no", "t7_q2": "no", "t7_q3": ["home", "online"], "t7_q5": "yes", "t7_q7": true, "t7_q8": "lt2k"}, "expect": {"required": [], "very_likely": {"professional_indemnity": 3, "cyber": 4}, "worth_considering": {"public_liability": 1, "contents_stock_equipment": 1}}},
+        {"name": "Sole-trader plumber with a van, one employee", "answers": {"t7_q1": "employees", "t7_q2": "van", "t7_q3": ["customer"], "t7_q4": true, "t7_q8": "2k_20k"}, "expect": {"required": ["employers_liability", "motor"], "very_likely": {"public_liability": 6}, "worth_considering": {"contents_stock_equipment": 2, "legal_expenses": 2}}},
+        {"name": "Small cafe, three staff, card payments", "answers": {"t7_q1": "employees", "t7_q3": ["rented"], "t7_q4": true, "t7_q6": true, "t7_q7": true, "t7_q8": "gt20k", "t7_q9": "quickly"}, "expect": {"required": ["employers_liability"], "very_likely": {"public_liability": 5, "product_liability": 3, "contents_stock_equipment": 4, "business_interruption": 5, "cyber": 3}, "worth_considering": {"legal_expenses": 2, "buildings": 2}}},
+        {"name": "Management consultant at client sites", "answers": {"t7_q1": "no", "t7_q3": ["customer"], "t7_q5": "yes", "t7_q7": true}, "expect": {"required": [], "very_likely": {"professional_indemnity": 3, "public_liability": 3, "cyber": 3}}},
+        {"name": "Client told me to hold PI and cyber (extra)", "answers": {"t7_q1": "no", "t7_q12": "yes", "t7_q12_list": ["professional_indemnity", "cyber"]}, "expect": {"required": ["professional_indemnity", "cyber"]}}
+      ]
+    },
+
+    "8.2": {
+      "id": "8.2", "title": "Brand and identity: names and logo route",
+      "knockout_ids": ["t8_k1", "t8_k2", "t8_k3", "t8_k4", "t8_k5", "t8_k6", "t8_k7"],
+      "score_ids": ["t8_s1", "t8_s2", "t8_s3", "t8_s4", "t8_s5", "t8_s6", "t8_s7", "t8_s8", "t8_s9", "t8_s10"],
+      "knockouts": [
+        {"id": "t8_k1", "text": "Company name rules: not the 'same as' an existing company, has the required ending, no restricted words without permission, not offensive.", "applies": "in(structure,['company','llp'])", "fatal": true, "where": "Companies House name search (free); 8.3"},
+        {"id": "t8_k2", "text": "Business name rules: not misleading, offensive or including banned wording.", "applies": "in(structure,['sole_trader','partnership']) || trading_name_differs", "fatal": true, "where": "8.3"},
+        {"id": "t8_k3", "text": "Trade mark clash: no identical or similar registered mark in your goods or services (classes).", "applies": "true", "fatal": true, "where": "UK IPO trade mark search (free); Guide 12.5"},
+        {"id": "t8_k4", "text": "Unregistered rivals: no established business in your sector and area using the same or a confusingly similar name.", "applies": "true", "fatal": true, "where": "8.3"},
+        {"id": "t8_k5", "text": "Domain available at a normal price.", "applies": "true", "fatal": false, "where": "8.4"},
+        {"id": "t8_k6", "text": "Handles available on your main social platforms (or an acceptable variant).", "applies": "true", "fatal": false, "where": "8.4"},
+        {"id": "t8_k7", "text": "No bad meanings in other languages or slang.", "applies": "true", "fatal": true, "where": "8.3"}
+      ],
+      "scoring_questions": [
+        {"id": "t8_s1", "text": "Clear: does the name hint at what you do or the benefit?", "options": [["0", "Confusing"], ["2", "Neutral"], ["4", "Clear"]]},
+        {"id": "t8_s2", "text": "Easy to say and spell?", "options": [["0", "No"], ["2", "Mostly"], ["4", "Yes"]]},
+        {"id": "t8_s3", "text": "Distinctive from competitors' names?", "options": [["0", "Very similar to others"], ["2", "Somewhat"], ["4", "Clearly different"]]},
+        {"id": "t8_s4", "text": "Protectable: invented, arbitrary or suggestive rather than purely descriptive?", "options": [["0", "Purely descriptive"], ["2", "Partly descriptive"], ["4", "Invented or arbitrary"]]},
+        {"id": "t8_s5", "text": "Room to grow if you add products, services or places?", "options": [["0", "Locks you in"], ["2", "Mostly fine"], ["4", "Flexible"]]},
+        {"id": "t8_s6", "text": "Domain quality: short and natural?", "options": [["0", "Awkward"], ["2", "Acceptable"], ["4", "Clean exact match"]]},
+        {"id": "t8_s7", "text": "Handles consistent across platforms?", "options": [["0", "Different everywhere"], ["2", "Mostly"], ["4", "Same everywhere"]]},
+        {"id": "t8_s8", "text": "Fits your target customers' tone?", "options": [["0", "No"], ["2", "Neutral"], ["4", "Yes (tested)"]]},
+        {"id": "t8_s9", "text": "Memorable and positive after a day?", "options": [["0", "No"], ["2", "Some"], ["4", "Most"]]},
+        {"id": "t8_s10", "text": "Works as a logo and in print?", "options": [["0", "No"], ["2", "Mostly"], ["4", "Yes"]]}
+      ],
+      "verdict_bands": [
+        {"min": 30, "max": 40, "verdict": "strong", "label": "Strong name", "next": "Reserve domain and handles now; proceed to register and to 8.5. Consider a trade mark (Guide 12.5)."},
+        {"min": 20, "max": 29, "verdict": "workable", "label": "Workable", "next": "Improve the weakest areas, test with 5+ people, or compare with another name."},
+        {"min": 0, "max": 19, "verdict": "weak", "label": "Weak", "next": "Try new options. A weak name costs more to market for years."}
+      ],
+      "overrides": [
+        {"id": "O1", "if": "any_fail(['t8_k1','t8_k2','t8_k3','t8_k4'])", "effect": "name_unusable", "text": "The name cannot be used as it stands, whatever the score."},
+        {"id": "O2", "if": "any_fail(['t8_k5','t8_k6'])", "effect": "force_zero"},
+        {"id": "O3", "if": "eq(t8_s4,'0') && eq(trademark_interest,'yes')", "effect": "warn", "text": "Purely descriptive names are hard to register and protect (Guide 12.5)."},
+        {"id": "O4", "if": "eq(t8_s5,'0')", "effect": "warn", "text": "You may need to rebrand if you expand."},
+        {"id": "O5", "if": "eq(structure,'company')", "effect": "note", "text": "The legal ending ('Ltd' or 'Limited') must be on the registered name, and you can still trade under the shorter brand name."}
+      ],
+      "logo_questions": [
+        {"id": "t8_l1", "text": "Is this a side business with a logo budget under about £100, and is your trade local or low-profile?", "type": "bool"},
+        {"id": "t8_l2", "text": "Is this your main income, do customers judge you on appearance, or do you want to scale?", "type": "bool"},
+        {"id": "t8_l3", "text": "Do you plan to register a trade mark for the logo?", "type": "bool"},
+        {"id": "t8_l4", "text": "Do you have investor, franchising or national brand plans?", "type": "bool"}
+      ],
+      "logo_rules": [
+        {"id": "LR1", "if": "eq(t8_l4,true)", "route": "designer_or_agency", "text": "Consider a designer or small agency and a full brand pack."},
+        {"id": "LR2", "if": "eq(t8_l2,true)", "route": "freelance_designer", "text": "Freelance designer, with a clear brief and a written IP assignment (Guide 12.5)."},
+        {"id": "LR3", "if": "eq(t8_l1,true)", "route": "diy_wordmark", "text": "DIY with a simple wordmark using a design tool, following 8.5."},
+        {"id": "LR4", "if": "true", "route": "wordmark_two_colours", "text": "Start with a clean wordmark and two colours; upgrade after you have customers and revenue."}
+      ],
+      "logo_add_on": "A word mark application protects the name more broadly than a logo alone; get the logo assigned to you in writing.",
+      "action_list_7_day": ["Reserve domain and handles", "Test the name with 5 or more people in your target market", "Run the trade mark search", "Register the name"],
+      "worked_examples": [
+        {"name": "Bristol Best Plumbing Ltd", "answers": {"structure": "company", "t8_k1": "pass", "t8_s1": "4", "t8_s2": "4", "t8_s3": "0", "t8_s4": "0", "t8_s5": "0", "t8_s6": "2", "t8_s7": "2", "t8_s8": "2", "t8_s9": "2", "t8_s10": "2"}, "expect": {"score": 18, "verdict": "weak", "warnings": ["O4"]}},
+        {"name": "Tidewell Gardens (sole trader)", "answers": {"structure": "sole_trader", "t8_k2": "pass", "t8_k3": "pass", "t8_k4": "pass", "t8_k5": "pass", "t8_k6": "pass", "t8_s1": "2", "t8_s2": "4", "t8_s3": "4", "t8_s4": "4", "t8_s5": "2", "t8_s6": "4", "t8_s7": "4", "t8_s8": "2", "t8_s9": "2", "t8_s10": "4"}, "expect": {"score": 32, "verdict": "strong"}},
+        {"name": "A name with 'Bank' in it, limited company", "answers": {"structure": "company", "t8_k1": "fail"}, "expect": {"name_unusable": true}},
+        {"name": "Identical to a registered trade mark", "answers": {"t8_k3": "fail"}, "expect": {"name_unusable": true}},
+        {"name": "Freelance photographer, £60, local weddings", "answers": {"t8_l1": true, "t8_l2": false, "t8_l3": false, "t8_l4": false}, "expect": {"logo_route": "diy_wordmark"}},
+        {"name": "Domain taken forces domain score to zero (extra)", "answers": {"structure": "sole_trader", "t8_k5": "fail", "t8_s1": "4", "t8_s2": "4", "t8_s3": "4", "t8_s4": "4", "t8_s5": "4", "t8_s6": "4", "t8_s7": "4", "t8_s8": "4", "t8_s9": "4", "t8_s10": "4"}, "expect": {"score": 36, "verdict": "strong"}}
+      ]
+    },
+
+    "9.2": {
+      "id": "9.2", "title": "Online presence: website and email",
+      "questions": [
+        {"id": "t9_q1", "text": "What must the site do?", "type": "single", "options": [["info", "Tell people about us and let them contact us"], ["forms", "Take bookings or enquiries with forms"], ["few_products", "Sell a few products"], ["many_products", "Sell many products or run a full shop"], ["custom", "Member areas, apps or custom features"]]},
+        {"id": "t9_q2", "text": "Who will build it?", "type": "single", "options": [["me", "Me"], ["freelancer", "A freelancer"], ["agency", "An agency"], ["not_sure", "Not sure"]]},
+        {"id": "t9_q3", "text": "Budget to get online (first year, excluding your time)", "type": "single", "options": [["lt300", "Under £300"], ["300_1500", "£300 to £1,500"], ["1500_5000", "£1,500 to £5,000"], ["gt5000", "Over £5,000"]]},
+        {"id": "t9_q4", "text": "How often will you update it, and who will do it?", "type": "single", "options": [["rarely", "Rarely"], ["sometimes_me", "Sometimes, me"], ["often", "Often, me or staff"], ["developer", "Developer only"]]},
+        {"id": "t9_q5", "text": "How comfortable are you with technology?", "type": "single", "options": [["not_very", "Not very"], ["okay", "Okay"], ["very", "Very"]]},
+        {"id": "t9_q6", "text": "Where do your customers find you?", "type": "single", "options": [["local", "Local area"], ["national", "National"], ["international", "International"]]},
+        {"id": "t9_q7", "text": "How many people need a business email address?", "type": "single", "options": [["1", "Just me"], ["2_5", "2 to 5"], ["6plus", "6 or more"]]},
+        {"id": "t9_q8", "text": "Do you already use Google or Microsoft?", "type": "single", "options": [["google", "Google (Gmail, Drive)"], ["microsoft", "Microsoft (Word, Outlook, Teams)"], ["neither", "Neither"], ["both", "Both"]]},
+        {"id": "t9_q9", "text": "Do you need shared calendars, file sharing and video meetings with email?", "type": "bool"},
+        {"id": "t9_q10", "text": "Will you handle personal or payment data on the site?", "type": "bool"},
+        {"id": "t9_q11", "text": "Do you run the business from home?", "type": "bool"}
+      ],
+      "website_rules": [
+        {"id": "W1", "if": "eq(t9_q1,'custom')", "route": "agency", "label": "Freelancer or agency (custom build), with a written contract"},
+        {"id": "W2", "if": "eq(t9_q1,'many_products')", "route": "wordpress", "label": "Online shop platform or WordPress with a shop plugin built carefully; follow Guide 15 starting at 15.2. Budget for payments, shipping, returns and compliance."},
+        {"id": "W3", "if": "eq(t9_q3,'lt300') && eq(t9_q2,'me')", "route": "builder", "label": "DIY website builder, plus Google Business Profile"},
+        {"id": "W4", "if": "eq(t9_q1,'few_products') && eq(t9_q2,'me')", "route": "builder", "label": "Builder with built-in shop features (check fees and limits); a few products may also suit a marketplace"},
+        {"id": "W5", "if": "in(t9_q2,['freelancer','agency']) && in(t9_q3,['1500_5000','gt5000'])", "route": "agency", "label": "Freelancer or agency building on a platform you own (WordPress or a builder), with domain and hosting in your name"},
+        {"id": "W6", "if": "eq(t9_q5,'very') && eq(t9_q4,'often')", "route": "wordpress", "label": "WordPress or similar on managed hosting (more control, more responsibility; 9.5 is essential)"},
+        {"id": "W7", "if": "eq(t9_q1,'info') && eq(t9_q6,'local')", "route": "builder", "label": "DIY builder or freelancer-built brochure site, with a strong Google Business Profile"},
+        {"id": "W8", "if": "true", "route": "builder", "label": "DIY website builder (the default)"}
+      ],
+      "website_overrides": [
+        {"id": "WO1", "if": "eq(t9_q3,'lt300') && eq(t9_q2,'agency')", "effect": "warn", "text": "This budget will not cover an agency. Consider a builder, or raise the budget."},
+        {"id": "WO2", "if": "eq(t9_q5,'not_very') && matched('W2')", "effect": "downgrade", "to": "a hosted shop platform (a builder with shop features) or a freelancer with a maintenance plan", "set_route": "builder"},
+        {"id": "WO3", "if": "eq(t9_q10,true)", "effect": "add", "text": "Privacy notice, cookie consent, secure payment provider, ICO fee check", "guide": "12.3, 6.8"},
+        {"id": "WO4", "if": "eq(t9_q6,'international')", "effect": "add", "text": "Multi-currency, shipping and VAT rules, and consider a .com domain", "guide": "15.4, 21.6, 21.7, 8.4"},
+        {"id": "WO5", "if": "eq(t9_q11,true)", "effect": "add", "text": "Use a service area or hide your home address on Google Business Profile, and check what the registered office and domain records will show", "guide": "22.7; 9.7; 8.4"},
+        {"id": "WO6", "if": "in(t9_q6,['local','national'])", "effect": "add", "text": "Google Business Profile if you serve a local area", "guide": "9.7"},
+        {"id": "WO7", "if": "true", "effect": "add", "text": "Keep domain, hosting and logins in your own name", "guide": "9.4, 9.5"}
+      ],
+      "email_rules": [
+        {"id": "E1", "if": "eq(t9_q8,'google') && eq(t9_q9,true)", "provider": "google_workspace", "label": "Google Workspace (Gmail on your own domain, Drive, Calendar, Meet)"},
+        {"id": "E2", "if": "eq(t9_q8,'microsoft') && eq(t9_q9,true)", "provider": "microsoft_365", "label": "Microsoft 365 Business (Outlook, Word, Excel, Teams)"},
+        {"id": "E3", "if": "eq(t9_q7,'1') && eq(t9_q9,false) && eq(t9_q3,'lt300')", "provider": "hosting_mailbox", "label": "Mailbox bundled with your hosting or domain (cheapest; fewer features)"},
+        {"id": "E4", "if": "in(t9_q7,['2_5','6plus'])", "provider": "google_workspace_or_microsoft_365", "label": "Google Workspace or Microsoft 365, for shared calendars, security controls and easy adding and removing of users"},
+        {"id": "E5", "if": "eq(t9_q8,'neither')", "provider": "google_workspace_or_microsoft_365", "label": "Google Workspace or Microsoft 365 (try both free trials); choose the one your team finds easier"},
+        {"id": "E6", "if": "eq(t9_q8,'both')", "provider": "either", "label": "Use the one your accountant, customers or team prefer, to avoid duplication"}
+      ],
+      "email_warnings": ["Never use a free personal address for the business.", "Switch on multi-factor authentication for every mailbox.", "Do not share one mailbox login between several people."],
+      "costs_shown": {"as_at": "2026-11-12", "rows": [["DIY builder", "About £10 to £50 a month"], ["Freelancer brochure site", "Around £1,500 to £3,000 (agency £3,000 to £5,000), plus hosting and maintenance"], ["WordPress on managed hosting", "Hosting around £9 to £18 a month, plus design time or fees"], ["Google Workspace Business Starter", "About £5.90 per user per month, plus VAT"], ["Microsoft 365 Business Basic", "About £5.40 per user per month, paid yearly, plus VAT"]]},
+      "worked_examples": [
+        {"name": "Self-employed cleaner, local, £200", "answers": {"t9_q1": "info", "t9_q2": "me", "t9_q3": "lt300", "t9_q6": "local", "t9_q7": "1", "t9_q8": "neither", "t9_q9": false}, "expect": {"website_rule": "W3", "website_route": "builder", "email_rule": "E3", "email_provider": "hosting_mailbox"}},
+        {"name": "Cafe, 5 staff, a few products", "answers": {"t9_q1": "few_products", "t9_q2": "me", "t9_q3": "300_1500", "t9_q7": "2_5", "t9_q8": "microsoft", "t9_q9": true}, "expect": {"website_rule": "W4", "website_route": "builder", "email_rule": "E2", "email_provider": "microsoft_365"}},
+        {"name": "Interior design shop selling nationally", "answers": {"t9_q1": "many_products", "t9_q3": "gt5000", "t9_q6": "national", "t9_q7": "2_5"}, "expect": {"website_rule": "W2", "email_rule": "E4"}},
+        {"name": "Accountant with 3 staff, Google", "answers": {"t9_q1": "info", "t9_q2": "freelancer", "t9_q3": "1500_5000", "t9_q6": "local", "t9_q7": "2_5", "t9_q8": "google", "t9_q9": true}, "expect": {"website_rule": "W5", "website_route": "agency", "email_rule": "E1", "email_provider": "google_workspace"}},
+        {"name": "Tech start-up booking app", "answers": {"t9_q1": "custom"}, "expect": {"website_rule": "W1", "website_route": "agency"}},
+        {"name": "Home-based bookkeeper, spare room", "answers": {"t9_q1": "info", "t9_q2": "me", "t9_q3": "lt300", "t9_q11": true}, "expect": {"website_rule": "W3", "website_route": "builder", "extras_include": ["WO5"]}},
+        {"name": "Beginner opening a large online gift shop, building it herself", "answers": {"t9_q1": "many_products", "t9_q2": "me", "t9_q5": "not_very"}, "expect": {"website_rule": "W2", "override": "WO2", "website_route": "builder", "website_detail_includes": "hosted shop platform"}},
+        {"name": "Google user, one mailbox, no tight budget (fallback, extra)", "answers": {"t9_q1": "info", "t9_q2": "me", "t9_q3": "300_1500", "t9_q7": "1", "t9_q8": "google", "t9_q9": false}, "expect": {"email_rule": "fallback", "email_provider": "google_workspace"}}
+      ]
+    },
+
+    "12.2": {
+      "id": "12.2", "title": "Legal and compliance: help me decide",
+      "list_names": ["applies", "check"],
+      "list_labels": {"applies": "Applies to you", "check": "Probably applies, check", "not_likely_yet": "Not likely yet"},
+      "questions": [
+        {"id": "t12_q1", "text": "Will you hold personal data? (customer names and contact details, payment details, photos, CCTV, staff records)", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]]},
+        {"id": "t12_q2", "text": "Will you send marketing emails, texts or calls, or run a website with cookies or analytics?", "type": "bool"},
+        {"id": "t12_q3", "text": "Will you employ anyone?", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["family", "Only family"], ["not_sure", "Not sure"]]},
+        {"id": "t12_q4", "text": "Will customers, visitors or the public be on premises you control, or will your work affect people on others' premises?", "type": "bool"},
+        {"id": "t12_q5", "text": "Do you use premises, vehicles, machinery, chemicals, heights, heat, or work with food, children or care?", "type": "bool"},
+        {"id": "t12_q6", "text": "Do you have a business name, logo, product names, website content, photographs, designs, software or inventions you care about?", "type": "bool"},
+        {"id": "t12_q7", "text": "Will freelancers, agencies or staff create any of that for you?", "type": "bool"},
+        {"id": "t12_q8", "text": "Do you make, import or sell physical goods?", "type": "bool"},
+        {"id": "t12_q9", "text": "Do your goods fall in a regulated category? (cosmetics, toys, electricals, food contact, textiles, children's products, batteries, gas appliances, furniture)", "type": "single", "options": [["yes", "Yes"], ["no", "No"], ["not_sure", "Not sure"]]},
+        {"id": "t12_q10", "text": "Do you advertise, run a website or use social media for the business?", "type": "bool"},
+        {"id": "t12_q11", "text": "Will you display customer reviews or testimonials, or use influencers or affiliates?", "type": "bool"},
+        {"id": "t12_q12", "text": "Which nation(s) will you trade in?", "type": "multi", "options": [["eng", "England"], ["sco", "Scotland"], ["wal", "Wales"], ["ni", "Northern Ireland"]]}
+      ],
+      "rules": [
+        {"id": "R1", "if": "in(t12_q1,['yes','not_sure'])", "list": "applies", "output_code": "data_protection", "items": [{"code": "data_protection", "text": "UK GDPR duties: record what you hold, privacy notice, security, rights requests, breach plan", "guide": "12.3", "effort": "medium"}], "also": {"list": "check", "code": "ico_fee_check", "text": "Whether the ICO data protection fee applies", "guide": "12.3", "effort": "quick"}},
+        {"id": "R2", "if": "eq(t12_q2,true)", "list": "applies", "output_code": "data_protection, advertising_website", "items": [{"code": "pecr", "text": "PECR marketing consent and cookie rules, with higher penalties since the Data (Use and Access) Act 2025", "guide": "12.3, 12.7", "effort": "medium"}]},
+        {"id": "R3", "if": "in(t12_q3,['yes','not_sure'])", "list": "applies", "output_code": "health_safety", "items": [{"code": "health_safety_employer", "text": "Health and safety duties to employees, a written policy and recorded risk assessments if five or more employees, consultation, first aid, fire safety, accident reporting; also employer's liability insurance", "guide": "12.4, 7.3", "effort": "medium"}]},
+        {"id": "R4", "if": "eq(t12_q3,'no')", "list": "check", "output_code": "health_safety", "items": [{"code": "health_safety_short", "text": "You still must not put others at risk if your work affects them", "guide": "12.4 (short route)", "effort": "quick"}]},
+        {"id": "R5", "if": "eq(t12_q4,true)", "list": "applies", "output_code": "health_safety", "items": [{"code": "health_safety_public", "text": "Risk assessment for non-employees, fire safety order duties for non-domestic premises, public safety", "guide": "12.4", "effort": "quick to medium"}]},
+        {"id": "R6", "if": "eq(t12_q5,true)", "list": "applies", "output_code": "health_safety", "items": [{"code": "health_safety_fuller", "text": "A fuller risk assessment (and COSHH, work at height, vehicles, etc. as relevant); check sector regulator rules", "guide": "12.4, 5.7", "effort": "medium"}]},
+        {"id": "R7", "if": "eq(t12_q6,true)", "list": "applies", "output_code": "intellectual_property", "items": [{"code": "ip_protection", "text": "IP protection steps: copyright ownership, trade mark search and registration decision, domain and social handles, design protection decision", "guide": "12.5", "effort": "medium (specialist help optional)"}]},
+        {"id": "R8", "if": "eq(t12_q7,true)", "list": "applies", "output_code": "intellectual_property", "items": [{"code": "ip_assignment", "text": "Get written IP assignments or licences from freelancers, agencies and staff", "guide": "12.5", "effort": "quick (use a solicitor-drafted template)"}]},
+        {"id": "R9", "if": "eq(t12_q8,true)", "list": "applies", "output_code": "product_safety", "items": [{"code": "product_safety", "text": "Product safety duty, correct marking and labelling, traceability, recalls, and consumer law", "guide": "12.6, 11", "effort": "medium to specialist"}]},
+        {"id": "R10", "if": "in(t12_q9,['yes','not_sure'])", "list": "applies", "output_code": "product_safety", "items": [{"code": "product_sector_rules", "text": "Sector-specific product rules; consider UKCA or CE marking and a UK responsible person; check Trading Standards or OPSS guidance", "guide": "12.6", "effort": "medium to specialist"}]},
+        {"id": "R11", "if": "eq(t12_q10,true)", "list": "applies", "output_code": "advertising_website", "items": [{"code": "advertising_website", "text": "Advertising rules (CAP Code), truthful claims, required website information, accessibility good practice", "guide": "12.7", "effort": "quick to medium"}]},
+        {"id": "R12", "if": "eq(t12_q11,true)", "list": "applies", "output_code": "advertising_website", "items": [{"code": "reviews_endorsements", "text": "Rules on genuine reviews, endorsements and influencer disclosure, with CMA enforcement powers", "guide": "12.7, 11.4", "effort": "quick"}]},
+        {"id": "R13", "if": "any(t12_q12,['sco','ni'])", "list": "check", "items": [{"code": "nation_differences", "text": "Different fire law, health and safety regulator (Northern Ireland), product regimes; IP is UK-wide", "guide": "12.4, 12.6", "effort": "quick"}]},
+        {"id": "R_always", "if": "true", "list": "applies", "items": [{"code": "compliance_register", "text": "A compliance register and yearly review", "guide": "12.8", "effort": "quick"}]}
+      ],
+      "not_likely_yet": [
+        {"area": "data_protection", "shown_if": "eq(t12_q1,'no')", "trigger": "As soon as you hold names, emails, payment details or photos of people"},
+        {"area": "pecr", "shown_if": "eq(t12_q2,false)", "trigger": "When you start emailing or texting for marketing, or add cookies or analytics to a website"},
+        {"area": "health_safety_employer", "shown_if": "in(t12_q3,['no','family'])", "trigger": "Employer duties apply when you take on your first employee"},
+        {"area": "health_safety_public", "shown_if": "eq(t12_q4,false)", "trigger": "When customers, visitors or the public are on premises you control"},
+        {"area": "ip_protection", "shown_if": "eq(t12_q6,false)", "trigger": "When you create a name, logo, product, content or software you care about"},
+        {"area": "ip_assignment", "shown_if": "eq(t12_q7,false)", "trigger": "When a freelancer, agency or member of staff creates something for you"},
+        {"area": "product_safety", "shown_if": "eq(t12_q8,false)", "trigger": "When you start making, importing or selling physical goods"},
+        {"area": "advertising_website", "shown_if": "eq(t12_q10,false)", "trigger": "When you start advertising, or run a website or social accounts"},
+        {"area": "reviews_endorsements", "shown_if": "eq(t12_q11,false)", "trigger": "When you start showing reviews or using influencers or affiliates"}
+      ],
+      "worked_examples": [
+        {"name": "Freelance copywriter, home, email list and website", "answers": {"t12_q1": "yes", "t12_q2": true, "t12_q3": "no", "t12_q4": false, "t12_q6": true, "t12_q8": false, "t12_q10": true}, "expect": {"applies": ["data_protection", "pecr", "ip_protection", "advertising_website", "compliance_register"], "check": ["health_safety_short"], "output": ["data_protection", "health_safety", "intellectual_property", "advertising_website"]}},
+        {"name": "Cafe with three staff selling food", "answers": {"t12_q1": "yes", "t12_q3": "yes", "t12_q4": true, "t12_q5": true, "t12_q8": true, "t12_q10": true}, "expect": {"applies": ["data_protection", "health_safety_employer", "health_safety_public", "health_safety_fuller", "product_safety", "advertising_website", "compliance_register"]}},
+        {"name": "Online shop importing children's toys", "answers": {"t12_q1": "yes", "t12_q2": true, "t12_q8": true, "t12_q9": "yes", "t12_q10": true, "t12_q11": true}, "expect": {"applies": ["data_protection", "pecr", "product_safety", "product_sector_rules", "advertising_website", "reviews_endorsements", "compliance_register"]}},
+        {"name": "Plumbing sole trader with one employee and a van", "answers": {"t12_q1": "yes", "t12_q3": "yes", "t12_q4": true, "t12_q5": true, "t12_q8": false}, "expect": {"applies": ["data_protection", "health_safety_employer", "health_safety_public", "health_safety_fuller", "compliance_register"]}},
+        {"name": "Software start-up with two contractors", "answers": {"t12_q1": "yes", "t12_q2": true, "t12_q6": true, "t12_q7": true}, "expect": {"applies": ["data_protection", "pecr", "ip_protection", "ip_assignment", "compliance_register"]}}
+      ]
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "facts": {"national_living_wage_21plus": {"value": "£12.71", "as_at": "2026-11-20"}, "employment_allowance": {"value": "£10,500", "as_at": "2026-11-20"}},
+  "tools": {
+    "13.2": {
+      "id": "13.2", "title": "Operations and systems: help me decide",
+      "questions": [
+        {"id": "t13_q1", "text": "Who will do the work?", "type": "single", "options": [["solo", "Just me"], ["partner_family", "Me plus a partner or family"], ["subcontractors", "Me plus subcontractors"], ["employees", "Me plus employees"]]},
+        {"id": "t13_q2", "text": "Do you buy in goods, materials or subcontracted work?", "type": "single", "options": [["no", "No"], ["little", "A little"], ["regularly", "Regularly"]]},
+        {"id": "t13_q3", "text": "Do you hold stock, tools or vehicles?", "type": "single", "options": [["no", "No"], ["tools", "Some tools or equipment"], ["stock_vehicles", "Stock or vehicles"]]},
+        {"id": "t13_q4", "text": "Do you store customer data?", "type": "single", "options": [["none", "None"], ["basic", "Basic contact details"], ["sensitive", "Sensitive data (health, children, financial, ID)"]]},
+        {"id": "t13_q5", "text": "Where do you work?", "type": "single", "options": [["fixed", "One fixed place"], ["mobile", "Customers' premises or on the road"], ["remote", "Online or remote"], ["mix", "A mix"]]},
+        {"id": "t13_q6", "text": "How many jobs or orders will you have in progress at once?", "type": "single", "options": [["1_3", "1 to 3"], ["4_15", "4 to 15"], ["gt15", "More than 15"]]},
+        {"id": "t13_q7", "text": "Does any customer, contract, insurer or regulator require specific records or security?", "type": "single", "options": [["no", "No"], ["possibly", "Possibly"], ["yes", "Yes"]]},
+        {"id": "t13_q8", "text": "Will you take card payments, bookings or online orders?", "type": "bool"},
+        {"id": "t13_critical_supplier", "text": "Is any supplier critical (you cannot trade without them)?", "type": "bool", "show": "eq(t13_q2,'regularly')"}
+      ],
+      "rules": [
+        {"id": "R1", "name": "Core", "if": "true", "timing": "now", "trigger": "Always", "adds": ["Password manager and two-step login on every account", "Business email and file storage (Guide 9.6)", "Automatic backups", "Accounting or bookkeeping tool (Guide 6.2)", "A simple one-page process for enquiry to payment", "Quote and invoice templates (Guides 11.3, 6.8)", "A weekly planning routine (13.7)"]},
+        {"id": "R2", "name": "Task tracking", "if": "in(t13_q6,['4_15','gt15']) || in(t13_q1,['partner_family','subcontractors','employees'])", "timing": "now", "trigger": "When you work with others or have 4 or more jobs at once", "adds": ["A shared task or job tracker (free plan is usually enough)", "Written checklists for each repeated job", "A calendar everyone can see"]},
+        {"id": "R3", "name": "Customer records", "if": "in(t13_q4,['basic','sensitive']) || in(t13_q6,['4_15','gt15'])", "timing": "now", "trigger": "When you hold customer details or have 4 or more jobs at once", "adds": ["A simple customer record (spreadsheet or small CRM, 10.6), with access limited to those who need it", "Privacy notice and retention rule (Guide 12.3)"]},
+        {"id": "R4", "name": "Suppliers", "if": "in(t13_q2,['little','regularly'])", "timing": "soon", "trigger": "When you start buying in goods or services", "adds": ["Supplier list with terms, contacts and alternatives (13.5)", "Purchase order or confirmation emails", "A rule for checking invoices before paying"]},
+        {"id": "R5", "name": "Stock and equipment", "if": "in(t13_q3,['tools','stock_vehicles'])", "timing": "now", "trigger": "When you hold tools, stock or vehicles", "adds": ["Asset and equipment list, serial numbers, insurance details (Guide 7)", "Maintenance and inspection log", "For stock, the conditional Stock and supply chain guide (Guide 18)"]},
+        {"id": "R6", "name": "Team", "if": "in(t13_q1,['subcontractors','employees'])", "timing": "now", "trigger": "When you take on subcontractors or employees", "adds": ["Written job instructions, onboarding checklist, access rules for each person (13.6), clear tasks and deadlines", "For employees, the conditional People and employment guide (Guide 16)"]},
+        {"id": "R7", "name": "Mobile or remote", "if": "in(t13_q5,['mobile','remote','mix'])", "timing": "now", "trigger": "When you work away from one fixed place", "adds": ["Mobile-safe tools, screen locks and device encryption (13.6)", "Shared calendar", "Lone-working or site checklist where relevant (Guide 12.4)", "Cloud storage rather than files on one laptop"]},
+        {"id": "R8", "name": "Payments and bookings", "if": "eq(t13_q8,true)", "timing": "now", "trigger": "When you take card payments, bookings or online orders", "adds": ["Payment provider, booking or order tool, refund and cancellation rules (Guides 6.8, 11.6, 11.7)", "A daily or weekly reconciliation habit"]},
+        {"id": "R9", "name": "Required controls", "if": "in(t13_q7,['possibly','yes'])", "timing": "soon", "trigger": "When a customer, insurer or regulator requires records or security", "adds": ["A written list of what is required", "A compliance register (Guide 12.8)", "The evidence you must keep", "Consider Cyber Essentials (13.6)"]},
+        {"id": "R10", "name": "Sensitive data", "if": "eq(t13_q4,'sensitive')", "timing": "now", "trigger": "When you hold sensitive customer data", "adds": ["Encryption, strict access, audit of who can see what", "A breach procedure (Guide 12.3)", "Cyber cover check (Guide 7.6)", "Strong process for deleting data"]}
+      ],
+      "overrides": [
+        {"id": "O1", "if": "eq(t13_q1,'employees') || eq(t13_q4,'sensitive')", "effect": "raise_to_now", "target": "security (13.6)", "note": "before customers start"},
+        {"id": "O2", "if": "eq(t13_q2,'regularly') && eq(t13_critical_supplier,true)", "effect": "raise_to_now", "target": "13.5 suppliers", "note": "identify a backup supplier"},
+        {"id": "O3", "if": "eq(t13_q6,'gt15')", "effect": "raise_to_now", "target": "task tracking and checklists"},
+        {"id": "O4", "if": "eq(t13_q7,'yes')", "effect": "note", "text": "Ask the customer, insurer or regulator what exact evidence they need before building anything."},
+        {"id": "O5", "if": "eq(t13_q1,'solo') && eq(t13_q6,'1_3')", "effect": "limit", "text": "Avoid adding more tools than R1 gives you. A spreadsheet and a calendar are enough."}
+      ],
+      "worked_examples": [
+        {"name": "Solo mobile electrician", "answers": {"t13_q1": "solo", "t13_q2": "little", "t13_q3": "stock_vehicles", "t13_q4": "basic", "t13_q5": "mobile", "t13_q6": "4_15", "t13_q7": "possibly", "t13_q8": true}, "expect": {"rules": ["R1", "R2", "R3", "R4", "R5", "R7", "R8", "R9"], "overrides": []}},
+        {"name": "Online candle maker", "answers": {"t13_q1": "solo", "t13_q2": "regularly", "t13_critical_supplier": true, "t13_q3": "stock_vehicles", "t13_q4": "basic", "t13_q5": "remote", "t13_q6": "4_15", "t13_q7": "possibly", "t13_q8": true}, "expect": {"rules": ["R1", "R2", "R3", "R4", "R5", "R7", "R8", "R9"], "overrides": ["O2"]}},
+        {"name": "Therapist, home office, sensitive data", "answers": {"t13_q1": "solo", "t13_q2": "no", "t13_q3": "no", "t13_q4": "sensitive", "t13_q5": "fixed", "t13_q6": "1_3", "t13_q7": "yes", "t13_q8": true}, "expect": {"rules": ["R1", "R3", "R8", "R9", "R10"], "overrides": ["O1", "O4", "O5"]}},
+        {"name": "Small cafe with 4 employees", "answers": {"t13_q1": "employees", "t13_q2": "regularly", "t13_critical_supplier": true, "t13_q3": "stock_vehicles", "t13_q4": "basic", "t13_q5": "fixed", "t13_q6": "gt15", "t13_q7": "yes", "t13_q8": true}, "expect": {"rules": ["R1", "R2", "R3", "R4", "R5", "R6", "R8", "R9"], "overrides": ["O1", "O2", "O3", "O4"]}},
+        {"name": "Freelance consultant, remote", "answers": {"t13_q1": "solo", "t13_q2": "no", "t13_q3": "no", "t13_q4": "basic", "t13_q5": "remote", "t13_q6": "1_3", "t13_q7": "no", "t13_q8": false}, "expect": {"rules": ["R1", "R3", "R7"], "overrides": ["O5"]}},
+        {"name": "Nothing answered (positive-test check)", "answers": {}, "expect": {"rules": ["R1"], "overrides": []}}
+      ]
+    },
+
+    "14.2": {
+      "id": "14.2", "title": "Launch and ongoing admin: help me decide",
+      "checks": [
+        {"id": "B1", "text": "Is my legal structure chosen and (if a company, LLP or partnership) set up?", "type": "hard", "if_no": "Guide 3"},
+        {"id": "B2", "text": "Am I registered with HMRC for the taxes I need (Self Assessment, Corporation Tax, VAT if required, PAYE if employing)?", "type": "hard", "if_no": "Guide 4"},
+        {"id": "B3", "text": "Do I have a business bank account, or a clear separate way of recording business money?", "type": "hard", "if_no": "Guide 6.1"},
+        {"id": "B4", "text": "Do I have every licence, registration or permit my activity needs?", "type": "hard", "if_no": "Guide 5 (and Guide 19 if regulated)"},
+        {"id": "B5", "text": "Do I hold the insurance I am legally or contractually required to hold?", "type": "hard", "if_no": "Guide 7"},
+        {"id": "B6", "text": "Have I checked my business name is available and does not infringe a trade mark?", "type": "hard", "if_no": "Guide 8.3"},
+        {"id": "B7", "text": "If I hold personal data, have I registered with the ICO if required and prepared a privacy notice?", "type": "hard", "if_no": "Guide 12.3"},
+        {"id": "B8", "text": "If I sell products, do they meet safety and labelling rules?", "type": "hard", "if_no": "Guide 12.6"},
+        {"id": "B9", "text": "Do I have customer terms or contracts and a quote or order process?", "type": "hard", "if_no": "Guide 11"},
+        {"id": "B10", "text": "Do I have a way to get paid and record sales, and enough cash to cover the first months?", "type": "hard", "if_no": "Guides 6.3, 6.8"},
+        {"id": "B11", "text": "Have I done a health and safety risk assessment where required (including fire risk for premises)?", "type": "hard", "if_no": "Guide 12.4"},
+        {"id": "B12", "text": "Do I know my personal tax position and have a tax pot plan?", "type": "soft", "deadline": "before first tax payment", "if_no": "Guide 4, 14.5"},
+        {"id": "B13", "text": "Is my website live with legal pages, and my Google Business Profile claimed?", "type": "soft", "deadline": "within 2 weeks", "if_no": "Guide 9"},
+        {"id": "B14", "text": "Do I have a business email and secured accounts (two-step login, backups)?", "type": "soft", "deadline": "before launch if possible", "if_no": "Guides 9.6, 13.6"},
+        {"id": "B15", "text": "Is my calendar built with every renewal and filing date?", "type": "soft", "deadline": "within 30 days", "if_no": "14.4"},
+        {"id": "B16", "text": "Have I done a dry run of my key process with a practice customer?", "type": "soft", "deadline": "before full launch", "if_no": "14.3"},
+        {"id": "B17", "text": "Employ anyone: right-to-work checks done, written terms ready, payroll and pension set up before the first payday?", "type": "hard", "if_no": "Guides 16.3 to 16.5, 4.5", "applies_if": "has_employees"},
+        {"id": "B18", "text": "Work with a partner or co-founder: written agreement signed, and each person registered for tax?", "type": "hard", "if_no": "Guide 20 (20.4 to 20.6)", "applies_if": "multi_owner"},
+        {"id": "B19", "text": "Rent or buy premises: lease or purchase reviewed, planning and use confirmed, rates and fit-out safety dealt with?", "type": "hard", "if_no": "Guide 17 (17.3 to 17.6)", "applies_if": "premises_based"},
+        {"id": "B20", "text": "Work from home: mortgage, lease or tenancy permission and insurer told; planning checked?", "type": "hard", "if_no": "Guide 22 (22.3, 22.4, 22.6)", "applies_if": "home_based"},
+        {"id": "B21", "text": "Import, export or sell abroad: customs registrations (EORI), duty and VAT treatment, and controls checked?", "type": "hard", "if_no": "Guide 21 (21.3 to 21.5, 21.8)", "applies_if": "trade_abroad"},
+        {"id": "B22", "text": "Work in a regulated sector: sector registration or authorisation, DBS or qualifications, and sector insurance in place?", "type": "hard", "if_no": "Guide 19 (19.2 to 19.8)", "applies_if": "is_regulated"},
+        {"id": "B23", "text": "Hold stock: suppliers agreed, storage and stock records set up, landed cost and VAT on stock understood?", "type": "soft", "deadline": "before first order", "if_no": "Guide 18 (18.3 to 18.6)", "applies_if": "has_stock"},
+        {"id": "B24", "text": "Sell online or on marketplaces: shop tested, payments and VAT on online sales set up, delivery and returns policy live?", "type": "hard", "if_no": "Guide 15 (15.3 to 15.5)", "applies_if": "online_any"},
+        {"id": "B25", "text": "Bought a business or signed a franchise: completion tasks done, licences, contracts and staff transferred or re-issued, and franchise reporting in place?", "type": "hard", "if_no": "Guide 23 (23.5 to 23.8)", "applies_if": "buying || franchise"}
+      ],
+      "stage2_questions": [
+        {"id": "t14_l1", "text": "How certain are you that customers want this at your price?", "type": "single", "options": [["tested", "Tested with paying customers"], ["some_interest", "Some interest"], ["untested", "Untested"]]},
+        {"id": "t14_l2", "text": "How much can go wrong if the first customers are unhappy?", "type": "single", "options": [["low", "Low (low value, easy to fix)"], ["medium", "Medium"], ["high", "High (safety, large orders, regulated, reputation)"]]},
+        {"id": "t14_l3", "text": "Can you handle a rush of orders or enquiries at once?", "type": "single", "options": [["yes", "Yes"], ["probably", "Probably"], ["no", "No"]]},
+        {"id": "t14_l4", "text": "Do you have an existing audience, network or contacts?", "type": "single", "options": [["large", "Large"], ["some", "Some"], ["none", "None"]]},
+        {"id": "t14_l5", "text": "Is your timing tied to something fixed (season, event, contract, lease start)?", "type": "bool"},
+        {"id": "t14_l6", "text": "How much marketing budget do you have?", "type": "single", "options": [["none", "None"], ["small", "Small"], ["substantial", "Substantial"]]},
+        {"id": "t14_l7", "text": "Is your process tested (dry run done)?", "type": "single", "options": [["yes", "Yes"], ["partly", "Partly"], ["no", "No"]]},
+        {"id": "t14_fixed_costs", "text": "Do you have fixed costs due soon (rent, loans, staff)?", "type": "bool"}
+      ],
+      "stage2": [
+        {"id": "S1", "if": "eq(t14_l2,'high') || eq(t14_l7,'no')", "style": "soft_invite_only", "label": "Soft launch (invite-only)", "text": "Start with 3 to 10 known customers, fix issues, then widen. Keep your public announcements for later."},
+        {"id": "S2", "if": "eq(t14_l1,'untested') || eq(t14_l3,'no')", "style": "soft_public_quiet", "label": "Soft launch (public but quiet)", "text": "Open the website and listings, tell your network, limit orders or booking slots, delay paid ads."},
+        {"id": "S3", "if": "eq(t14_l5,true) && eq(t14_l7,'yes') && eq(t14_l3,'yes')", "style": "timed_full", "label": "Timed full launch", "text": "Launch on the fixed date with announcements, offers and a ready-made week-one plan."},
+        {"id": "S4", "if": "eq(t14_l4,'large') && eq(t14_l6,'substantial') && eq(t14_l7,'yes')", "style": "full", "label": "Full launch", "text": "Announce widely with network, content and paid promotion, ready for volume."},
+        {"id": "S5", "if": "true", "style": "phased", "label": "Phased launch", "text": "Launch to network and local area first, then add channels each month (10.4, 10.5)."}
+      ],
+      "fixed_cost_note": "Do not wait for a perfect launch: pick a style that brings in revenue within 30 days and re-check cash flow (Guide 6.3).",
+      "worked_examples": [
+        {"name": "Solo electrician, ICO not registered", "answers": {"B1": "yes", "B2": "yes", "B3": "yes", "B4": "yes", "B5": "yes", "B6": "yes", "B7": "no", "B8": "na", "B9": "yes", "B10": "yes", "B11": "yes"}, "expect": {"launch_status": "not_yet", "blockers": ["B7"]}},
+        {"name": "Same electrician after fixing: some interest, medium risk, probably can cope, partly tested", "answers": {"t14_l1": "some_interest", "t14_l2": "medium", "t14_l3": "probably", "t14_l7": "partly"}, "expect": {"launch_style": "phased", "launch_style_label": "Your launch style"}},
+        {"name": "Same electrician, Stage 2 run before fixing the ICO blocker", "answers": {"B7": "no", "t14_l1": "some_interest", "t14_l2": "medium", "t14_l3": "probably", "t14_l7": "partly"}, "expect": {"launch_status": "not_yet", "launch_style": "phased", "launch_style_label": "Your plan for when your blockers are cleared"}},
+        {"name": "Online candle maker, labelling untested", "answers": {"B8": "no"}, "expect": {"launch_status": "not_yet", "blockers": ["B8"]}},
+        {"name": "Therapist, first clients from contacts", "answers": {"t14_l2": "high", "t14_l7": "yes"}, "expect": {"launch_style": "soft_invite_only"}},
+        {"name": "Cafe opening on a fixed lease date", "answers": {"t14_l5": true, "t14_l7": "yes", "t14_l3": "yes", "t14_l2": "medium", "t14_l1": "some_interest"}, "expect": {"launch_style": "timed_full"}},
+        {"name": "Consultant with large audience", "answers": {"t14_l4": "large", "t14_l6": "substantial", "t14_l7": "yes", "t14_l2": "medium", "t14_l1": "tested", "t14_l3": "yes"}, "expect": {"launch_style": "full"}},
+        {"name": "Design studio at home, no written agreement", "answers": {"B18": "no", "B20": "no"}, "expect": {"launch_status": "not_yet", "blockers": ["B18", "B20"]}},
+        {"name": "Importer without EORI", "answers": {"B21": "no"}, "expect": {"launch_status": "not_yet", "blockers": ["B21"]}},
+        {"name": "Soft stop open downgrades a full launch (extra)", "answers": {"B13": "no", "t14_l4": "large", "t14_l6": "substantial", "t14_l7": "yes", "t14_l2": "medium", "t14_l1": "tested", "t14_l3": "yes"}, "expect": {"launch_status": "ready_with_warnings", "launch_style": "phased", "blockers": ["B13"]}}
+      ]
+    },
+
+    "16.2": {
+      "id": "16.2", "title": "People and employment: help me decide",
+      "questions": [
+        {"id": "t16_q1", "text": "What do you need done?", "type": "single", "options": [["regular", "Regular ongoing work"], ["one_off", "One-off project"], ["seasonal", "Seasonal or peaks"], ["specialist", "Specialist skill I lack"], ["learning", "Learning role for a young or new person"]]},
+        {"id": "t16_q2", "text": "How many hours a week?", "type": "single", "options": [["lt8", "Under 8"], ["8_20", "8 to 20"], ["21_37", "21 to 37"], ["gt37", "Over 37"]]},
+        {"id": "t16_q3", "text": "Will you decide when, where and how they work, and supply the tools?", "type": "single", "options": [["yes", "Yes"], ["partly", "Partly"], ["no", "No, they decide and use their own tools"]]},
+        {"id": "t16_q4", "text": "Does the work need to be done by that specific person (no substitute)?", "type": "single", "options": [["yes", "Yes"], ["no", "No, they can send someone else"]]},
+        {"id": "t16_q5", "text": "Will they work only for you, or have other customers?", "type": "single", "options": [["only_me", "Only me"], ["several", "Several customers"]]},
+        {"id": "t16_q6", "text": "Can you afford it for at least 6 months without the extra income it should create?", "type": "single", "options": [["yes", "Yes"], ["maybe", "Maybe"], ["no", "No"]]},
+        {"id": "t16_q7", "text": "Is any person you will hire under 18, or do you want to train someone from scratch?", "type": "bool"},
+        {"id": "t16_q8", "text": "Is the work regulated or construction-related?", "type": "bool"},
+        {"id": "t16_q9", "text": "Do you have time to supervise and manage them?", "type": "single", "options": [["yes", "Yes"], ["some", "Some"], ["no", "No"]]},
+        {"id": "t16_q10", "text": "Will they work at your home, or will you buy a business whose staff transfer to you?", "type": "single", "options": [["home", "Home"], ["transfer", "Staff transfer on a purchase"], ["neither", "Neither"]]}
+      ],
+      "knockouts": [
+        {"id": "K1", "type": "hard", "if": "eq(t16_q6,'no')", "text": "Fix cash flow first (Guide 6.3, 2.4) or use a one-off freelancer for a defined task."},
+        {"id": "K2", "type": "soft", "if": "eq(t16_q6,'maybe')", "text": "Proceed with a cash buffer of at least 3 months' full cost (see calculator)."},
+        {"id": "K3", "type": "soft", "if": "eq(t16_q9,'no')", "text": "Unmanaged staff leave or underperform. Plan time (Guide 13.7) or choose a defined-output freelancer."},
+        {"id": "K4", "type": "add", "if": "eq(t16_q8,true)", "guides": ["5", "19", "19.4", "19.5", "19.8", "19.7"], "text": "Some roles need checks (for example DBS or professional registration) and construction work involves the Construction Industry Scheme (19.7)."},
+        {"id": "K5", "type": "add", "if": "eq(t16_q10,'home')", "guides": ["22.3", "22.4", "22.6"], "text": "Staff at a home business can change the cover, the lease or mortgage position and the safety duties."},
+        {"id": "K6", "type": "add", "if": "eq(t16_q10,'transfer')", "guides": ["16.7", "23.6", "23.7"], "text": "TUPE: transferring staff keep their terms and you inherit their employment history."}
+      ],
+      "type_rules": [
+        {"id": "T1", "if": "(eq(t16_q3,'yes') && eq(t16_q4,'yes')) || (in(t16_q2,['21_37','gt37']) && eq(t16_q5,'only_me'))", "help_type": "employee", "label": "Employee", "guides": ["16.3", "16.4", "16.5", "16.6", "16.7"]},
+        {"id": "T2", "if": "eq(t16_q7,true)", "help_type": "apprentice", "label": "Apprentice or young employee", "guides": ["16.8", "16.3", "16.4", "16.5", "16.6", "16.7"]},
+        {"id": "T3", "if": "eq(t16_q1,'one_off') && eq(t16_q3,'no')", "help_type": "contractor", "label": "Freelancer or contractor with a written agreement", "guides": ["16.8"]},
+        {"id": "T4", "if": "eq(t16_q1,'specialist') && eq(t16_q4,'no') && eq(t16_q5,'several')", "help_type": "contractor", "label": "Freelancer or contractor", "guides": ["16.8"]},
+        {"id": "T5", "if": "eq(t16_q1,'seasonal')", "help_type": "agency", "label": "Agency worker or fixed-term / casual employees", "guides": ["16.8", "16.4"]},
+        {"id": "T6", "if": "eq(t16_q2,'lt8') && eq(t16_q1,'regular')", "help_type": "employee_or_contractor", "label": "Part-time employee or freelancer depending on control (Q3)", "guides": ["16.3", "16.8"]},
+        {"id": "T7", "if": "true", "help_type": "employee_or_contractor", "label": "Employee if you control how, when and where; otherwise freelancer", "guides": ["16.3", "16.8"]}
+      ],
+      "status_overrides": [
+        {"id": "SO1", "if": "eq(t16_q3,'yes') && eq(help_type,'contractor')", "effect": "warn", "text": "This looks like employment. HMRC or a tribunal may treat them as an employee, with back-dated tax, NI and holiday pay (16.8)."},
+        {"id": "SO2", "if": "eq(t16_q3,'partly')", "effect": "action", "text": "Run HMRC's Check Employment Status for Tax (CEST) tool and keep the result (16.8)."},
+        {"id": "SO3", "if": "eq(t16_q4,'yes') && eq(t16_q5,'only_me')", "effect": "set", "text": "Treat as an employee unless advice says otherwise."},
+        {"id": "SO4", "if": "eq(help_type,'employee')", "effect": "add_guides", "guides": ["16.3", "16.4", "16.5", "7.3", "4.5"], "text": "Right-to-work check, written statement, payroll, pension, employers' liability insurance."},
+        {"id": "SO5", "if": "eq(t16_q2,'lt8') && eq(t16_q6,'maybe')", "effect": "suggest", "text": "Consider an outsourced service (virtual assistant company, bookkeeper) instead (Guide 13.5)."},
+        {"id": "SO6", "if": "eq(t16_owner_or_cofounder,true)", "effect": "add_guides", "guides": ["20.4", "20.7"], "text": "Use Guide 20 for the ownership, pay and share side; this guide covers only their employment."},
+        {"id": "SO7", "if": "eq(t16_handles_stock,true)", "effect": "add_guides", "guides": ["18.7"], "text": "Handling and safety routines."}
+      ],
+      "constants": {"employer_ni_rate": 0.15, "employer_ni_threshold": 5000, "pension_rate": 0.03, "pension_lower": 6240, "pension_upper": 50270, "pension_trigger": 10000, "employment_allowance": 10500, "min_wage_21plus": 12.71},
+      "worked_examples": [
+        {"name": "Salon owner, stylist 30 hours, sets the rota", "answers": {"t16_q3": "yes", "t16_q4": "yes"}, "expect": {"help_type": "employee", "rule": "T1"}},
+        {"name": "Web designer needs a one-off logo", "answers": {"t16_q1": "one_off", "t16_q3": "no"}, "expect": {"help_type": "contractor", "rule": "T3"}},
+        {"name": "Cafe needs weekend staff in summer", "answers": {"t16_q1": "seasonal"}, "expect": {"help_type": "agency", "rule": "T5"}},
+        {"name": "Plumber wants a 17-year-old helper", "answers": {"t16_q7": true}, "expect": {"help_type": "apprentice", "rule": "T2"}},
+        {"name": "Consultant, cash tight, admin hand 5 hours", "answers": {"t16_q2": "lt8", "t16_q6": "maybe", "t16_q1": "regular", "t16_q3": "partly"}, "expect": {"rule": "T6", "overrides": ["SO2", "SO5"], "warn": ["K2"]}},
+        {"name": "Buyer of a small shop, three staff transfer", "answers": {"t16_q10": "transfer"}, "expect": {"knockouts": ["K6"], "adds": ["16.7", "23.6", "23.7"]}},
+        {"name": "Home-based seller, part-time packer", "answers": {"t16_q10": "home", "t16_q2": "8_20", "t16_q3": "yes"}, "expect": {"rule": "T7", "help_type": "employee", "knockouts": ["K5"]}},
+        {"name": "Cost calculator, £25,000", "answers": {"t16_salary": 25000, "t16_other_costs": 0, "t16_claim_allowance": "no"}, "expect": {"employer_ni": 3000, "employer_pension": 562.8, "total_cost": 28562.8, "min_wage_check": 24784.5}},
+        {"name": "Cost calculator with Employment Allowance (extra)", "answers": {"t16_salary": 25000, "t16_other_costs": 1000, "t16_claim_allowance": "yes"}, "expect": {"employer_ni": 3000, "employer_pension": 562.8, "total_cost": 26562.8}}
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "version": "0.3",
+  "as_at": "2026-11-19",
+  "status": "FULLY MERGED on 2026-11-19. Variables, A2a, route_24, gate map: 01 v0.2. Structure flow and candidates: 02 v0.2. Catalogue set: 04 v0.2. Tool 24.2 and the 17 facts: 05 v0.2. Spec: 00 v0.2. This file now holds only the known data issues and open build points; it can be read as a checklist, and the build does not need it.",
+
+  "known_data_issues": [
+    "Companies House confirmation statement fee for CICs may differ; confirm.",
+    "Trustee minimum age (16 for incorporated charities, 18 otherwise) is stated loosely; confirm against Charity Commission guidance.",
+    "Charity registration processing times stated only as 'several weeks'; update with the current published figure.",
+    "Northern Ireland: new-charity registration process and any registration threshold need confirming with CCNI.",
+    "FCA society share offers and financial promotion rules need specialist confirmation.",
+    "VAT registration threshold is deliberately not restated in Guide 24 (Guide 4.2 owns it; open data conflict 90,000 vs 85,000).",
+    "company_incorporation_fee_online (24.3) and companies_house_incorporation (3.6) are the same £100 figure held twice in 05; merge into one key when the registry is next edited."
+  ],
+
+  "open_build_points": [
+    "Expression language: the Guide 24 catalogue uses any() on the single-choice structure_purpose_form. Either keep (spec section 2 now says so) or change to in().",
+    "A2a sits after A4 in the main flow but the structure flow reads purpose_led, so the build must keep A2a before section B.",
+    "structure_purpose_form 'unsure' handling relies on the 'not sure means more' rule; test with T8 and T9 once the prototype exists.",
+    "Extract tool 24.2 rules K1 to K7, R1 to R12, A1 to A10 into JSON in Phase 2.",
+    "Guide 24 pointers still to add in the guide files: 3.2, 4.1, 4.2, 6.6, 6.7, 7.3, 7.4, 12.3, 14.6, 16.1, 17.5, 19.4, 20.6, 23.1."
+  ]
+}
