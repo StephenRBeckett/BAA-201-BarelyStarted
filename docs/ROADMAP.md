@@ -10,9 +10,22 @@ Status key: ✅ Built · 🔨 In progress / partial · ⏳ Not started
 
 ## Shipped
 
-Nothing shipped from this repo yet. The prototype carried over from Claude Chat builds and passes
-all its tests (checked 2026-11-30); it will be recorded here as the first version when the repo is
-set up.
+### v0.1.0 — Prototype live on Cloudflare (2026-12-03)
+
+- **Online for the first time:** the prototype built in Claude Chat is now published at
+  https://baa-201-barelystarted.baa-201-barelystarted.workers.dev. It is unchanged: the prototype
+  look, the old "Business Manual" name and the developer tabs. It was published first to prove the
+  route from code to live site before the redesign.
+- **Why a Cloudflare Worker:** the app is one static page, and one Cloudflare Worker is the house
+  standards' default host. The same Worker can take an API later (for example lead capture). See
+  [HOSTING.md](HOSTING.md).
+- **One-command start and publish:** `npm run dev` runs it locally and `npm run deploy` publishes
+  it. Publishing runs every test first and stops if any fail.
+- **Data or setup:** None. There is no stored data; answers stay in each visitor's browser.
+- **Checked:** 174 of 174 tool examples, 20 of 20 scenarios and 4,000 random answer sets pass. The
+  site runs locally; the café example builds an 86-page manual. The live page loads, its file
+  is byte-for-byte identical to the local build, and the café example builds the same 86-page
+  manual there. **Not checked:** printing to PDF, phones, accessibility, and any browser other than the built-in preview.
 
 ## Backlog / ideas
 

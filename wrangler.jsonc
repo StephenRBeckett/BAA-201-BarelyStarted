@@ -1,0 +1,13 @@
+// Cloudflare settings for BarelyStarted (BAA-201).
+// The app is one static page built into ./dist by `npm run build`.
+// Cloudflare serves it as a Worker with static assets; there is no server code yet.
+// When an API is added (e.g. lead capture), add "main" and set
+// "run_worker_first": ["/api/*"] inside "assets", as the house standards require.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "baa-201-barelystarted",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
