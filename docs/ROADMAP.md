@@ -10,6 +10,36 @@ Status key: ✅ Built · 🔨 In progress / partial · ⏳ Not started
 
 ## Shipped
 
+### v0.4.0 — Plain answers on every decision (2026-12-07)
+
+- **The answer first, in one line (issue #17, step two):** all 24 decision tools now lead with a
+  plain answer, for example "You must have: Employers' liability and Motor", "Don't register
+  yet: monitor your turnover" or "3 licences or registrations you almost certainly need". The
+  detail follows as short lists with the guide for each item. Before, 17 of the tools showed a
+  table of internal labels such as "Rule", "Knockouts" and "Add ons". Why: Stephen found the
+  results confusing.
+- **"Stop" warnings stand out:** where a tool says not to go ahead until something is done, it is
+  shown as a red-edged "Stop." box above the lists.
+- **Working still available:** scores and rule codes stay under "See how we worked this out".
+- **Wording:** the headline words come from the tools' own data wherever it has them (for
+  example the VAT and plan labels). The linking words are Claude's, listed in D-023, and Stephen
+  approved them on 2026-12-07.
+- **Two missing titles added:** "Is my business name a good one?" (8.2) and "Am I ready to
+  launch?" (14.2). They were left out of the v0.3.0 list by mistake; that list had 22, not 24.
+- **Safety net:** if a result can't be shown in the new layout, the old table is used.
+- **Not in this version:** separate "Why" and "What this adds to your manual" sections. The
+  guide references sit beside each item instead. Logged under #17.
+- **Data or setup:** None. The engine and its answers are unchanged; only how results are shown.
+- **Checked:** 174 of 174 tool examples, 20 of 20 scenarios and 4,000 random answer sets pass. In
+  the app, locally, every worked example of every tool (174) plus an empty run of each (24) was
+  drawn: no errors, no blank or broken text, and every result has a headline except the name
+  tool with no answers, which falls back to the old table. Funding and home-working results
+  looked at on screen in light and dark. **Not checked:** the other 22 tools' results by eye; a
+  real phone; a screen reader; print.
+- **Deployed:** to production on 2026-12-07 at Stephen's request (Cloudflare version `d8168ff8`).
+  Checked live: the page is byte-for-byte the local build, shows v0.4.0, and the café example's
+  marketing decision leads with "Start with these 3" and the three channels.
+
 ### v0.3.1 — Author's note removed from the guides (2026-12-07)
 
 - **Tidier guides:** the line after each guide's figures date no longer ends "Re-check at time of
@@ -250,15 +280,12 @@ order was suggested in the handover.
   not the pill-style answers used everywhere else. They are small to tap on a phone and look out
   of place. Scope: restyle that list to match the rest of the questionnaire and check it at phone
   width. Open questions: None.
-- 🔨 **#17 Decision tools: plain-sentence results** (logged 2026-12-07, raised by Stephen; design
-  Suggested by Claude and agreed by Stephen the same day). Step one shipped in v0.3.0: one decision
-  at a time, landing on the result, Next/Skip/Close buttons and the working folded away. Still to
-  do (step two): each result should lead with the answer in one plain sentence, then "Why", then
-  "What this adds to your manual". 17 of the 24 tools still show the standard table of results.
-  Scope: tool by tool, with Stephen approving the wording. Open questions: which tools first?
-  Plain titles and one-line descriptions for all 24 tools shipped in v0.3.0, with wording
-  approved by Stephen on 2026-12-07. The legal-structure tool in section 2 does not show its plain title
-  yet.
+- 🔨 **#17 Decision tools: remaining polish** (logged 2026-12-07, raised by Stephen). Shipped: the
+  one-at-a-time flow and plain titles (v0.3.0) and a plain answer on every result (v0.4.0). Still
+  to do: (b) separate "Why" and
+  "What this adds to your manual" sections on each result; (c) the legal-structure tool in
+  section 2 does not use the new flow or show its plain title; (d) look at every tool's result
+  on screen, on a phone and in print.
 - ⏳ **#16 The launch date isn't used** (logged 2026-12-07, Suggested by Claude). The last
   question asks when the visitor wants to launch, but nothing in the manual reads the answer
   (`launch_target` is only stored). Asking for something and ignoring it wastes the visitor's

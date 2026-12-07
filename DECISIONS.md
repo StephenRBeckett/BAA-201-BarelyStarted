@@ -273,3 +273,31 @@ note.
   add ons, scores, ranked, caps applied.
 - References: roadmap v0.3.0 entry and #17; `src/main-ui.js` (toolsFlowHtml), `src/template.html`
   (result views)
+
+## D-023 — Result wording for the decision tools
+
+- Date: 2026-12-07
+- Status: Built in v0.4.0; wording approved by Stephen on 2026-12-07
+- Decided by: Stephen asked for step two of #17. The wording below is Claude's; Stephen approved it
+  on 2026-12-07 from a table of example answers.
+- Decision: Every result leads with one plain line. Headline words are taken from the tool data
+  where it has them. Claude wrote these linking phrases: "The plan you need"; "Ask to review
+  it"; "Add these sections to your plan"; "Keep watch on your turnover"; "N licences or
+  registrations you almost certainly need"; "N legal duties apply to you"; "The funding to look
+  at first", "Then consider", "Also worth a look", "Ruled out by your answers", "Less likely to
+  suit you"; "You must have: …", "No insurance is required by law for what you told us", "Very
+  likely to need", "Worth considering", "Not needed yet"; "This name can't be used as it
+  stands", "What rules it out", "Not yet checked"; "Your website", "Business email", "Also do
+  this"; "N to set up now, N soon"; "You're ready to launch", "Ready, with warnings to deal
+  with", "Not yet: clear your blockers first", "Sort these out before you launch"; "The kind of
+  help that fits", "Can you afford it now?"; "N sets of sector rules apply to you", "What you
+  need in place"; "The agreement you need", "It should also cover"; "How to handle customs",
+  "What applies to you"; "Running it from home", "What to sort out", "Signs it's time to move
+  out"; "The route that fits best", "Also consider", "How to structure the purchase"; "The form
+  that fits", "What comes with it"; "Start with these N"; "N things you must have".
+- Why: the tools' results were shown as tables of internal field names. The engine's answers are
+  unchanged, so this is presentation only and the worked examples still pass.
+- Consequences: "required by law" is used for the insurance tool's "required" list (employers'
+  liability and motor in the data). If a tool gains a new kind of result, its view needs
+  updating or it falls back to the old table.
+- References: roadmap v0.4.0 entry and #17; `VIEWS` in `src/template.html`

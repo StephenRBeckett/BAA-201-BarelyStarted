@@ -91,3 +91,16 @@ One entry per working session, newest at the end. Earlier work in Claude Chat is
 - Git and deployment: committed, pushed and deployed on 2026-12-07 at Stephen's request
   (Cloudflare version `a15c8574`, checked live). Production is v0.3.1.
 - Next: step two of #17, the Paged.js test (#4), or saving (#6).
+
+## 2026-12-07 — Claude Code (Opus 5.5): plain answers on every decision (v0.4.0)
+
+- Request: Stephen asked for step two of #17.
+- Changes and why: result views for the 17 tools that used the standard table (`VIEWS` in
+  `src/template.html`), headlines added to the idea, marketing and paperwork results, and plain
+  titles for 8.2 and 14.2 (`TOOL_PLAIN` in `src/main-ui.js`). See D-023 and the roadmap entry.
+- Checks: all tests pass (174, 20, 4,000). Every worked example and an empty run of every tool
+  drawn in the app without errors. Gaps are in the roadmap entry.
+- Git and deployment: Stephen approved the wording, then asked for commit, push and deploy on
+  2026-12-07. Deployed as Cloudflare version `d8168ff8` and checked live. Production is v0.4.0.
+- Next: the Paged.js page-number test (#4), then the manual layout (#5), which Stephen has asked
+  for after noticing the printed manual has no cover, intro or index yet.

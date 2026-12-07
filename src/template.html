@@ -209,6 +209,9 @@
   #tool-panel h3 { margin:0 0 var(--s3); }
   #tool-panel .card { background:var(--surface-2); }
   .tool-actions { display:flex; flex-wrap:wrap; gap:var(--s3); margin-top:var(--s5); padding-top:var(--s4); border-top:1px solid var(--line); }
+  .answer { font-size:1.55rem; font-weight:700; line-height:1.2; color:var(--heading); margin:2px 0 var(--s2); }
+  .warn.stop { border-left-color:var(--red); }
+  .card ul.items ul { margin:6px 0 0; padding-left:20px; }
   details.working { margin-top:var(--s3); }
   details.working summary { cursor:pointer; color:var(--link); font-weight:600; }
   details.working[open] summary { margin-bottom:var(--s2); }
@@ -284,8 +287,8 @@
   <p>A free UK tool from Barely Artificial. Tell it about the business you're starting and it builds a step-by-step set-up manual from 178 how-to guides.</p>
   <h3>What's new in this version</h3>
   <ul>
-    <li>Tidier guides: a note meant for our writers no longer shows after each guide's figures date.</li>
-    <li>Decision tools now come one at a time, with your result first and the working tucked away.</li>
+    <li>Every decision now gives its answer in one plain line, with the detail underneath.</li>
+    <li>Earlier: decision tools one at a time, with your result first and the working tucked away.</li>
     <li>Next, Skip and Close buttons on every decision.</li>
     <li>Earlier: a new look in light and dark, and a new name.</li>
   </ul>
@@ -440,7 +443,7 @@
     if (id === "15.2") h = view152(tool, E.run152(tool, a));
     if (id === "17.2") h = viewRanked(tool, E.run172(tool, a), tool.type_labels, "premises");
     if (id === "18.2") h = viewRanked(tool, E.run182(tool, a), tool.model_labels, "stock");
-    if (!h) h = viewGeneric(tool, E.runTool(id, tool, a));
+    if (!h) { const r = E.runTool(id, tool, a); if (VIEWS[id]) { try { h = VIEWS[id](tool, r, a); } catch (e) { h = ""; } } if (!h) h = viewGeneric(tool, r); }
     return h;
   }
   function showResult(id) {
@@ -468,6 +471,119 @@
     }
     return `<table>${keys.map((k) => `<tr><td style="width:34%">${esc(label(k))}</td><td>${gv(v[k], depth + 1)}</td></tr>`).join("")}</table>`;
   }
+  // ---------- plain-English results for the other tools (roadmap #17, step two) ----------
+  // Each view leads with the answer in one line, then the detail, with scores folded away.
+  // If a view can't make sense of a result it returns "" and the standard table is used instead.
+  const fold = (inner) => inner ? `<details class="working"><summary>See how we worked this out</summary>${inner}</details>` : "";
+  const gref = (g) => { const s = [].concat(g || []).join(", "); return s ? `<div class="meta">Guide ${esc(s)}</div>` : ""; };
+  const answer = (kicker, big, body) => `<div class="card"><div class="meta">${esc(kicker)}</div><div class="answer">${big}</div>${body || ""}</div>`;
+  const listCard = (title, items) => items && items.length ? `<div class="card"><strong>${esc(title)}</strong><ul class="items">${items.map((i) => `<li>${i}</li>`).join("")}</ul></div>` : "";
+  const li = (text, guide) => `${esc(text)}${gref(guide)}`;
+  const noteHtml = (notes) => (notes || []).map((n) => typeof n === "string" ? warn(n) : !n || !n.text ? "" : n.type === "hard" ? `<div class="warn stop"><strong>Stop.</strong> ${esc(n.text.replace(/^Stop\.\s*/, ""))}</div>` : warn(n.text)).join("");
+  const always = (tool) => (tool.warnings_always || []).map((w) => `<div class="meta" style="margin:4px 0">• ${esc(w)}</div>`).join("");
+  const scoreTable = (scores, L, head) => `<table><tr><th>${esc(head)}</th><th>Score</th></tr>${Object.keys(scores).sort((x, y) => scores[y] - scores[x]).map((k) => `<tr><td>${esc((L && L[k]) || label(k))}</td><td>${scores[k]}</td></tr>`).join("")}</table>`;
+  const andList = (arr) => arr.length <= 1 ? arr.join("") : arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1];
+  const cap = (s) => String(s || "").replace(/^./, (c) => c.toUpperCase());
+  const viewLists = (kicker, countKey, one, many, none) => (tool, r) => {
+    const L = tool.list_labels || {}, n = (r.lists[countKey] || []).length;
+    return answer(kicker, esc(n ? `${n} ${n === 1 ? one : many}` : none), `<p class="meta">The lists below show each one and the guide that covers it.</p>`) +
+      Object.keys(r.lists).map((k) => listCard(L[k] || label(k), r.lists[k].map((i) => li(i.text, i.guide)))).join("") +
+      listCard(L.not_likely_yet || "Not likely yet", (r.not_likely_yet || []).map((i) => esc(i.text || ""))) +
+      (r.suggest ? warn(r.suggest.text || String(r.suggest)) : "");
+  };
+  const VIEWS = {
+    "2.2": (tool, r) => !r.plan_format ? "" : answer("The plan you need", esc((tool.level_labels || {})[r.plan_format] || label(r.plan_format)),
+        `${r.provisional ? `<p class="meta">This is provisional. Answer the remaining questions to confirm it.</p>` : ""}${r.reviewer ? `<p><strong>Ask to review it:</strong> ${esc(r.reviewer)}</p>` : ""}`) +
+      listCard("Add these sections to your plan", (r.extra || []).map((x) => li(x.text, x.refs))) + noteHtml(r.flags) + always(tool),
+    "4.3": (tool, r) => !r.vat_result ? "" : answer("VAT", esc((tool.result_labels || {})[r.vat_result] || label(r.vat_result)),
+        `${r.text ? `<p>${esc(r.text)}</p>` : ""}${fold(r.score != null ? `<p class="meta">Score ${r.score}. Positive scores favour registering; negative scores favour waiting.</p>` : r.rule ? `<p class="meta">Decided by rule ${esc(r.rule)}.</p>` : "")}`) +
+      noteHtml(r.warnings) + (r.vat_tracking_needed ? listCard("Keep watch on your turnover", (tool.monitor_routine || []).map((x) => esc(x.replace(/\{\{vat_threshold\}\}/g, (DATA.facts.vat_threshold || {}).value || DATA.facts.vat_threshold)))) : "") + always(tool),
+    "5.2": viewLists("Licences and registrations", "required", "licence or registration you almost certainly need", "licences or registrations you almost certainly need", "Nothing is almost certainly required, but check the lists below"),
+    "12.2": viewLists("Legal duties", "applies", "legal duty applies to you", "legal duties apply to you", "Nothing clearly applies yet, but check the list below"),
+    "6.5": (tool, r) => {
+      const L = tool.option_labels || {};
+      if (r.stop) return answer("Funding", "You may not need outside funding", r.text ? `<p>${esc(r.text)}</p>` : "") + always(tool);
+      if (!r.top) return "";
+      const out = Object.keys(r.removed || {}).map((k) => L[k] || label(k));
+      const marked = Object.keys(r.marked || {}).map((k) => `${L[k] || label(k)} (${r.marked[k].as})`);
+      return answer("The funding to look at first", esc(L[r.top] || label(r.top)),
+        `${r.tied_top ? `<p class="meta">Two options tie for first place. Compare them yourself.</p>` : ""}${r.runner_up ? `<p>Then consider: <strong>${esc(L[r.runner_up] || label(r.runner_up))}</strong></p>` : ""}
+        ${r.also && r.also.length ? `<p class="meta">Also worth a look: ${esc(andList(r.also.map((k) => L[k] || label(k))))}</p>` : ""}
+        ${out.length ? `<p class="meta">Ruled out by your answers: ${esc(andList(out))}</p>` : ""}${marked.length ? `<p class="meta">Less likely to suit you: ${esc(andList(marked))}</p>` : ""}
+        ${fold(scoreTable(r.scores || {}, L, "Option"))}`) + always(tool);
+    },
+    "7.2": (tool, r) => {
+      const L = tool.cover_labels || {}, nm = (k) => L[k] || label(k);
+      const req = (r.required || []).map((x) => nm(x.cover)), vl = Object.keys(r.very_likely || {}), wc = Object.keys(r.worth_considering || {});
+      return answer("Your insurance", esc(req.length ? `You must have: ${andList(req)}` : "No insurance is required by law for what you told us"),
+        `${vl.length ? `<p>Very likely to need: <strong>${esc(andList(vl.map(nm)))}</strong></p>` : ""}${fold(scoreTable(r.points || {}, L, "Cover"))}`) +
+        listCard("Required by law", (r.required || []).map((x) => li(nm(x.cover), x.guide))) +
+        listCard("Very likely to need", vl.map((k) => esc(nm(k)))) + listCard("Worth considering", wc.map((k) => esc(nm(k)))) +
+        ((r.not_needed_yet || []).length ? `<p class="meta">Not needed yet: ${esc(andList(r.not_needed_yet.map(nm)))}</p>` : "") +
+        noteHtml(r.notes) + noteHtml(r.warnings) + always(tool);
+    },
+    "8.2": (tool, r) => {
+      const ko = (id) => (tool.knockouts || []).find((k) => k.id === id) || {};
+      const ov = (id) => ((tool.overrides || []).find((o) => o.id === id) || {}).text;
+      let h = "";
+      if (r.name_unusable) h += answer("Your name", "This name can't be used as it stands", `<p class="meta">Fix the points below or choose another name.</p>`) + listCard("What rules it out", (r.fails || []).map((id) => `${esc(ko(id).text || id)}${ko(id).where ? `<div class="meta">Check: ${esc(ko(id).where)}</div>` : ""}`));
+      else if (r.label) { const band = (tool.verdict_bands || []).find((b) => b.verdict === r.verdict) || {}; h += answer("Your name", esc(r.label), `${band.next ? `<p>${esc(band.next)}</p>` : ""}${fold(r.score != null ? `<p class="meta">Score ${r.score} out of 40.</p>` : "")}`); }
+      h += listCard("Not yet checked", (r.unsure || []).map((id) => esc(ko(id).text || id)));
+      h += noteHtml((r.warnings || []).map(ov).filter(Boolean)) + (r.notes || []).map((n) => `<p class="meta">${esc(n)}</p>`).join("");
+      if (r.logo_text) h += answer("Your logo", esc(r.logo_text), typeof r.logo_add_on === "string" ? `<p>${esc(r.logo_add_on)}</p>` : "");
+      return h;
+    },
+    "9.2": (tool, r) => !r.website_detail ? "" : answer("Your website", esc(cap(r.website_detail)), r.email_label ? `<p><strong>Business email:</strong> ${esc(r.email_label)}</p>` : "") +
+      listCard("Also do this", (r.extras || []).map((x) => li(x.text, x.guide))) + noteHtml(r.warns),
+    "13.2": (tool, r) => {
+      const g = r.groups || {}, now = g.now || [], soon = g.soon || [], later = g.later || [];
+      const item = (x) => `<strong>${esc(x.name)}</strong>${x.trigger && x.trigger !== "Always" ? `<div class="meta">${esc(x.trigger)}</div>` : ""}${Array.isArray(x.adds) ? `<ul>${x.adds.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}`;
+      return answer("Your systems and records", esc(`${now.length} to set up now${soon.length ? `, ${soon.length} soon` : ""}`), `<p class="meta">Each one is listed below with what it covers.</p>`) +
+        listCard("Set up now", now.map(item)) + listCard("Set up soon", soon.map(item)) + listCard("Later", later.map(item)) +
+        noteHtml((r.override_items || []).map((o) => o.text || (o.target ? `Do this sooner: ${o.target}${o.note ? ` (${o.note})` : ""}.` : ""))) +
+        listCard("Not needed yet", (r.not_yet || []).map((x) => `${esc(x.name)}${x.trigger ? `<div class="meta">${esc(x.trigger)}</div>` : ""}`));
+    },
+    "14.2": (tool, r) => {
+      const big = { ready: "You're ready to launch", ready_with_warnings: "Ready, with warnings to deal with", not_yet: "Not yet: clear your blockers first" }[r.launch_status];
+      if (!big) return "";
+      const chk = (id) => (tool.checks || []).find((c) => c.id === id) || {};
+      const row = (id) => `${esc(chk(id).text || id)}${chk(id).if_no ? `<div class="meta">See ${esc(chk(id).if_no)}</div>` : ""}`;
+      return answer("Launch", big, `<p><strong>${esc(r.launch_style_label || "Your launch style")}:</strong> ${esc(r.launch_style_text || "")}. ${esc(r.style_text || "")}</p>${r.downgraded ? `<p class="meta">We've suggested a gentler launch because of the warnings.</p>` : ""}`) +
+        listCard("Sort these out before you launch", (r.hard_no || []).map(row)) + listCard("Sort these out soon", (r.soft_no || []).map(row)) + noteHtml(r.notes);
+    },
+    "16.2": (tool, r) => {
+      if (!r.label) return "";
+      const hire = { yes: "Yes, on what you've told us.", yes_with_buffer: "Yes, but keep a cash buffer first.", no: "Not yet." }[r.hire_now] || "";
+      return answer("The kind of help that fits", esc(r.label), `${hire ? `<p><strong>Can you afford it now?</strong> ${hire}</p>` : ""}${gref((r.guides || []).concat(r.adds || []))}`) +
+        noteHtml(r.notes) + listCard("Do this too", (r.override_items || []).filter((o) => o.text).map((o) => esc(o.text)));
+    },
+    "19.2": (tool, r) => {
+      const n = (r.sectors || []).length;
+      return answer("Sector rules", esc(n ? (n === 1 ? "1 set of sector rules applies to you" : `${n} sets of sector rules apply to you`) : "No sector rules matched what you told us"), n ? "" : `<p class="meta">Check the licences decision as well: some rules apply to every business.</p>`) +
+        noteHtml(r.t_items) + listCard("What you need in place", (r.sectors || []).map((s) => li(s.adds, s.guides))) +
+        listCard("Also", (r.override_items || []).filter((o) => o.text).map((o) => li(o.text, o.guides)));
+    },
+    "20.2": (tool, r) => !r.agreement_text ? "" : answer("The agreement you need", esc(r.agreement_text)) + noteHtml(r.notes) +
+      listCard("It should also cover", (r.add_on_items || []).map((x) => esc(x.adds))),
+    "21.2": (tool, r) => !r.customs_text ? "" : answer("How to handle customs", esc(r.customs_text)) + noteHtml(r.notes) +
+      listCard("What applies to you", (r.apply_items || []).map((x) => li(x.adds, x.guides))),
+    "22.2": (tool, r) => {
+      if (!r.rating_text) return "";
+      const c = { green: "var(--green)", amber: "var(--amber)", red: "var(--red)" }[r.home_rating] || "inherit";
+      return answer("Running it from home", `<span style="color:${c}">${esc(r.rating_text)}</span>`) + noteHtml(r.notes) +
+        listCard("What to sort out", (r.apply_items || []).map((x) => li(x.adds, x.guides))) + listCard("Signs it's time to move out", (r.move_out || []).map((x) => esc(x)));
+    },
+    "23.2": (tool, r) => {
+      const L = tool.route_labels || {}, t = r.top_two || [];
+      if (!t.length) return "";
+      return answer("The route that fits best", esc(L[t[0]] || label(t[0])),
+        `${t[1] ? `<p>Also consider: <strong>${esc(L[t[1]] || label(t[1]))}</strong></p>` : ""}${r.close ? `<p class="meta">These two are close. Compare them carefully.</p>` : ""}
+        ${r.deal_text ? `<p><strong>How to structure the purchase:</strong> ${esc(r.deal_text)}</p>` : ""}${fold(scoreTable(r.scores || {}, L, "Route"))}`) + noteHtml(r.notes) + always(tool);
+    },
+    "24.2": (tool, r) => !r.text ? "" : answer("The form that fits", esc(r.text), gref(r.guide)) + noteHtml(r.notes) +
+      (r.alt_items || []).filter((x) => x.text).map((x) => `<p class="meta">Alternative: ${esc(x.text)}</p>`).join("") +
+      listCard("What comes with it", (r.apply_items || []).map((x) => li(x.adds, x.guides))),
+  };
   function viewGeneric(tool, r) {
     const keys = Object.keys(r).filter((k) => !SKIP[k] && !/_items$/.test(k) && k !== "matched");
     // Empty rows are left out. Rule codes and scores are the working, so they go in the fold-out.
@@ -488,8 +604,8 @@
       const c = p === 4 ? "var(--green)" : p === 2 ? "var(--amber)" : "var(--red)";
       return `<div class="bar"><span style="width:110px">${esc(q.area)}</span><div class="track"><div class="fill" style="width:${p * 25}%;background:${c}"></div></div><span>${p}</span></div>`;
     }).join("");
-    return `<div class="card"><div class="big" style="color:${colour}">${r.viability_score} / 40</div>
-      <div><strong>${esc(r.label)}</strong>${r.caps_applied.length ? `<span class="tag">capped by ${r.caps_applied.join(", ")}</span>` : ""}${answered < 10 ? `<span class="tag">${10 - answered} unanswered score 0</span>` : ""}</div>
+    return `<div class="card"><div class="meta">Your idea</div><div class="answer" style="color:${colour}">${esc(r.label)}</div>
+      <div><strong>${r.viability_score} out of 40</strong>${r.caps_applied.length ? `<span class="tag">capped by ${r.caps_applied.join(", ")}</span>` : ""}${answered < 10 ? `<span class="tag">${10 - answered} unanswered score 0</span>` : ""}</div>
       <p>${esc(r.next)}</p><details class="working"><summary>See how we worked this out</summary>${bars}</details></div>
       <div class="card"><strong>Three weakest areas</strong><ul class="items">${r.weakest_areas.map((w) => `<li>${esc(w.text)}<div class="meta">Scored ${w.score}. Fix with Guide ${w.fix_with.join(", ")}</div></li>`).join("")}</ul></div>
       ${r.warnings.map((w) => `<div class="warn">${esc(w.text)}</div>`).join("")}
@@ -510,7 +626,8 @@
 
   function view112(tool, r) {
     const sec = (title, list) => `<div class="card"><strong>${title}</strong>${list.length ? `<ul class="items">${list.map((i) => `<li>${esc(i.text)}<div class="meta">Guide ${esc(i.guide || "—")} · effort: ${esc(i.effort || "—")}</div></li>`).join("")}</ul>` : `<p class="meta">Nothing in this list.</p>`}</div>`;
-    return sec("Must have", r.must) + sec("Strongly recommended", r.strongly_recommended) +
+    return answer("Customer paperwork", esc(r.must.length ? `${r.must.length} ${r.must.length === 1 ? "thing" : "things"} you must have` : "Nothing you must have yet"), r.strongly_recommended.length ? `<p class="meta">Plus ${r.strongly_recommended.length} strongly recommended. Both lists are below.</p>` : "") +
+      sec("Must have", r.must) + sec("Strongly recommended", r.strongly_recommended) +
       `<div class="card"><strong>Guides this switches on</strong><p class="meta">${r.paperwork_list.map((p) => ({ quotes: "11.3 Quotes", consumer_terms: "11.4 Consumer terms", business_terms: "11.5 Business terms", distance_subscriptions: "11.6 Distance sales and subscriptions" }[p])).join(" · ") || "None beyond 11.7 and 11.8"} · plus 11.7 Complaints and 11.8 Paperwork pack (always)</p></div>` +
       tool.warnings_always.map((w) => `<div class="meta" style="margin:4px 0">• ${esc(w)}</div>`).join("");
   }
@@ -523,7 +640,7 @@
       const c = s >= 4 ? "var(--green)" : s >= 2 ? "var(--amber)" : "var(--mute)";
       return `<tr><td>${inList ? "<strong>" : ""}${id}. ${esc(byId[id].name)}${inList ? "</strong>" : ""}${byId[id].paid ? '<span class="tag">paid</span>' : ""}</td><td style="color:${c};white-space:nowrap">${s}</td><td class="meta">${inList ? "shortlist" : ""}</td></tr>`;
     }).join("");
-    return `<div class="card"><strong>Suggested channels (top ${r.size})</strong>
+    return `<div class="card"><div class="meta">Start with these ${r.size}</div><div class="answer">${esc(andList(r.shortlist.map((id) => byId[id].name)))}</div>
       <ul class="items">${r.shortlist.map((id) => `<li><strong>${esc(byId[id].name)}</strong> ${byId[id].guide ? `<span class="meta">Guide ${esc(byId[id].guide)}</span>` : ""}</li>`).join("")}</ul>
       <details class="working"><summary>See how we worked this out</summary><p class="meta">Each channel is scored against your answers. The shortlist takes the highest scores, breaks ties, then limits the number to fit the time you have. The guide's own shortlists use judgement and can run to 4 or 5 channels.</p><table><tr><th>Channel</th><th>Score</th><th></th></tr>${rows}</table></details></div>
       ${r.notes.map((n) => `<div class="warn">${esc(n)}</div>`).join("")}
