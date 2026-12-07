@@ -195,6 +195,23 @@
   dialog { background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:var(--r-lg); padding:var(--s6); max-width:520px; width:calc(100% - 32px); }
   dialog::backdrop { background:rgba(9,9,11,.6); }
   dialog ul { padding-left:20px; margin:0 0 var(--s4); }
+  /* Decision tools: one at a time */
+  .tool-list { list-style:none; padding:0; margin:0 0 var(--s4); display:grid; gap:var(--s2); }
+  .tool-row { display:flex; align-items:center; gap:var(--s3); width:100%; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); padding:10px 14px; color:var(--text); font:inherit; cursor:pointer; }
+  .tool-row:hover, .tool-row[aria-expanded=true] { border-color:var(--accent); }
+  .tool-row .n { font-family:var(--mono); color:var(--muted); }
+  .tool-row .t { flex:1; font-weight:600; }
+  .tool-row .tag { margin-left:0; }
+  .tool-row .tag.ok { color:var(--green); border-color:var(--green); }
+  #tool-panel { scroll-margin-top:var(--s4); }
+  [data-calc] { overflow-x:auto; } /* wide calculator tables scroll inside their box on a phone */
+  #tool-panel h2 { margin:0 0 var(--s2); }
+  #tool-panel h3 { margin:0 0 var(--s3); }
+  #tool-panel .card { background:var(--surface-2); }
+  .tool-actions { display:flex; flex-wrap:wrap; gap:var(--s3); margin-top:var(--s5); padding-top:var(--s4); border-top:1px solid var(--line); }
+  details.working { margin-top:var(--s3); }
+  details.working summary { cursor:pointer; color:var(--link); font-weight:600; }
+  details.working[open] summary { margin-bottom:var(--s2); }
   .dlg-actions { display:flex; flex-wrap:wrap; gap:var(--s3); margin-top:var(--s4); }
 
   @media (max-width:860px) {
@@ -212,6 +229,13 @@
     .q-title { font-size:1.7rem; }
     .card { padding:var(--s4); }
     td, th { padding:6px; }
+  }
+  /* Small phones: keep the header on one line. The logo stays at its 120px minimum (brand guide). */
+  @media (max-width:420px) {
+    .logo { width:120px; }
+    .product { font-size:1.1rem; padding-left:var(--s2); }
+    header.site .wrap { gap:var(--s2); }
+    .ghost { font-size:.82rem; padding:5px 8px; }
   }
   @media (prefers-reduced-motion:no-preference) {
     .progress .fill { transition:width .25s ease; }
@@ -260,9 +284,9 @@
   <p>A free UK tool from Barely Artificial. Tell it about the business you're starting and it builds a step-by-step set-up manual from 178 how-to guides.</p>
   <h3>What's new in this version</h3>
   <ul>
-    <li>A new look, in light and dark.</li>
-    <li>Your manual's contents now build beside the questions as you answer.</li>
-    <li>A new name: BarelyStarted.</li>
+    <li>Decision tools now come one at a time, with your result first and the working tucked away.</li>
+    <li>Next, Skip and Close buttons on every decision.</li>
+    <li>Earlier: a new look in light and dark, and a new name.</li>
   </ul>
   <p class="meta">General information only; not legal, tax or financial advice. Your answers stay in this browser and aren't stored or sent anywhere. No cookies.</p>
   <button class="btn" id="about-close" type="button">Close</button>
@@ -445,9 +469,14 @@
   }
   function viewGeneric(tool, r) {
     const keys = Object.keys(r).filter((k) => !SKIP[k] && !/_items$/.test(k) && k !== "matched");
+    // Empty rows are left out. Rule codes and scores are the working, so they go in the fold-out.
+    const empty = (v) => v == null || v === "" || (Array.isArray(v) && !v.length);
+    const WORKING = /^(rule|rules|rules_applied|knockouts|stops|add_ons|scores|ranked|caps_applied)$/;
+    const row = (k) => `<tr><td style="width:30%">${esc(label(k))}</td><td>${gv(r[k], 0)}</td></tr>`;
+    const shown = keys.filter((k) => !empty(r[k]) && !WORKING.test(k)), work = keys.filter((k) => !empty(r[k]) && WORKING.test(k));
     return `<div class="card"><strong>Result: ${esc(tool.title)}</strong>
-      <div class="meta" style="margin:4px 0 10px">Generic layout for this build. A tailored result screen comes in the full build.</div>
-      <table>${keys.map((k) => `<tr><td style="width:30%">${esc(label(k))}</td><td>${gv(r[k], 0)}</td></tr>`).join("")}</table></div>`;
+      ${shown.length ? `<table style="margin-top:10px">${shown.map(row).join("")}</table>` : `<p class="meta">Nothing to show yet. Check your answers.</p>`}
+      ${work.length ? `<details class="working"><summary>See how we worked this out</summary><table>${work.map(row).join("")}</table></details>` : ""}</div>`;
   }
 
   function view12(tool, r, a) {
@@ -460,7 +489,7 @@
     }).join("");
     return `<div class="card"><div class="big" style="color:${colour}">${r.viability_score} / 40</div>
       <div><strong>${esc(r.label)}</strong>${r.caps_applied.length ? `<span class="tag">capped by ${r.caps_applied.join(", ")}</span>` : ""}${answered < 10 ? `<span class="tag">${10 - answered} unanswered score 0</span>` : ""}</div>
-      <p>${esc(r.next)}</p>${bars}</div>
+      <p>${esc(r.next)}</p><details class="working"><summary>See how we worked this out</summary>${bars}</details></div>
       <div class="card"><strong>Three weakest areas</strong><ul class="items">${r.weakest_areas.map((w) => `<li>${esc(w.text)}<div class="meta">Scored ${w.score}. Fix with Guide ${w.fix_with.join(", ")}</div></li>`).join("")}</ul></div>
       ${r.warnings.map((w) => `<div class="warn">${esc(w.text)}</div>`).join("")}
       ${tool.warnings_always.map((w) => `<div class="meta" style="margin:4px 0">• ${esc(w)}</div>`).join("")}`;
@@ -473,7 +502,7 @@
     return `<div class="card"><div class="meta">Suggested structure</div><div class="big">${esc(L[r.recommended])}</div>
       ${r.runner_up ? `<p>Also worth considering: <strong>${esc(L[r.runner_up])}</strong></p>` : ""}
       ${r.tie ? `<div class="warn">Two structures tie. Choose between them yourself, or ask an accountant.</div>` : ""}
-      <table><tr><th>Structure</th><th>Score</th></tr>${rows}</table></div>
+      <details class="working"><summary>See how we worked this out</summary><table><tr><th>Structure</th><th>Score</th></tr>${rows}</table></details></div>
       ${r.warnings.concat(r.flags).map((w) => `<div class="warn">${esc(w)}</div>`).join("")}
       <div class="meta">Before you commit, check with an accountant, especially if you are deciding between sole trader and limited company.</div>`;
   }
@@ -494,10 +523,9 @@
       return `<tr><td>${inList ? "<strong>" : ""}${id}. ${esc(byId[id].name)}${inList ? "</strong>" : ""}${byId[id].paid ? '<span class="tag">paid</span>' : ""}</td><td style="color:${c};white-space:nowrap">${s}</td><td class="meta">${inList ? "shortlist" : ""}</td></tr>`;
     }).join("");
     return `<div class="card"><strong>Suggested channels (top ${r.size})</strong>
-      <ul class="items">${r.shortlist.map((id) => `<li><strong>${esc(byId[id].name)}</strong> <span class="meta">score ${r.scores[id]}${byId[id].guide ? " · Guide " + esc(byId[id].guide) : ""}</span></li>`).join("")}</ul>
-      <p class="meta">The guide's own shortlists are chosen with judgement and can run to 4 or 5 channels; this screen applies the stated rule (rank, then tie-break, then the time cap).</p></div>
+      <ul class="items">${r.shortlist.map((id) => `<li><strong>${esc(byId[id].name)}</strong> ${byId[id].guide ? `<span class="meta">Guide ${esc(byId[id].guide)}</span>` : ""}</li>`).join("")}</ul>
+      <details class="working"><summary>See how we worked this out</summary><p class="meta">Each channel is scored against your answers. The shortlist takes the highest scores, breaks ties, then limits the number to fit the time you have. The guide's own shortlists use judgement and can run to 4 or 5 channels.</p><table><tr><th>Channel</th><th>Score</th><th></th></tr>${rows}</table></details></div>
       ${r.notes.map((n) => `<div class="warn">${esc(n)}</div>`).join("")}
-      <div class="card"><strong>All 14 channels, ranked</strong><table><tr><th>Channel</th><th>Score</th><th></th></tr>${rows}</table></div>
       ${tool.warnings_always.map((w) => `<div class="meta" style="margin:4px 0">• ${esc(w)}</div>`).join("")}`;
   }
 
@@ -507,9 +535,9 @@
     const head = r.result === "revisit_product" ? "" : r.result === "both" ? `${esc(L[r.routes[0]])} and ${esc(L[r.routes[1]])}` : esc(L[r.route]);
     const rows = r.ranked.map((x) => `<tr><td>${esc(L[x])}</td><td>${r.scores[x]}</td></tr>`).join("");
     return `<div class="card"><div class="meta">${esc(resultText)}</div><div class="big">${head}</div>
-      <p>${esc(r.text)}</p><div class="meta">Decided by rule ${r.rule}</div>
+      <p>${esc(r.text)}</p>
       ${r.platform ? `<p><strong>Shop platform:</strong> ${esc(r.platform.label)}</p>` : ""}
-      <table><tr><th>Route</th><th>Score</th></tr>${rows}</table></div>
+      <details class="working"><summary>See how we worked this out</summary><div class="meta">Decided by rule ${r.rule}</div><table><tr><th>Route</th><th>Score</th></tr>${rows}</table></details></div>
       ${r.notes.map((n) => `<div class="warn">${esc(n)}</div>`).join("")}
       ${r.adds.length ? `<div class="card"><strong>Guides added to your manual</strong><p class="meta">${r.adds.map((g) => "Guide " + esc(g)).join(" · ")}</p></div>` : ""}`;
   }
@@ -526,8 +554,8 @@
     return `${stops.map((n) => `<div class="warn" style="border-left-color:var(--red);background:rgba(179,64,47,.08)"><strong>Stop (${n.id}).</strong> ${esc(n.text)}</div>`).join("")}
       <div class="card"><div class="meta">${kind === "premises" ? "Suggested premises" : "Suggested sourcing model"}</div>${head}${sub}
         <p>${esc(ruleText)}</p>
-        <div class="meta">Rules applied: ${r.rules.length ? r.rules.join(", ") : "none"}</div>
-        <table><tr><th>${kind === "premises" ? "Type" : "Model"}</th><th>Score</th><th></th></tr>${rows}</table></div>
+        <details class="working"><summary>See how we worked this out</summary><div class="meta">Rules applied: ${r.rules.length ? r.rules.join(", ") : "none"}</div>
+        <table><tr><th>${kind === "premises" ? "Type" : "Model"}</th><th>Score</th><th></th></tr>${rows}</table></details></div>
       ${rest.map((n) => `<div class="warn">${esc(n.text)}</div>`).join("")}
       ${r.warnings.map((w) => `<div class="warn">${esc(w)}</div>`).join("")}
       ${r.adds.length ? `<div class="card"><strong>Guides added to your manual</strong><p class="meta">${r.adds.map((g) => "Guide " + esc(g)).join(" · ")}</p></div>` : ""}`;

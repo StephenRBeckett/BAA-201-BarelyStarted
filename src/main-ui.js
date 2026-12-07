@@ -8,7 +8,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const st = M.newState();
   const DEV = !!window.BS_DEV;
-  const ui = { step: "A", structMode: null, g24: null, openTool: null, scenario: "", started: DEV, counts: null, sideOpen: false };
+  const ui = { step: "A", structMode: null, g24: null, openTool: null, scenario: "", started: DEV, counts: null, sideOpen: false, toolAuto: true, toolEdit: {}, toolSkip: {}, scrollTool: false };
   const secTitle = {};
   D.sections.forEach((s) => { secTitle[s.id] = s.title; });
   secTitle.T = "Decision tools for you";
@@ -209,10 +209,68 @@
     const man = M.manual(st);
     const decs = man.items.filter((x) => x.kind === "dec" && x.id !== "3.2");
     if (!decs.length) return `<div class="card">None of your guides need a decision tool. Carry on to the next screen.</div>`;
-    return `<div class="meta" style="margin-bottom:8px">These are the "help me decide" tools for the decisions you asked for help with, or where you said "not sure". Each is optional here: you can skip any and your manual will still list the guide.</div>` + decs.map((x) => {
-      const done = st.t[x.id], open = ui.openTool === x.id;
-      return `<div class="card"><div class="row" style="margin:0"><strong style="flex:1">${esc(x.id)} ${esc(x.title)}</strong>${x.flags.map((f) => `<span class="tag">${esc(f)}</span>`).join("")}${done ? `<span class="tag" style="color:var(--green)">Done</span>` : ""}<button class="act" data-open="${esc(x.id)}">${open ? "Close" : done ? "View / change" : "Run it"}</button></div>${open ? `<div style="margin-top:12px">${toolFormHtml(x.id)}</div>${done ? resultCard(x.id) : ""}${["16.2", "20.2", "23.2", "17.2", "18.2"].includes(x.id) ? `<div data-calc="${x.id}" style="margin-top:12px"></div>` : ""}` : ""}</div>`;
-    }).join("");
+    return toolsFlowHtml(decs);
+  }
+  // Which decision comes after this one: the next not yet done, further down the list first.
+  function nextTool(decs, id) {
+    const i = decs.findIndex((x) => x.id === id);
+    const todo = (x) => !st.t[x.id] && !ui.toolSkip[x.id];
+    const n = decs.slice(i + 1).find(todo) || decs.slice(0, Math.max(i, 0)).find(todo);
+    return n ? n.id : null;
+  }
+  // Plain-English name for each decision and one line on what it works out (roadmap #17).
+  // Shown in the questionnaire only; the guides keep their own titles in the manual.
+  const TOOL_PLAIN = {
+    "1.2": ["Is my idea worth pursuing?", "Scores your idea out of 40 on customers, demand, competitors and pricing, and shows the three weakest areas to fix."],
+    "2.2": ["What kind of business plan do I need?", "Works out how detailed your plan needs to be, based on who will read it and how much money is involved."],
+    "3.2": ["Which legal structure suits me?", "Compares sole trader, partnership, LLP and limited company against your answers and suggests one."],
+    "4.3": ["Do I need to register for VAT?", "Checks whether you must register and, if you don't have to, whether registering anyway would help or hurt."],
+    "5.2": ["Which licences and permits do I need?", "Lists the licences likely to apply to what you do and where you trade."],
+    "6.5": ["How should I fund it?", "Suggests the kinds of funding that fit the amount you need, what it's for and how much risk you're willing to take."],
+    "7.2": ["Which insurance do I need?", "Shows which insurance you must have by law and which is worth having for the way you work."],
+    "9.2": ["What sort of website and email should I set up?", "Suggests how to get your website built and which kind of business email to use."],
+    "10.2": ["Which marketing should I start with?", "Picks the few marketing channels that best fit your customers, your budget and your time."],
+    "11.2": ["What customer paperwork do I need?", "Lists the quotes, terms and other paperwork you need for the way you sell, split into must-have and recommended."],
+    "12.2": ["Which legal duties apply to me?", "Lists the legal duties likely to apply to your business, so you know which guides to follow."],
+    "13.2": ["What systems and records do I need?", "Lists the simple systems and records worth setting up for the way you work."],
+    "15.2": ["Own online shop, a marketplace, or both?", "Suggests where to sell online first and which kind of shop platform fits."],
+    "16.2": ["Taking someone on: what kind of help, and can you afford it?", "Works out whether you need an employee, a contractor, an apprentice or agency staff, and whether the business can afford it yet. Includes a calculator for the full yearly cost of one employee."],
+    "17.2": ["What kind of premises, and can I afford them?", "Suggests the type of premises that fits your work and checks it against your budget. Includes a calculator."],
+    "18.2": ["How should I get and hold my stock?", "Suggests how to source your products and get them to customers, and checks how much cash that ties up. Includes a calculator."],
+    "19.2": ["Is my type of work regulated?", "Finds the regulators and registrations for your sector, and what must be in place before you trade."],
+    "20.2": ["What agreement do I need with my co-owners?", "Suggests the agreement you and your co-owners need. Includes a worksheet to help you discuss how to split ownership."],
+    "21.2": ["What do I need in place to import or export?", "Shows which customs and tax rules apply to the goods you move, and what to sort out before you ship."],
+    "22.2": ["Can I run this business from home?", "Rates how realistic it is to run this from your home and lists what to check before you start."],
+    "23.2": ["Start from scratch, buy a franchise, or buy a business?", "Compares the routes against your budget, experience and appetite for risk. Includes a calculator for testing affordability and price."],
+    "24.2": ["Which purpose-led structure suits us?", "Suggests the form that fits, such as a charity, a community interest company or a co-operative."],
+  };
+  const plainTitle = (x) => (TOOL_PLAIN[x.id] || [x.title])[0];
+  const plainLine = (x) => (TOOL_PLAIN[x.id] || [])[1] || "";
+  function toolsFlowHtml(decs) {
+    if (!decs.some((x) => x.id === ui.openTool)) ui.openTool = null;
+    if (!ui.openTool && ui.toolAuto) { const f = decs.find((x) => !st.t[x.id] && !ui.toolSkip[x.id]); if (f) ui.openTool = f.id; }
+    const left = decs.filter((x) => !st.t[x.id] && !ui.toolSkip[x.id]).length;
+    const list = `<ol class="tool-list" aria-label="Your decisions">${decs.map((x, i) => {
+      const done = !!st.t[x.id], open = ui.openTool === x.id;
+      return `<li><button type="button" class="tool-row" data-open="${esc(x.id)}" aria-expanded="${open}"><span class="n">${i + 1}</span><span class="t">${esc(plainTitle(x))}</span><span class="tag${done ? " ok" : ""}">${done ? "Done" : ui.toolSkip[x.id] ? "Skipped" : "To do"}</span></button></li>`;
+    }).join("")}</ol>`;
+    let h = `<p>Your answers here choose which guides go in your manual. Each decision is optional: skip any and your manual will still include its guide.</p>${list}`;
+    const x = decs.find((d) => d.id === ui.openTool);
+    if (!x) return h + `<div class="card">${left ? `${left} of ${decs.length} still to do. Pick one above, or press Next to carry on without ${left === 1 ? "it" : "them"}.` : "That's every decision dealt with. Press Next to carry on."}</div>`;
+    const idx = decs.indexOf(x), done = !!st.t[x.id], asking = !done || ui.toolEdit[x.id];
+    const nx = nextTool(decs, x.id);
+    const calc = ["16.2", "20.2", "23.2", "17.2", "18.2"].includes(x.id) ? `<h3 style="margin-top:var(--s5)">Work out the numbers</h3><div data-calc="${x.id}"></div>` : "";
+    const nextBtn = (primary) => `<button class="act${primary ? " primary" : ""}" type="button" data-toolnext="${esc(x.id)}">${nx ? "Next decision" : "Finish decisions"}</button>`;
+    h += `<div class="card" id="tool-panel"><p class="eyebrow">// decision ${idx + 1} of ${decs.length}</p><h2 id="tool-h" tabindex="-1">${esc(plainTitle(x))}</h2>
+      ${plainLine(x) ? `<p>${esc(plainLine(x))}</p>` : ""}<p class="meta">Guide ${esc(x.id)}${x.flags.map((f) => `<span class="tag">${esc(f)}</span>`).join("")}</p>`;
+    if (asking) {
+      h += `${toolFormHtml(x.id)}${calc}
+        <div class="tool-actions">${done ? `<button class="act" type="button" data-toolback="${esc(x.id)}">Back to my result</button>` : `<button class="act" type="button" data-toolskip="${esc(x.id)}">Skip this one</button>`}<button class="act" type="button" data-toolclose="1">Close</button></div>`;
+    } else {
+      h += `<h3>Your result</h3>${TU().resultHtml(x.id, st.t[x.id].a)}${calc}
+        <div class="tool-actions">${nextBtn(true)}<button class="act" type="button" data-tooledit="${esc(x.id)}">Change my answers</button><button class="act" type="button" data-toolclose="1">Close</button></div>`;
+    }
+    return h + `</div>`;
   }
 
 
@@ -451,6 +509,7 @@
   function loadScenario(i) {
     const s = MAINDATA.scenarios[i];
     st.a = JSON.parse(JSON.stringify(s.a)); st.u = s.u.slice(); st.routes = Object.assign({}, s.routes); st.t = {};
+    ui.openTool = null; ui.toolAuto = true; ui.toolEdit = {}; ui.toolSkip = {};
     ui.toolDraft = {}; ui.structMode = st.a.structure_status === "help" ? "help" : st.a.structure_status === "undecided" ? "learn" : st.a.structure_status ? "known" : null;
     if (st.a.structure_status === "undecided") ui.b2 = "undecided";
     (s.runs || []).forEach((r) => { try { M.applyTool(st, r.id, r.a); } catch (e) {} });
@@ -471,6 +530,13 @@
   }
   function settleFocus(key) {
     let el = null;
+    if (ui.scrollTool) {
+      ui.scrollTool = false;
+      const p = container.querySelector("#tool-panel"), hd = container.querySelector("#tool-h");
+      if (p) { p.scrollIntoView({ block: "start" }); if (hd) hd.focus({ preventScroll: true }); return; }
+      const nb = container.querySelector("#next");
+      if (nb) { nb.scrollIntoView({ block: "center" }); nb.focus({ preventScroll: true }); return; }
+    }
     if (ui.focusTitle) { el = container.querySelector(".q-title, .hero h1"); ui.focusTitle = false; }
     else if (key) { try { el = container.querySelector(key); } catch (e) {} }
     if (el) el.focus({ preventScroll: true });
@@ -522,7 +588,7 @@
     if (sc) sc.onchange = (e) => { if (e.target.value !== "") { loadScenario(+e.target.value); ui.counts = null; if (curTab !== "start") T.setTab("start"); else render(); } };
     const rs = root.querySelector("#reset");
     if (rs) rs.onclick = () => window.BS_confirmReset(() => {
-      st.a = {}; st.u = []; st.routes = {}; st.t = {}; ui.step = "A"; ui.structMode = null; ui.b2 = null; ui.g24 = null; ui.hook24 = null; ui.toolDraft = {}; ui.openTool = null; ui.counts = null; ui.focusTitle = true; render(); top();
+      st.a = {}; st.u = []; st.routes = {}; st.t = {}; ui.step = "A"; ui.structMode = null; ui.b2 = null; ui.g24 = null; ui.hook24 = null; ui.toolDraft = {}; ui.openTool = null; ui.toolAuto = true; ui.toolEdit = {}; ui.toolSkip = {}; ui.counts = null; ui.focusTitle = true; render(); top();
     });
     const sm = root.querySelector("details.side-m");
     if (sm) sm.ontoggle = () => { ui.sideOpen = sm.open; };
@@ -551,7 +617,15 @@
       return;
     }
     if (sec === "T") {
-      body.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => { ui.openTool = ui.openTool === b.dataset.open ? null : b.dataset.open; render(); });
+      const act = (sel, fn) => body.querySelectorAll(sel).forEach((b) => b.onclick = () => { fn(b); ui.scrollTool = true; render(); });
+      const decs = M.manual(st).items.filter((x) => x.kind === "dec" && x.id !== "3.2");
+      const onward = (id) => { const n = nextTool(decs, id); ui.openTool = n; ui.toolAuto = false; };
+      act("[data-open]", (b) => { ui.openTool = ui.openTool === b.dataset.open ? null : b.dataset.open; ui.toolAuto = false; });
+      act("[data-toolclose]", () => { ui.openTool = null; ui.toolAuto = false; });
+      act("[data-toolskip]", (b) => { ui.toolSkip[b.dataset.toolskip] = true; onward(b.dataset.toolskip); });
+      act("[data-toolnext]", (b) => onward(b.dataset.toolnext));
+      act("[data-tooledit]", (b) => { ui.toolEdit[b.dataset.tooledit] = true; });
+      act("[data-toolback]", (b) => { ui.toolEdit[b.dataset.toolback] = false; delete ui.toolDraft[b.dataset.toolback]; });
       bindToolForms(body); if (T.mountCalcs) T.mountCalcs(body); return;
     }
     if (sec === "R") return;
@@ -568,6 +642,7 @@
     root.querySelectorAll("[data-run]").forEach((b) => b.onclick = () => {
       const id = b.dataset.run; readToolForm(root, id);
       const r = M.applyTool(st, id, ui.toolDraft[id]);
+      if (ui.step === "T") { ui.toolEdit[id] = false; delete ui.toolSkip[id]; ui.scrollTool = true; }
       if (id === "24.2" && r.structure_purpose_form !== "not_purpose_led") { /* structure already social_other */ }
       render();
     });

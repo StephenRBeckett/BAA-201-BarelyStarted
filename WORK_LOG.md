@@ -58,3 +58,22 @@ One entry per working session, newest at the end. Earlier work in Claude Chat is
   Not pushed, not deployed. Production is still v0.1.0.
 - Next: v0.3.0, the decision tools flow (#17), which Stephen asked for. Push and deploy when he
   asks. Then the Paged.js test (#4).
+
+## 2026-12-07 — Claude Code (Opus 5.5): decision tools one at a time (v0.3.0)
+
+- Request: Stephen found the decision tools section confusing and agreed to Claude's suggested
+  flow, built as v0.3.0 after committing v0.2.0 (D-022, #17).
+- Changes and why: new one-at-a-time flow in `src/main-ui.js` (toolsFlowHtml, nextTool, the
+  section T button handlers, scroll and focus after each action); working folded away in the
+  result views in `src/template.html`; styles for the decision list. Also fixed the header
+  overflowing on small phones and let wide calculator tables scroll. Logged #15, #16 and the rest
+  of #17.
+  Later the same day, at Stephen's request: plain titles and one-line descriptions for all 24
+  decisions (wording by Claude, approved by Stephen); manual instructions logged under #5, #18 and
+  #19; "who we are" and "how we can help" wording drafted and approved
+  (`docs/content/manual-about-pages-draft.md`).
+- Checks: all tests pass (174, 20, 4,000). Used in the app locally; details and gaps are in the
+  roadmap's v0.3.0 entry.
+- Git and deployment: v0.2.0 is commit `72ce88f`. v0.3.0 was committed and both were pushed on
+  2026-12-07 at Stephen's request. Nothing deployed; production is still v0.1.0.
+- Next: Stephen to review v0.3.0. Then commit, push and deploy when he asks. Step two of #17.

@@ -10,6 +10,45 @@ Status key: ✅ Built · 🔨 In progress / partial · ⏳ Not started
 
 ## Shipped
 
+### v0.3.0 — Decision tools, one at a time (2026-12-07)
+
+- **One decision at a time (issue #17, D-022):** the "Decision tools for you" section now shows a
+  numbered list of your decisions, each marked To do, Done or Skipped, with one open beneath it
+  ("decision 2 of 5"). Before, it was a stack of cards to open and close. Why: Stephen found the
+  section confusing and asked for it to be clear and simple.
+- **You land on your result:** pressing "Show my result" folds the questions away and moves the
+  screen to the top of the result. Before, the result was drawn under the questions and the page
+  stayed where it was, so you were left at the end of the tool.
+- **Buttons on every decision:** "Next decision", "Change my answers" and "Close" under a result;
+  "Skip this one" and "Close" under the questions. "Next decision" goes to the next one not yet
+  done; after the last it says "Finish decisions" and points you to Next.
+- **The working is folded away:** scores, ranking tables and rule codes now sit under "See how we
+  worked this out", so the answer comes first. In the 17 tools that still use the standard result
+  layout, empty rows are hidden and the developer note about a "generic layout" is gone.
+- **Plain names for every decision:** each decision now has a plain-question title and one line
+  saying what it works out, for example "Taking someone on: what kind of help, and can you afford
+  it?" in place of "Help me decide: type of help and affordability". Stephen found that title
+  unclear and asked for all of them to be done. The wording is Claude's and Stephen approved it on 2026-12-07
+  (`TOOL_PLAIN` in `src/main-ui.js`). Calculators now sit under a "Work out the numbers"
+  heading and can be used without answering the questions first. The guides keep their own
+  titles in the manual.
+- **A line saying why:** the section now starts by saying these answers choose which guides go in
+  your manual and that each decision is optional.
+- **Phone fixes found while checking:** the header no longer runs off the side of a small phone
+  (it overflowed by about 15px at 375px wide in v0.2.0, which the v0.2.0 check missed), and wide
+  calculator tables now scroll inside their box.
+- **Not in this version:** a plain-sentence headline for each tool's result ("Start with these
+  three…"). That is step two of #17 and needs wording agreed tool by tool.
+- **Data or setup:** None.
+- **Checked:** 174 of 174 tool examples, 20 of 20 scenarios and 4,000 random answer sets pass (the
+  engine was not changed). In the app, locally, with the "Everything not sure" example (13
+  decisions) and the café example (1): run a tool and land on the result, Next decision, Skip,
+  Close, re-open, Change my answers, Back to my result, the last decision; the marketing and
+  partners results with the working folded; light and dark; no sideways scrolling at 360px.
+  **Not checked:** every one of the 24 tools' results by eye (two were looked at); the legal-structure
+  tool in section 2, which uses the same result but not the new flow; a real phone; a screen
+  reader; print. Not deployed.
+
 ### v0.2.0 — New look and new name (2026-12-07)
 
 - **New look (issue #7, D-018, D-019):** the app now wears the Barely Artificial brand: its
@@ -107,6 +146,43 @@ order was suggested in the handover.
   PDF, or contents without page numbers.
 - ⏳ **#5 Finished manual layout** (logged 2026-12-03, from the handover; D-010). Cover, front and
   back matter, contents, index, new page per how-to, three layers. Depends on #4.
+  **Stephen's instructions for the downloaded manual (2026-12-07):** overall it must be in Barely
+  Artificial branding, clear and easy to read, perhaps with suitable borders and footnotes.
+  1. **Cover:** the visitor's business name and details, plus Barely Artificial's information and
+     contact details. Needs a new question in the questionnaire for the business name and details.
+  2. **Intro page:** what the manual is and how it helps, how the guides and step-by-step
+     instructions work, who Barely Artificial are and the services offered. Claude drafted the
+     "who we are" and "how we can help" wording from barelyartificial.com at Stephen's request:
+     `docs/content/manual-about-pages-draft.md`. Stephen answered the six questions on 2026-12-07
+     (recorded in that file) and approved the wording the same day.
+  3. **Index page:** the guides and step-by-step instructions listed by page number. Page numbers
+     depend on the #4 test.
+  4. **Legal page:** (a) privacy notice, (b) disclaimer about relying on the information and the
+     need for professional advice, (c) copyright notice. Wording overlaps with #10.
+  5. **The manual itself:** each area or topic starts on a new page, and every section follows
+     the same pattern: description, information, guides, step by step.
+  6. **"How we can help" page:** the services Barely Artificial provide. Stephen to supply.
+  7. **Notes page** at the back.
+  8. **Saving:** print or save as PDF, with clear instructions for the visitor to follow.
+  Open questions: which business details go on the cover beyond the name; Barely Artificial's
+  contact details; whether "borders" means a frame round each page or lighter rules (Claude
+  suggests rules and a footer, to keep pages easy to read and light on ink).
+- ⏳ **#18 Tick boxes that can be filled in, and a Word copy of the checklists** (logged
+  2026-12-07, raised by Stephen; approach Suggested by Claude and agreed by Stephen the same day).
+  Stephen asked whether the manual could be saved as a Word document with tick boxes that can be
+  filled in. Agreed approach: tick boxes work in the on-screen manual and are remembered on the
+  visitor's device (needs saving, #6), and the checklists alone can be saved as a Word document.
+  The whole manual is not exported to Word, because that would mean building and maintaining a
+  second layout beside the PDF. Open questions: None yet; not investigated in code.
+- ⏳ **#19 Additions to the downloaded manual** (logged 2026-12-07, Suggested by Claude; all seven
+  agreed by Stephen the same day). Build with #5.
+  (a) A "What you told us" page listing the visitor's answers, so they or an adviser can see what
+  the manual is based on. (b) A footer on every page with the business name, page number, the
+  date the manual was made and "figures as at", because the figures go out of date. (c) A
+  "Start here" page with the first few things to do and anything that must be done before
+  trading. (d) One master checklist at the back that gathers every tick list. (e) A plain-English
+  glossary. (f) A page of official contacts and links (HMRC, Companies House and so on).
+  (g) Contents entries that can be clicked in the PDF.
 - ⏳ **#6 Short first pass and saving** (logged 2026-12-03, from the handover; D-008,
   D-009). About 10 to 12 core questions, provisional starter manual, section stepper, "about N
   questions left", auto-save, Save and Load. Open question: should Claude propose the first-pass
@@ -145,22 +221,15 @@ order was suggested in the handover.
   not the pill-style answers used everywhere else. They are small to tap on a phone and look out
   of place. Scope: restyle that list to match the rest of the questionnaire and check it at phone
   width. Open questions: None.
-- ⏳ **#17 Decision tools: clearer flow and a simpler result** (logged 2026-12-07, raised by
-  Stephen; the design below is Suggested by Claude and not yet agreed). Stephen reported, in the
-  "Decision tools for you" section: pressing "Show my result" leaves you at the end of the tool,
-  not at the start of the result; there is no obvious Close or Next button; and the result is
-  confusing, though it is needed to choose the right guides. Seen in the code: the result is
-  drawn under the whole question form, the page isn't scrolled to it, and results show internal
-  working (scores, full ranking tables, notes about the rule applied) with the same weight as the
-  answer. Suggested design: (1) one tool at a time, shown as "Decision 2 of 5" with Skip;
-  (2) after "Show my result" the questions fold away and the screen moves to the top of the
-  result; (3) the result leads with the answer in one plain sentence, then "Why", then "What this
-  adds to your manual", with the scores and tables folded away under "See how we worked this
-  out"; (4) buttons under every result: "Next decision", "Change my answers", "Close"; (5) one
-  line at the top of the section saying these answers choose which guides go in the manual.
-  Open questions: do it for all tools with one shared frame first, then tailor each tool's
-  headline sentence (24 tools, different result shapes)? Overlaps with #7's note on generic
-  result screens.
+- 🔨 **#17 Decision tools: plain-sentence results** (logged 2026-12-07, raised by Stephen; design
+  Suggested by Claude and agreed by Stephen the same day). Step one shipped in v0.3.0: one decision
+  at a time, landing on the result, Next/Skip/Close buttons and the working folded away. Still to
+  do (step two): each result should lead with the answer in one plain sentence, then "Why", then
+  "What this adds to your manual". 17 of the 24 tools still show the standard table of results.
+  Scope: tool by tool, with Stephen approving the wording. Open questions: which tools first?
+  Plain titles and one-line descriptions for all 24 tools shipped in v0.3.0, with wording
+  approved by Stephen on 2026-12-07. The legal-structure tool in section 2 does not show its plain title
+  yet.
 - ⏳ **#16 The launch date isn't used** (logged 2026-12-07, Suggested by Claude). The last
   question asks when the visitor wants to launch, but nothing in the manual reads the answer
   (`launch_target` is only stored). Asking for something and ignoring it wastes the visitor's

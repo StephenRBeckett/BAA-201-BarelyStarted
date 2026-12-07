@@ -4,9 +4,9 @@ A free UK web tool for anyone starting or buying a business. It asks what they'r
 builds a personalised, step-by-step set-up manual. Made by Barely Artificial. General information
 only; not legal, tax or financial advice.
 
-**Status:** v0.2.0. A working, tested app with the Barely Artificial look, light and dark themes,
+**Status:** v0.3.0. Decision tools now come one at a time, with the result first. A working, tested app with the Barely Artificial look, light and dark themes,
 a welcome screen and the manual's contents building beside the questions. v0.1.0 (the unbranded
-prototype) is what is live on Cloudflare until v0.2.0 is deployed. Not built yet: the finished
+prototype) is what is live on Cloudflare until a newer version is deployed. Not built yet: the finished
 manual layout, the short first pass, saving and loading, lead capture and the legal pages. See
 [the roadmap](docs/ROADMAP.md).
 

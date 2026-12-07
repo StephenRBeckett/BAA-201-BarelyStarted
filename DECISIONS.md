@@ -254,3 +254,22 @@ note.
   6. The third figure on the manual screen is the number of "help me decide" tools. A count of
      "guides with dated figures" was dropped because every guide has them.
 - References: roadmap v0.2.0 entry
+
+## D-022 — Decision tools shown one at a time, in two steps
+
+- Date: 2026-12-07
+- Status: Step one built in v0.3.0; step two in the backlog (#17)
+- Decided by: Stephen, on Claude's recommendation. The details in "Consequences" are Claude's
+  implementation choices, not reviewed by the owner.
+- Decision: Show the decision tools one at a time, land on the result, give every decision Next,
+  Skip, Change and Close buttons, and fold the working away. Build this shared frame first as
+  v0.3.0; write a plain-sentence headline for each tool's result afterwards, tool by tool.
+- Why: Stephen found the section confusing: the result appeared under the questions, there was no
+  obvious way on, and the result showed scores and rule codes. The frame fixes most of that for
+  all 24 tools at once. The headlines need wording agreed for each tool, so they come second.
+- Consequences: "Skipped" is remembered only until the visitor starts again and has no effect on
+  the manual. Rows with nothing in them are hidden in the standard result layout. These result
+  keys count as working and are folded away: rule, rules, rules applied, knockouts, stops,
+  add ons, scores, ranked, caps applied.
+- References: roadmap v0.3.0 entry and #17; `src/main-ui.js` (toolsFlowHtml), `src/template.html`
+  (result views)
