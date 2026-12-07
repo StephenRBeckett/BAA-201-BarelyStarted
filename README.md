@@ -1,37 +1,56 @@
-# Business Manual
+# BAA-201: BarelyStarted
 
-A UK-only web questionnaire that asks the questions someone setting up a business needs answered, routes each answer to a step-by-step how-to guide (steps, costs, issues and implications), and assembles a chronological manual for setting up a fully working business.
+A free UK web tool for anyone starting or buying a business. It asks what they're planning and
+builds a personalised, step-by-step set-up manual. Made by Barely Artificial. General information
+only; not legal, tax or financial advice.
 
-Owner: Barely Artificial. Status: prototype built and tested; full build not started. General information only; not legal, tax or financial advice.
+**Status:** v0.1.0. A working, tested prototype is live on Cloudflare. It still has the prototype
+look and the old "Business Manual" name. Not built yet: the branded interface, the finished manual
+layout, saving and loading, lead capture and the legal pages. See [the roadmap](docs/ROADMAP.md).
 
-## Layout
+## What it does
 
-| Folder | What is in it |
+- **Questionnaire:** asks about the business, covering all four UK nations. Every question allows
+  "not sure", which adds guidance rather than leaving it out.
+- **Three routes at each decision:** "I know what I want", "Help me decide" (24 decision tools
+  that end in a recommendation), or "I want to learn first".
+- **Personalised manual:** picks the relevant guides from 178 how-tos, puts them in the order
+  they're needed (phases 0 to 7), and adds a master calendar and a list of dated figures to check.
+  It prints to PDF from the browser.
+- **Private by design:** answers stay in the visitor's browser. No sign-in and no cookies.
+
+## Names
+
+| Where | Name |
 |---|---|
-| `src/` | Questionnaire engine (`engine.js`, `engine2.js`), interface (`main.js`, `main-ui.js`, `template.html`), prototype data, build script and tests |
-| `guides/` | The 178 guide files (Guides 1 to 24), named by guide number, for example `3.5.md`. These are embedded in the prototype by `build.js` |
-| `questionnaire/` | Questionnaire data: variables and questions (01), structure decision flow (02), tools and facts registry (05) and the "help me decide" tool definitions (07-a, 07-b, 07-d) |
-| `docs/` | Project notes and test findings |
-| `brand/logos/` | Barely Artificial logos (dark and light, solid and transparent SVG; light PNG for Word) |
+| Product | BarelyStarted (developed in Claude Chat as "Business Manual") |
+| App ID | BAA-201 |
+| GitHub repo | `StephenRBeckett/BAA-201-BarelyStarted` |
+| Cloudflare Worker | `baa-201-barelystarted` |
 
-## Build and test
+## Folders
 
-Needs Node.js only; nothing to install.
+| Folder | What's in it |
+|---|---|
+| `src/` | The engine, interface, build script, tests and the data copies the build uses |
+| `guides/` | The 178 how-to guides, named by guide number, e.g. `3.5.md` |
+| `questionnaire/` | The spec and the source questionnaire and tool data |
+| `docs/` | Roadmap, hosting guide, house standards, decision and legal notes, and the Claude Chat handover pack (`docs/handover/`) |
+| `brand/` | Barely Artificial brand guide and logos |
 
+## Getting started
+
+See [the hosting guide](docs/HOSTING.md) for setup and deployment, and
+[AGENTS.md](AGENTS.md) for the working rules. In short:
+
+```powershell
+npm install
+npm run dev
 ```
-cd src
-node build.js        # writes ../dist/index.html (about 2.1 MB, a single self-contained page)
-node test.js         # 174 worked examples from the tool definitions
-node main-test.js    # 20 whole-questionnaire scenarios
-node main-fuzz.js    # 4,000 random answer sets
-```
 
-## Known gaps in this repository
+## Known gaps in this repo
 
-Not yet in this folder (still only in the Claude Project "Business Manual - How-To-Guide"): `claude/business-manual-structure.md` (the master scope document), the `claude/` stage 5, consistency-pass and fact-check notes, the `prototype/` slice findings and `engine.js`, and `Barely_Artificial_Brand_Style_Guide.pdf`. Copy them in before relying on this repository as the full record. `docs/` holds the build-decision, manual-format, legal-review and guide-conventions notes. The guides in the Project are held in numbered folders (for example `guides/19-regulated-sectors/02-regulated-sectors-help-me-decide.md`); here they are flattened to `19.2.md`. The questionnaire folder holds 00 to 07 in full.
-
-Versions of the questionnaire data here: 01 v0.3, 02 v0.5, 05 v0.6, 07-a v0.3, 07-b v0.6, 07-d v0.5 (23 November 2026; the Project copy of 07-d is still v0.4).
-
-## Brand
-
-Logos are in `brand/logos/`. The full brand style guide is `Barely_Artificial_Brand_Style_Guide.pdf` in the Claude Project; add it to `brand/` if it should live with the code.
+Still only in the Claude Project "Business Manual - How-To-Guide": the master scope document
+(`claude/business-manual-structure.md`), the stage 5, consistency-pass and fact-check notes, and
+the `prototype/` slice findings. Copy them in before treating this repo as the full record. The
+Project's copy of `07-tools-d` is v0.4; this repo has the newer v0.5.
