@@ -79,3 +79,15 @@ One entry per working session, newest at the end. Earlier work in Claude Chat is
   request: Cloudflare version `d7fc8df7`, checked live (see the roadmap's v0.3.0 entry).
 - Next: step two of #17 (plain-sentence results), or the Paged.js test (#4) before the manual
   layout (#5). Stephen to check print preview.
+
+## 2026-12-07 — Claude Code (Opus 5.5): author's note removed from the guides (v0.3.1)
+
+- Request: Stephen sent a print preview of Guide 1.3 and agreed to remove "Re-check at time of
+  publishing" from the guides.
+- Changes and why: removed the phrase from all 178 files in `guides/` by script. Logged the
+  print findings under #5 and #11 ("(not researched)" appears 301 times and is left for #11).
+- Checks: all tests pass (174, 20, 4,000); the built page no longer contains the phrase; checked
+  in the app locally.
+- Git and deployment: committed, pushed and deployed on 2026-12-07 at Stephen's request
+  (Cloudflare version `a15c8574`, checked live). Production is v0.3.1.
+- Next: step two of #17, the Paged.js test (#4), or saving (#6).

@@ -10,6 +10,25 @@ Status key: ✅ Built · 🔨 In progress / partial · ⏳ Not started
 
 ## Shipped
 
+### v0.3.1 — Author's note removed from the guides (2026-12-07)
+
+- **Tidier guides:** the line after each guide's figures date no longer ends "Re-check at time of
+  publishing". It now reads, for example, "Costs and figures as at 12 November 2026." Why: Stephen's
+  print preview showed that this note, written for the authors, was visible to visitors. The
+  dates themselves are unchanged.
+- **How:** removed by script from all 178 files in `guides/`, one occurrence in each. No other
+  text was touched.
+- **Not in this version:** "(not researched)" beside some costs, which appears 301 times. Each
+  needs a sourced figure or agreed wording; it stays in #11.
+- **Data or setup:** None.
+- **Checked:** 174 of 174 tool examples, 20 of 20 scenarios and 4,000 random answer sets pass. The
+  built page contains no "Re-check at time of publishing". In the app, locally, the café example's
+  full manual shows the shorter line and the footer shows v0.3.1. **Not checked:** print preview
+  of the changed line.
+- **Deployed:** to production on 2026-12-07 at Stephen's request (Cloudflare version `a15c8574`).
+  Checked live: the page is byte-for-byte the local build, shows v0.3.1 and no longer contains
+  the phrase.
+
 ### v0.3.0 — Decision tools, one at a time (2026-12-07)
 
 - **One decision at a time (issue #17, D-022):** the "Decision tools for you" section now shows a
@@ -170,6 +189,10 @@ order was suggested in the handover.
   6. **"How we can help" page:** the services Barely Artificial provide. Stephen to supply.
   7. **Notes page** at the back.
   8. **Saving:** print or save as PDF, with clear instructions for the visitor to follow.
+  **Print preview checked by Stephen on 2026-12-07 (one page of Guide 1.3):** white page, brand
+  colours and fonts, header and buttons hidden, tables intact. The browser adds its own date and
+  page title at the top of each page; the saving instructions should say how to switch that off
+  ("Headers and footers" in the print window), or the layout should supply its own footer (#19b).
   Open questions: which business details go on the cover beyond the name; Barely Artificial's
   contact details; whether "borders" means a frame round each page or lighter rules (Claude
   suggests rules and a footer, to keep pages easy to read and light on ink).
@@ -209,8 +232,8 @@ order was suggested in the handover.
   - Open question: how long a saved copy is kept, and whether to say so.
 - 🔨 **#7 Brand and redesign the interface: remaining checks** (logged 2026-12-03, from the
   handover and Stephen's request for a modern UI). The redesign shipped in v0.2.0. Still to do: an
-  accessibility pass with a screen reader and measured colour contrast, a check on real phones and
-  other browsers, and print preview. The tailored result screens for most decision tools still use
+  accessibility pass with a screen reader and measured colour contrast, and a check on real phones
+  and other browsers. (Print preview was checked by Stephen on 2026-12-07; see #5.) The tailored result screens for most decision tools still use
   the prototype's generic table layout.
 - ⏳ **#13 Logo is hard to read at header size** (logged 2026-12-07, Suggested by Claude; also in
   the handover). "ARTIFICIAL" and the strapline are faint when the supplied logo is shown small,
@@ -249,6 +272,11 @@ order was suggested in the handover.
 - ⏳ **#11 Content refresh** (logged 2026-12-03, from the handover). Re-check dated figures, ERA
   dates, subscription rules and business rates relief; scan the guides and on-screen wording for the
   brand guide's banned words; refresh "Figures to check".
+  **Seen in Stephen's print preview on 2026-12-07 (Guide 1.3):** notes meant for the authors are
+  showing to visitors. "Re-check at time of publishing" was removed from all 178 guides in
+  v0.3.1. Still to do: "(not researched)" beside some costs, 301 times across the guides. Decide
+  the wording visitors should see (a sourced figure, or "varies"), then change them by script, not
+  by hand.
 - ⏳ **#12 Domain and analytics** (logged 2026-12-03, from the handover). Choose and connect a
   domain; add Cloudflare Web Analytics, which is cookie-free. Waiting on Stephen for the domain.
 

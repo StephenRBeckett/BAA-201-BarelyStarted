@@ -1,6 +1,6 @@
 {
   "name": "baa-201-barelystarted",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "BarelyStarted: a free UK questionnaire that builds a personalised business set-up manual.",
   "scripts": {
