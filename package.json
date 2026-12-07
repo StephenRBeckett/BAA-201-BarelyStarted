@@ -1,6 +1,6 @@
 {
   "name": "baa-201-barelystarted",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "BarelyStarted: a free UK questionnaire that builds a personalised business set-up manual.",
   "scripts": {
@@ -10,6 +10,8 @@
     "deploy": "npm run build && npm test && wrangler deploy"
   },
   "devDependencies": {
+    "@fontsource/rajdhani": "^5.3.1",
+    "@fontsource/share-tech-mono": "^5.3.1",
     "wrangler": "^4.170.0"
   }
 }

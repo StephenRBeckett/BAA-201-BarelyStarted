@@ -10,6 +10,64 @@ Status key: ✅ Built · 🔨 In progress / partial · ⏳ Not started
 
 ## Shipped
 
+### v0.2.0 — New look and new name (2026-12-07)
+
+- **New look (issue #7, D-018, D-019):** the app now wears the Barely Artificial brand: its
+  colours, the Rajdhani and Share Tech Mono fonts, the supplied logo and the strapline. There are
+  light and dark themes. The theme follows the visitor's device and can be switched in the header;
+  the choice isn't stored. Stephen chose the "Manual" layout from four mock-ups
+  (`docs/design/`).
+- **Welcome screen:** visitors now land on a short explanation and a "Start my manual" button,
+  instead of going straight into the questions.
+- **Your manual builds beside the questions:** a "Your manual so far" panel shows the number of
+  guides in each phase and marks what each answer added or removed. Why: it shows why each question
+  matters and makes "not sure adds guides" visible. On a phone it is a fold-out above the questions.
+- **Clearer answers and progress:** answers are large tap-friendly buttons, each question has its
+  own card, and there is a progress bar with numbered section buttons.
+- **New name (issue #1):** "BarelyStarted" replaces "Business Manual" in the page title, header and
+  documents. "Your manual" still names the thing the visitor gets.
+- **Version in the app (issue #8):** the footer links to an About panel with the version and
+  what's new.
+- **Developer tabs hidden:** the 24 tool tabs, the self-test and the example-business loader are
+  now only shown when `?dev` is added to the address.
+- **No outside requests (D-020):** the fonts and logos are built into the page, so nothing is
+  loaded from Google or anyone else. This adds about 160 KB (the page is now about 2.3 MB, 760 KB
+  compressed).
+- **"Start again" warning:** pressing "Start again" now opens a warning in the page saying that
+  every answer will be lost, with "No, keep my answers" and "Yes, start again" buttons. Stephen
+  asked for a Yes/No warning on 2026-12-07 after the first version did nothing for him. Cause: it
+  used the browser's own pop-up, which the Claude preview pane doesn't show and which some browsers
+  let people switch off, so it's now part of the page. "No" has the focus when it opens, so a
+  stray Enter keeps the answers.
+- **"How you want to be guided" now passes down (section 9):** changing the answer at the top
+  now changes every decision in the list below, except any the visitor set themselves. Stephen
+  reported on 2026-12-07 that it didn't pass down. Cause (`src/main-ui.js`, section I change
+  handler): any click in the section saved every row's current setting as if the visitor had
+  chosen it, so the rows stopped following the answer above. This fault came from the prototype,
+  so it is also in the live v0.1.0. Checked in the preview: top answer changed three times with
+  one row set by hand; the other 12 rows followed and the hand-set row stayed.
+- **Launch date can be typed (section 11):** Stephen reported on 2026-12-07 that the year
+  couldn't be entered. Cause (`src/main-ui.js`, the general change handler): a date box reports a
+  change as soon as the first digit of the year is typed, and the app re-drew the screen on every
+  change, which rebuilt the box mid-typing. A date is now saved without a re-draw. Checked in the
+  preview after the fix by typing 15/03/2027: it was accepted, saved, and still there after going
+  back and forward. The fault was not reproduced before the fix, so the cause is from reading the
+  code. Not checked: the calendar picker by mouse, a phone's date picker.
+- **Small fixes found on the way:** Keyboard focus is kept when an answer re-draws the screen, and moves to the heading when the
+  section changes. "Change my answers" on the manual screen now goes back to the first section (it
+  did nothing before). The duplicate "Checkpoint" label is gone. The printed manual is always on
+  white.
+- **Data or setup:** run `npm install` once to get the two font packages. No stored data.
+- **Checked:** 174 of 174 tool examples, 20 of 20 scenarios and 4,000 random answer sets pass (the
+  engine was not changed). In the app, locally: welcome, every section through to the manual, the
+  legal-structure "undecided" route, a decision tool run, the café example (86 guides, as before),
+  the full manual with calendar and figures list, the developer tabs and in-page self-test
+  (174 of 174), Start again, the About panel, both themes, and no sideways scrolling at phone
+  width. **Not checked:** print preview and saving to PDF; a real phone; a screen reader; colour
+  contrast measured element by element; browsers other than the built-in preview; every branch of
+  the legal-structure and Guide 24 flows by hand (the automated tests cover their logic, not their
+  screens). Not deployed.
+
 ### v0.1.0 — Prototype live on Cloudflare (2026-12-03)
 
 - **Online for the first time:** the prototype built in Claude Chat is now published at
@@ -31,21 +89,6 @@ Status key: ✅ Built · 🔨 In progress / partial · ⏳ Not started
 
 ### V1
 
-- ⏳ **#1 Rename the app to BarelyStarted** (logged 2026-11-30, raised by Stephen).
-  The app was developed as "Business Manual"; its product name is now **BarelyStarted** (app ID
-  BAA-201). The old name still appears in three places:
-  - `src/template.html` line 6: the browser tab title ("Business Manual: prototype slice …")
-  - `src/template.html` line 46: the page heading ("Business Manual: prototype")
-  - `README.md`: the title and description
-
-  Scope: change the app's name wherever it is shown to users or names the product in the docs.
-  The project folder is already called `BarelyStarted`.
-  Open questions:
-  - Should "Your business manual" stay as the name of the *thing the user gets* (`src/main-ui.js`
-    line 377)? Suggested by Claude: yes. It describes the output, not the app, e.g. "BarelyStarted
-    builds your business manual".
-  - Is it always written as one word, "BarelyStarted", including in headings and the logo area?
-
 The items below come from the Claude Chat handover work list (`docs/handover/08-open-items-and-next-steps.md`),
 in its suggested order. The features themselves were agreed by Stephen (see `DECISIONS.md`); the
 order was suggested in the handover.
@@ -64,17 +107,65 @@ order was suggested in the handover.
   PDF, or contents without page numbers.
 - ⏳ **#5 Finished manual layout** (logged 2026-12-03, from the handover; D-010). Cover, front and
   back matter, contents, index, new page per how-to, three layers. Depends on #4.
-- ⏳ **#6 Short first pass, progress and saving** (logged 2026-12-03, from the handover; D-008,
+- ⏳ **#6 Short first pass and saving** (logged 2026-12-03, from the handover; D-008,
   D-009). About 10 to 12 core questions, provisional starter manual, section stepper, "about N
   questions left", auto-save, Save and Load. Open question: should Claude propose the first-pass
-  questions from the existing sections for Stephen to confirm?
-- ⏳ **#7 Brand and redesign the interface** (logged 2026-12-03, from the handover and Stephen's
-  request for a modern UI). Light and dark themes, brand fonts and logo, plain-English microcopy,
-  accessibility pass (keyboard, contrast, screen reader). Open question: does BarelyStarted use
-  Barely Artificial's look, or its own?
-- ⏳ **#8 Show the version in the app** (logged 2026-12-03, Suggested by Claude). The house
-  standards require the version and a short "what's new" in the app (About, or the closest
-  equivalent). Best done with #7.
+  questions from the existing sections for Stephen to confirm? (A section progress bar shipped in
+  v0.2.0; "about N questions left" and one question per screen belong here.)
+  **Saving detail agreed with Stephen on 2026-12-07** (as of v0.2.0 nothing is saved, so a refresh
+  or closed tab loses every answer, and the app doesn't warn of that):
+  - Auto-save on the visitor's own device as they answer. No Save button on each section: Stephen
+    asked about one, and Claude advised against it because it makes people doubt the auto-save.
+  - A permanent "Saved on this device" note near the progress bar that confirms after each answer.
+  - A line on the welcome screen saying answers save on this device and they can come back.
+  - A "Welcome back: carry on or start again?" prompt on return.
+  - "Save my plan" and "Load my plan" (a downloaded file) as the one deliberate save, for another
+    device or a business partner.
+  - Change "Nothing you enter is stored or sent" (welcome, footer, About, tool screens) to wording
+    such as "saved only on this device and never sent to us". Still no cookies.
+  - "Start again" must also clear the saved copy.
+  - Open question: how long a saved copy is kept, and whether to say so.
+- 🔨 **#7 Brand and redesign the interface: remaining checks** (logged 2026-12-03, from the
+  handover and Stephen's request for a modern UI). The redesign shipped in v0.2.0. Still to do: an
+  accessibility pass with a screen reader and measured colour contrast, a check on real phones and
+  other browsers, and print preview. The tailored result screens for most decision tools still use
+  the prototype's generic table layout.
+- ⏳ **#13 Logo is hard to read at header size** (logged 2026-12-07, Suggested by Claude; also in
+  the handover). "ARTIFICIAL" and the strapline are faint when the supplied logo is shown small,
+  and there is no mid-tone variant. The brand guide forbids altering the logo, so this needs new
+  files from the designer.
+- ⏳ **#14 Mid Blue links on white miss the contrast standard** (logged 2026-12-07, Suggested by
+  Claude). The brand guide says to use Mid Blue (#0284C7) for links on white, but for small text
+  it measures about 4.1:1 against the 4.5:1 that WCAG AA asks for. The app uses Deep Navy for
+  links and buttons in the light theme and keeps Mid Blue for accents. Open question: is that
+  acceptable, or should the brand guide be updated?
+- ⏳ **#15 Section 9's decision list still has the old plain buttons** (logged 2026-12-07,
+  Suggested by Claude; Stephen agreed to log it). In "How you want to be guided", the list of
+  decisions uses small plain round buttons ("I know", "Help me decide", "Teach me") in a table,
+  not the pill-style answers used everywhere else. They are small to tap on a phone and look out
+  of place. Scope: restyle that list to match the rest of the questionnaire and check it at phone
+  width. Open questions: None.
+- ⏳ **#17 Decision tools: clearer flow and a simpler result** (logged 2026-12-07, raised by
+  Stephen; the design below is Suggested by Claude and not yet agreed). Stephen reported, in the
+  "Decision tools for you" section: pressing "Show my result" leaves you at the end of the tool,
+  not at the start of the result; there is no obvious Close or Next button; and the result is
+  confusing, though it is needed to choose the right guides. Seen in the code: the result is
+  drawn under the whole question form, the page isn't scrolled to it, and results show internal
+  working (scores, full ranking tables, notes about the rule applied) with the same weight as the
+  answer. Suggested design: (1) one tool at a time, shown as "Decision 2 of 5" with Skip;
+  (2) after "Show my result" the questions fold away and the screen moves to the top of the
+  result; (3) the result leads with the answer in one plain sentence, then "Why", then "What this
+  adds to your manual", with the scores and tables folded away under "See how we worked this
+  out"; (4) buttons under every result: "Next decision", "Change my answers", "Close"; (5) one
+  line at the top of the section saying these answers choose which guides go in the manual.
+  Open questions: do it for all tools with one shared frame first, then tailor each tool's
+  headline sentence (24 tools, different result shapes)? Overlaps with #7's note on generic
+  result screens.
+- ⏳ **#16 The launch date isn't used** (logged 2026-12-07, Suggested by Claude). The last
+  question asks when the visitor wants to launch, but nothing in the manual reads the answer
+  (`launch_target` is only stored). Asking for something and ignoring it wastes the visitor's
+  time. Open question: what should it do (for example, dates on the calendar or a countdown plan),
+  or should the question go? Check the spec and handover first.
 - ⏳ **#9 Lead capture and About page** (logged 2026-12-03, from the handover; D-002, D-013).
   Waiting on Stephen for "who we are" and services wording, the booking tool, and where leads go.
 - ⏳ **#10 Legal pages and solicitor review** (logged 2026-12-03, from the handover; D-011, D-012).

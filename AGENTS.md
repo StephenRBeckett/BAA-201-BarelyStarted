@@ -22,8 +22,10 @@ read `docs/HOUSE_STANDARDS.md` in full before doing anything else.
 - Build: `npm run build` (writes `dist/index.html`)
 - Tests: `npm test` (174 tool worked examples, 20 whole-questionnaire scenarios, 4,000 random
   answer sets). Run after any change to the engine, data or guides. All must pass.
-- Check in the app: `npm run dev`, then answer a few questions, load an example business (the café
-  example builds 86 guide pages), open "Your manual", and check printing to PDF.
+- Check in the app: `npm run dev`, then start from the welcome screen, answer a few questions and
+  watch "Your manual so far" change, go through to the manual and build the full manual. Add `?dev`
+  to the address to load an example business (the café example builds 86 guide pages) and run the
+  self-test. Check both themes, phone width and printing to PDF.
 
 ## Environments and permissions
 
@@ -59,8 +61,13 @@ Carried over from the Claude Chat `CLAUDE.md` (kept unchanged in
   scripts or targeted edits, then re-run all tests. Check the JSON still parses.
 - **Brand:** the Barely Artificial brand guide is `brand/Barely_Artificial_Brand_Style_Guide.pdf`
   (summary in `docs/handover/09-brand-voice-legal.md`). Never redraw the logo; use the files in
-  `brand/logos/`. Whether BarelyStarted uses Barely Artificial's look or its own is still to be
-  decided.
+  `brand/logos/`. BarelyStarted uses Barely Artificial's look (D-018) in the "Manual" layout (D-019).
+  Colours, fonts, spacing and corner sizes are theme values at the top of the styles in
+  `src/template.html`; change them there, not in each screen. In the light theme, links and
+  buttons use Deep Navy because Mid Blue is too faint for small text.
+- **No outside requests.** Fonts and logos are embedded by `src/build.js` (D-020). Don't add links
+  to fonts, scripts or images on other sites.
+- **The theme choice isn't stored**, to keep the no-cookies, nothing-stored promise.
 - **No affiliate links to financial products.** No cookies; cookie-free analytics only.
 - **Don't invent facts, fees, thresholds or dates.** Anything dated goes on the "Figures to check"
   list and needs a source (gov.uk, HMRC, Companies House, etc.).

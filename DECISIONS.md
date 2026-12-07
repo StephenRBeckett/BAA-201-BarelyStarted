@@ -151,7 +151,7 @@ note.
 ## D-014 — Product name BarelyStarted, app ID BAA-201
 
 - Date: 2026-11-30
-- Status: Accepted; renaming the app's screens is roadmap issue #1
+- Status: Built in v0.2.0
 - Decided by: Stephen
 - Decision: The app is called BarelyStarted (one word), app ID BAA-201. It was developed as
   "Business Manual".
@@ -194,3 +194,63 @@ note.
 - Why: It holds the guides, the decision logic and the legal review notes. The live site is public
   either way.
 - References: https://github.com/StephenRBeckett/BAA-201-BarelyStarted
+
+## D-018 — BarelyStarted uses Barely Artificial's look
+
+- Date: 2026-12-07
+- Status: Built in v0.2.0
+- Decided by: Stephen
+- Decision: BarelyStarted uses the Barely Artificial brand: its palette, the Rajdhani and Share
+  Tech Mono fonts, the supplied logo and the strapline. It does not get a separate identity.
+- Why: The tool exists to bring people to Barely Artificial, the brand guide is ready, and the
+  name already ties the two together. The alternative was a separate, friendlier identity with
+  "by Barely Artificial" as a credit; it would mean inventing colours, fonts and a logo.
+- Consequences: Follow the brand guide's rules: never Sky Cyan text on white (use Mid Blue), never
+  redraw or recolour the logo, near-black backgrounds for digital only, banned words, at most one
+  exclamation mark. The printed manual uses white backgrounds.
+- References: `brand/Barely_Artificial_Brand_Style_Guide.pdf`, roadmap issue #7
+
+## D-019 — Interface style: "Manual"
+
+- Date: 2026-12-07
+- Status: Built in v0.2.0
+- Decided by: Stephen, from four mock-ups (A Dashboard, B Focus, C Manual, D Terminal)
+- Decision: Use style C, "Manual": the question on the left and the manual's contents growing
+  beside it as the visitor answers, with a welcome screen styled around a manual cover.
+- Why: The manual is what people come for; watching it build shows why each question matters and
+  makes the "not sure adds guides" rule visible. It also matches the finished manual layout
+  (issue #5). Claude recommended it; on a phone the contents move below or behind the question.
+- Consequences: Needs a live count of guides per phase while answering.
+- References: `docs/design/redesign-options.html`, `docs/design/redesign-preview.html`, issue #7
+
+## D-020 — Fonts and logos are built into the page
+
+- Date: 2026-12-07
+- Status: Built in v0.2.0
+- Decided by: Stephen, on Claude's recommendation
+- Decision: Embed the brand fonts and logos in the page at build time, from the
+  `@fontsource/rajdhani` and `@fontsource/share-tech-mono` packages (SIL Open Font License 1.1).
+  The page loads nothing from other sites.
+- Why: Loading fonts from Google would tell Google about every visitor, which sits badly with the
+  no-cookies, privacy-first position (D-012) and would need a line in the privacy notice. The
+  alternative was a link to Google Fonts: simpler, and about 160 KB lighter.
+- Consequences: The page is about 160 KB larger. `npm install` is needed before building.
+- References: `src/build.js`, `docs/HOSTING.md`
+
+## D-021 — v0.2.0 scope, and choices Claude made while building it
+
+- Date: 2026-12-07
+- Status: Built in v0.2.0
+- Decided by: Stephen agreed the scope and items 1 to 3. Items 4 to 6 are Claude's implementation
+  choices, not reviewed by the owner.
+- Decision:
+  1. v0.2.0 is the redesign, the rename and the version display only. One question per screen, the
+     short first pass, saving, lead capture, the print layout and the legal pages stay in the
+     backlog.
+  2. The developer tabs are hidden unless `?dev` is in the address.
+  3. The theme follows the device, with a switch in the header.
+  4. The theme choice is not stored, so the app still stores nothing in the browser.
+  5. In the light theme, links and buttons use Deep Navy, not Mid Blue (see roadmap issue #14).
+  6. The third figure on the manual screen is the number of "help me decide" tools. A count of
+     "guides with dated figures" was dropped because every guide has them.
+- References: roadmap v0.2.0 entry

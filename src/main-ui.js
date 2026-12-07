@@ -7,7 +7,8 @@
   M.init(D, C, DATA.tools, DATA.facts);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const st = M.newState();
-  const ui = { step: "A", structMode: null, g24: null, openTool: null, scenario: "" };
+  const DEV = !!window.BS_DEV;
+  const ui = { step: "A", structMode: null, g24: null, openTool: null, scenario: "", started: DEV, counts: null, sideOpen: false };
   const secTitle = {};
   D.sections.forEach((s) => { secTitle[s.id] = s.title; });
   secTitle.T = "Decision tools for you";
@@ -30,16 +31,18 @@
     let body = "";
     if (q.type === "multi") {
       body = q.opts.map((o) => `<label class="opt"><input type="checkbox" name="${name}" value="${esc(o[0])}" ${(v || []).includes(o[0]) ? "checked" : ""}> <span>${esc(o[1])}</span></label>`).join("");
-      if (ns(q)) body += `<label class="opt"><input type="checkbox" name="${name}" value="__ns" ${uns ? "checked" : ""}> <span><em>Not sure</em></span></label>`;
+      if (ns(q)) body += `<label class="opt unsure"><input type="checkbox" name="${name}" value="__ns" ${uns ? "checked" : ""}> <span><em>Not sure</em></span></label>`;
+      body = `<div class="opts">${body}</div>`;
     } else if (q.type === "date") {
       body = `<input type="date" name="${name}" value="${v ? esc(v) : ""}" style="font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)">`;
     } else {
       const opts = q.type === "bool" ? [["true", "Yes"], ["false", "No"]] : q.opts;
       const cur = q.type === "bool" ? (v === true ? "true" : v === false ? "false" : "") : (v == null ? "" : v);
       body = opts.map((o) => `<label class="opt"><input type="radio" name="${name}" value="${esc(o[0])}" ${!uns && cur === o[0] ? "checked" : ""}> <span>${esc(o[1])}</span></label>`).join("");
-      if (ns(q)) body += `<label class="opt"><input type="radio" name="${name}" value="__ns" ${uns ? "checked" : ""}> <span><em>Not sure</em></span></label>`;
+      if (ns(q)) body += `<label class="opt unsure"><input type="radio" name="${name}" value="__ns" ${uns ? "checked" : ""}> <span><em>Not sure</em></span></label>`;
+      body = `<div class="opts">${body}</div>`;
     }
-    return `<fieldset data-q="${q.id}"><legend>${esc(q.text)}</legend>${q.help ? `<div class="meta" style="margin:-2px 0 6px">${helpText(q)}</div>` : ""}${body}</fieldset>`;
+    return `<fieldset data-q="${q.id}"><legend>${esc(q.text)}</legend>${q.help ? `<div class="meta">${helpText(q)}</div>` : ""}${body}</fieldset>`;
   }
   function readQuestions(root, sec) {
     let changed = false;
@@ -74,7 +77,7 @@
   // ---------- structure flow (section B) ----------
   const STRUCT_OPTS = [["sole_trader", "Sole trader"], ["partnership", "Partnership"], ["llp", "Limited liability partnership (LLP)"], ["company", "Limited company"], ["social_other", "A purpose-led body (charity, community interest company, co-operative, community benefit society or not-for-profit company)"]];
   const FORM_OPTS = [["cio", "Charitable incorporated organisation (CIO)"], ["scio", "Scottish CIO (SCIO)"], ["charitable_company", "Charitable company limited by guarantee"], ["charitable_trust", "Charitable trust"], ["unincorporated_charity", "Unincorporated charity"], ["cic_guarantee", "CIC limited by guarantee"], ["cic_shares", "CIC limited by shares"], ["clg_not_for_profit", "Not-for-profit company limited by guarantee"], ["co_operative_society", "Co-operative society"], ["community_benefit_society", "Community benefit society"], ["unsure", "I can't decide on a form yet"]];
-  const radio = (name, opts, cur) => opts.map((o) => `<label class="opt"><input type="radio" name="${name}" value="${esc(o[0])}" ${cur === o[0] ? "checked" : ""}> <span>${esc(o[1])}</span></label>`).join("");
+  const radio = (name, opts, cur) => `<div class="opts" style="margin-top:10px">` + opts.map((o) => `<label class="opt"><input type="radio" name="${name}" value="${esc(o[0])}" ${cur === o[0] ? "checked" : ""}> <span>${esc(o[1])}</span></label>`).join("") + `</div>`;
 
   function toolFormHtml(id) {
     const T = TU(), tool = T.tools[id];
@@ -379,22 +382,69 @@
 
   // ---------- result: manual contents ----------
   const KIND = { ov: "Overview", dec: "Decision tool", how: "How-to", hub: "Section", checkpoint: "Checkpoint" };
+  const two = (n) => (n < 10 ? "0" : "") + n;
   function manualHtml() {
-    const m = M.manual(st), S = m.S;
-    let h = `<div class="card"><div class="big">${m.ids.length}</div><div><strong>guide pages in your manual</strong>${m.provisional ? `<span class="tag" style="color:var(--amber)">Provisional</span>` : ""}</div>
-      <p class="meta" style="margin:6px 0 0">${m.provisional ? "Some of your answers are \"not sure\" or your structure is undecided, so this list includes more than you may need. Pages added for that reason are marked \"Check whether this applies\". Change an answer and the list updates." : "Built from your answers. Change any answer and the list updates."}</p></div>`;
+    const m = M.manual(st);
+    const buttons = `<button class="act" data-goto="start">Change my answers</button><button class="act primary" data-full="1">Build my full manual</button>`;
+    let h = `<div class="m-head"><div style="flex:1 1 420px"><p class="eyebrow">// your business manual</p><h1 class="q-title" tabindex="-1">Your set-up manual</h1>
+      <p>${m.provisional ? "Some of your answers are \"not sure\" or your structure is undecided, so this list includes more than you may need. Pages added for that reason are marked \"Check whether this applies\". Change an answer and the list updates." : "Built from your answers. Change any answer and the list updates."}</p></div>
+      <div class="row" style="margin:0">${buttons}</div></div>
+      <div class="stats"><div class="card"><div class="big">${m.ids.length}</div><div class="l">guide pages in your manual${m.provisional ? `<span class="tag" style="color:var(--amber);border-color:var(--amber)">Provisional</span>` : ""}</div></div>
+      <div class="card"><div class="big">${m.phases.length}</div><div class="l">phases, in the order you'll need them</div></div>
+      <div class="card"><div class="big">${m.files.filter((x) => x.kind === "dec").length}</div><div class="l">"help me decide" tools included</div></div></div>`;
     m.banners.forEach((b) => { h += `<div class="warn">${esc(b)}</div>`; });
     if (m.blockers.length) h += `<div class="card"><strong>Do not trade until</strong><ul class="items">${m.blockers.map((b) => `<li>${esc(b.text)}<div class="meta">From tool ${esc(b.from)}</div></li>`).join("")}</ul></div>`;
     m.phases.forEach((p) => {
-      h += `<div class="card"><strong>Phase ${p.phase}: ${esc(p.name)}</strong><ul class="items">`;
+      const n = p.items.filter((x) => x.kind !== "hub" && x.kind !== "checkpoint").length;
+      h += `<div class="card"><div class="phase-h"><span class="num">${two(p.phase)}</span><h2>${esc(p.name)}</h2><span class="meta">${n} ${n === 1 ? "guide" : "guides"}</span></div><ul class="items">`;
       p.items.forEach((x) => {
         const isHub = x.kind === "hub";
-        h += `<li style="${isHub ? "font-weight:600;" : "padding-left:14px;"}">${isHub ? "" : `<span class="meta">${esc(x.id)}</span> `}${esc(x.title)}<span class="tag">${esc(KIND[x.kind] || x.kind)}</span>${x.flags.map((f) => `<span class="tag" style="${f === "Do this first" || f === "Structure needed" ? "color:var(--amber);border-color:var(--amber)" : ""}">${esc(f)}</span>`).join("")}${x.reason === "tool result" ? `<span class="tag">added by a tool result</span>` : ""}${x.variants ? `<div class="meta">Shows each option still open: ${x.variants.map((v) => esc(v.replace("_", " "))).join(", ")}</div>` : ""}</li>`;
+        h += `<li style="${isHub ? "font-weight:700;color:var(--heading);" : "padding-left:14px;"}">${isHub ? "" : `<span class="meta">${esc(x.id)}</span> `}${esc(x.title)}<span class="tag">${esc(KIND[x.kind] || x.kind)}</span>${x.flags.filter((f) => f !== KIND[x.kind]).map((f) => `<span class="tag" style="${f === "Do this first" || f === "Structure needed" ? "color:var(--amber);border-color:var(--amber)" : ""}">${esc(f)}</span>`).join("")}${x.reason === "tool result" ? `<span class="tag">added by a tool result</span>` : ""}${x.variants ? `<div class="meta">Shows each option still open: ${x.variants.map((v) => esc(v.replace("_", " "))).join(", ")}</div>` : ""}</li>`;
       });
       h += `</ul></div>`;
     });
-    h += `<div class="row"><button class="act primary" data-full="1">Build my full manual</button><button class="act" data-goto="start">Change my answers</button></div>`;
+    h += `<div class="row">${buttons}</div>`;
     return h;
+  }
+
+  // ---------- welcome ----------
+  function welcomeHtml() {
+    return `<section class="hero"><div>
+        <p class="eyebrow">// free. UK only. no sign-up.</p>
+        <h1 tabindex="-1">The manual your business didn't come with.</h1>
+        <p class="lede">Tell us what you're starting. We'll write the set-up manual for it: every step, cost and deadline, in order.</p>
+        <button class="btn lg" id="start" type="button">Start my manual</button>
+        <ul class="facts"><li>${D.sections.length} short sections</li><li>${Object.keys(GUIDES).length} how-to guides behind it</li><li>Nothing you enter is stored or sent</li><li>"Not sure" is always an answer</li></ul>
+      </div>
+      <div class="cover" aria-hidden="true"><span class="k">// set-up manual</span><span class="t">Your business, step by step</span><i></i><span class="who">Built from your answers<br>${C.phases.length} phases, from deciding to running</span></div>
+    </section>
+    <section class="steps3" aria-label="How it works">
+      <div class="card"><div class="n">01</div><h2>Tell us the plan</h2><p>What you're starting, where in the UK, and who's involved. Say "not sure" whenever you need to.</p></div>
+      <div class="card"><div class="n">02</div><h2>Decide as you go</h2><p>Sole trader or limited company? VAT or not? Pick it, get help deciding, or read up first.</p></div>
+      <div class="card"><div class="n">03</div><h2>Get your manual</h2><p>The guides that apply to you, from first idea to first year. Print it or save it as a PDF.</p></div>
+    </section>`;
+  }
+
+  // ---------- "your manual so far" ----------
+  function manualCounts() {
+    const m = M.manual(st), by = {};
+    m.files.forEach((x) => { by[x.phase] = (by[x.phase] || 0) + 1; });
+    return { by, total: m.ids.length, provisional: m.provisional };
+  }
+  function sideHtml() {
+    const c = manualCounts(), prev = ui.counts;
+    ui.counts = c;
+    const chg = (d) => (d ? `<span class="chg">${d > 0 ? "+" : "−"}${Math.abs(d)}</span>` : "");
+    const rows = C.phases.map((name, p) => {
+      const n = c.by[p] || 0, d = prev ? n - (prev.by[p] || 0) : 0;
+      return `<li class="${n ? "" : "empty"}"><span class="no">${p}</span><span>${esc(name)}${chg(d)}</span><span class="pg">${n || "–"}</span></li>`;
+    }).join("");
+    const dTotal = prev ? c.total - prev.total : 0;
+    const note = c.provisional ? "Includes extra guides for anything you've marked \"not sure\", so nothing gets missed." : "Updates as you answer.";
+    return {
+      aside: `<aside class="side" aria-label="Your manual so far"><h2>Your manual so far</h2><div class="n">${c.total}</div><p class="cap">how-to guides${chg(dTotal)}</p><ol class="toc">${rows}</ol><p class="note">${note}</p></aside>`,
+      mobile: `<details class="side-m" ${ui.sideOpen ? "open" : ""}><summary>Your manual so far: ${c.total} guides${chg(dTotal)}</summary><ol class="toc">${rows}</ol><p class="note meta">${note}</p></details>`
+    };
   }
 
   // ---------- scenarios ----------
@@ -404,58 +454,98 @@
     ui.toolDraft = {}; ui.structMode = st.a.structure_status === "help" ? "help" : st.a.structure_status === "undecided" ? "learn" : st.a.structure_status ? "known" : null;
     if (st.a.structure_status === "undecided") ui.b2 = "undecided";
     (s.runs || []).forEach((r) => { try { M.applyTool(st, r.id, r.a); } catch (e) {} });
-    ui.step = "R";
+    ui.step = "R"; ui.started = true;
   }
 
   // ---------- main render ----------
   let container = null, curTab = "start";
+  const q = (v) => String(v).replace(/["\\]/g, "\\$&");
+  // Re-rendering replaces the screen, so remember which control had the keyboard focus and give it back.
+  function focusKey() {
+    const a = document.activeElement;
+    if (!a || !container || !container.contains(a)) return null;
+    if (a.name) return `[name="${q(a.name)}"]` + (a.type === "radio" || a.type === "checkbox" ? `[value="${q(a.value)}"]` : "");
+    if (a.id) return "#" + a.id;
+    for (const k of ["step", "open", "run", "b3", "full", "goto"]) if (a.dataset && a.dataset[k] != null) return `[data-${k}="${q(a.dataset[k])}"]`;
+    return null;
+  }
+  function settleFocus(key) {
+    let el = null;
+    if (ui.focusTitle) { el = container.querySelector(".q-title, .hero h1"); ui.focusTitle = false; }
+    else if (key) { try { el = container.querySelector(key); } catch (e) {} }
+    if (el) el.focus({ preventScroll: true });
+  }
   function render(tab, el) {
     if (tab) curTab = tab;
     if (el) container = el;
     if (!container) return;
-    if (ui.full) { container.innerHTML = fullManualHtml(); bind(); return; }
-    if (curTab === "manual") { container.innerHTML = manualHtml(); bind(); return; }
+    const key = focusKey();
+    const done = () => { bind(); settleFocus(key); };
+    if (ui.full) { container.innerHTML = fullManualHtml(); done(); return; }
+    if (curTab === "manual") { container.innerHTML = manualHtml(); done(); return; }
+    if (!ui.started) { container.innerHTML = welcomeHtml(); done(); return; }
     const steps = stepList();
     if (!steps.includes(ui.step)) ui.step = steps[0];
-    const idx = steps.indexOf(ui.step);
+    const idx = steps.indexOf(ui.step), total = steps.length - 1;
+    const scenOpts = MAINDATA.scenarios.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join("");
+    const devRow = DEV ? `<div class="row" style="margin-top:12px"><select id="scen" aria-label="Load an example business"><option value="">Load an example business…</option>${scenOpts}</select></div>` : "";
+    const dots = `<ol class="dots" aria-label="Sections">${steps.map((s, i) => `<li><button type="button" data-step="${s}" class="${i < idx ? "done" : ""}" ${s === ui.step ? 'aria-current="step"' : ""} aria-label="${i + 1}: ${esc(secTitle[s])}" title="${esc(secTitle[s])}">${i + 1}</button></li>`).join("")}</ol>`;
+    if (ui.step === "R") {
+      container.innerHTML = `${devRow}<div style="padding-top:20px">${dots}</div><div id="stepbody" data-step-body="R">${manualHtml()}</div>`;
+      done(); return;
+    }
     let body = "";
     if (ui.step === "B") body = structPanel();
-    else if (ui.step === "I") body = guidanceHtml();
+    else if (ui.step === "I") body = `<div class="card">${guidanceHtml()}</div>`;
     else if (ui.step === "T") body = toolsHtml();
-    else if (ui.step === "R") body = manualHtml();
-    else body = `<div class="card">${M.visibleQuestions(st, ui.step).map(qHtml).join("")}</div>`;
-    const prog = steps.map((s, i) => `<span class="tag" style="${s === ui.step ? "background:var(--accent);color:var(--accent-ink);border-color:var(--accent)" : ""};cursor:pointer;margin:0 4px 4px 0" data-step="${s}">${i + 1}</span>`).join("");
-    const scenOpts = MAINDATA.scenarios.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join("");
-    container.innerHTML = `<div class="row"><select id="scen" aria-label="Load an example business"><option value="">Load an example business…</option>${scenOpts}</select><button class="act" id="reset">Start again</button></div>
-      <div style="margin-bottom:8px">${prog}</div>
-      ${ui.step !== "R" ? `<h2 style="font-size:1.1rem;margin:4px 0 10px">${esc(secTitle[ui.step])}</h2>` : ""}
-      <div id="stepbody" data-step-body="${ui.step}">${body}</div>
-      ${ui.step !== "R" ? `<div class="row"><button class="act" id="back" ${idx === 0 ? "disabled" : ""}>Back</button><button class="act primary" id="next">${steps[idx + 1] === "R" ? "Show my manual" : "Next"}</button></div>` : `<div class="row"><button class="act" id="back">Back</button></div>`}`;
-    bind();
+    else body = M.visibleQuestions(st, ui.step).map((x) => `<div class="card">${qHtml(x)}</div>`).join("");
+    const side = sideHtml();
+    container.innerHTML = `${devRow}<div class="q-layout"><section>
+        <div class="progress"><span>Section ${idx + 1} of ${total}</span><div class="track" role="progressbar" aria-label="Progress through the sections" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${idx + 1}"><div class="fill" style="width:${Math.round(((idx + 1) / total) * 100)}%"></div></div></div>
+        ${dots}
+        ${side.mobile}
+        <p class="eyebrow">// section ${idx + 1} of ${total}</p>
+        <h1 class="q-title" tabindex="-1">${esc(secTitle[ui.step])}</h1>
+        <div id="stepbody" data-step-body="${ui.step}">${body}</div>
+        <div class="q-nav"><button class="act" id="back" ${idx === 0 ? "disabled" : ""}>Back</button><button class="act primary" id="next">${steps[idx + 1] === "R" ? "Show my manual" : "Next"}</button><span class="sp"></span><button class="linkbtn" id="reset" type="button">Start again</button></div>
+      </section>${side.aside}</div>`;
+    done();
   }
   function bind() {
     const root = container;
     const T = TU();
     const steps = stepList();
+    const top = () => window.scrollTo(0, 0);
+    const startBtn = root.querySelector("#start");
+    if (startBtn) startBtn.onclick = () => { ui.started = true; ui.focusTitle = true; render(); top(); };
     const sc = root.querySelector("#scen");
-    if (sc) sc.onchange = (e) => { if (e.target.value !== "") { loadScenario(+e.target.value); if (curTab !== "start") T.setTab("start"); else render(); } };
+    if (sc) sc.onchange = (e) => { if (e.target.value !== "") { loadScenario(+e.target.value); ui.counts = null; if (curTab !== "start") T.setTab("start"); else render(); } };
     const rs = root.querySelector("#reset");
-    if (rs) rs.onclick = () => { st.a = {}; st.u = []; st.routes = {}; st.t = {}; ui.step = "A"; ui.structMode = null; ui.b2 = null; ui.g24 = null; ui.hook24 = null; ui.toolDraft = {}; ui.openTool = null; render(); };
-    root.querySelectorAll("[data-full]").forEach((b) => b.onclick = () => { ui.full = b.dataset.full === "1"; render(); window.scrollTo(0, 0); });
-    root.querySelectorAll("[data-goto]").forEach((b) => b.onclick = () => T.setTab(b.dataset.goto));
-    root.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => { ui.step = b.dataset.step; render(); });
+    if (rs) rs.onclick = () => window.BS_confirmReset(() => {
+      st.a = {}; st.u = []; st.routes = {}; st.t = {}; ui.step = "A"; ui.structMode = null; ui.b2 = null; ui.g24 = null; ui.hook24 = null; ui.toolDraft = {}; ui.openTool = null; ui.counts = null; ui.focusTitle = true; render(); top();
+    });
+    const sm = root.querySelector("details.side-m");
+    if (sm) sm.ontoggle = () => { ui.sideOpen = sm.open; };
+    root.querySelectorAll("[data-full]").forEach((b) => b.onclick = () => { ui.full = b.dataset.full === "1"; ui.focusTitle = true; render(); top(); });
+    root.querySelectorAll("[data-goto]").forEach((b) => b.onclick = () => { if (b.dataset.goto === "start" && ui.step === "R") ui.step = steps[0]; ui.started = true; ui.focusTitle = true; T.setTab(b.dataset.goto); });
+    root.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => { ui.step = b.dataset.step; ui.focusTitle = true; render(); top(); });
     const next = root.querySelector("#next"), back = root.querySelector("#back");
-    const go = (d) => { const i = steps.indexOf(ui.step); ui.step = steps[Math.max(0, Math.min(steps.length - 1, i + d))]; render(); window.scrollTo(0, 0); };
+    const go = (d) => { const i = steps.indexOf(ui.step); ui.step = steps[Math.max(0, Math.min(steps.length - 1, i + d))]; ui.focusTitle = true; render(); top(); };
     if (next) next.onclick = () => go(1);
-    if (back) back.onclick = () => { if (ui.step === "R") ui.step = "J"; else go(-1); if (ui.step !== "R") render(); window.scrollTo(0, 0); };
+    if (back) back.onclick = () => go(-1);
     const body = root.querySelector("#stepbody");
     if (!body) return;
     const sec = ui.step;
     if (sec === "B") { bindStruct(body); bindToolForms(body); return; }
     if (sec === "I") {
-      body.addEventListener("change", () => {
+      body.addEventListener("change", (e) => {
         readQuestions(body, "I");
-        D.decisions.forEach((d) => { const c = Array.from(body.querySelectorAll(`[name="r_${d.n}"]`)).find((e) => e.checked); if (c) st.routes[d.n] = c.value; });
+        // Only the row the visitor actually changed becomes their own choice. The other rows keep
+        // following the answer above, so changing that answer later still passes down to them.
+        const m = /^r_(\d+)$/.exec(e.target.name || "");
+        if (m) {
+          if (e.target.value === st.a.default_route) delete st.routes[m[1]]; else st.routes[m[1]] = e.target.value;
+        }
         render();
       });
       return;
@@ -465,7 +555,10 @@
       bindToolForms(body); if (T.mountCalcs) T.mountCalcs(body); return;
     }
     if (sec === "R") return;
-    body.addEventListener("change", () => { if (readQuestions(body, sec)) render(); });
+    // A date box reports a change as soon as day, month and the first digit of the year are in.
+    // Re-drawing the screen then would rebuild the box mid-typing and the year could never be
+    // finished, so a date is saved without a re-draw. Nothing else on screen depends on it.
+    body.addEventListener("change", (e) => { const changed = readQuestions(body, sec); if (changed && e.target.type !== "date") render(); });
   }
   function bindToolForms(root) {
     root.querySelectorAll("form[data-tool]").forEach((f) => {

@@ -4,9 +4,11 @@ A free UK web tool for anyone starting or buying a business. It asks what they'r
 builds a personalised, step-by-step set-up manual. Made by Barely Artificial. General information
 only; not legal, tax or financial advice.
 
-**Status:** v0.1.0. A working, tested prototype is live on Cloudflare. It still has the prototype
-look and the old "Business Manual" name. Not built yet: the branded interface, the finished manual
-layout, saving and loading, lead capture and the legal pages. See [the roadmap](docs/ROADMAP.md).
+**Status:** v0.2.0. A working, tested app with the Barely Artificial look, light and dark themes,
+a welcome screen and the manual's contents building beside the questions. v0.1.0 (the unbranded
+prototype) is what is live on Cloudflare until v0.2.0 is deployed. Not built yet: the finished
+manual layout, the short first pass, saving and loading, lead capture and the legal pages. See
+[the roadmap](docs/ROADMAP.md).
 
 ## What it does
 
@@ -17,7 +19,9 @@ layout, saving and loading, lead capture and the legal pages. See [the roadmap](
 - **Personalised manual:** picks the relevant guides from 178 how-tos, puts them in the order
   they're needed (phases 0 to 7), and adds a master calendar and a list of dated figures to check.
   It prints to PDF from the browser.
-- **Private by design:** answers stay in the visitor's browser. No sign-in and no cookies.
+- **Light and dark themes:** follows the visitor's device, with a switch in the header.
+- **Private by design:** answers stay in the visitor's browser. No sign-in, no cookies, and the page loads
+  nothing from other sites (fonts and logos are built in).
 
 ## Names
 

@@ -32,3 +32,29 @@ One entry per working session, newest at the end. Earlier work in Claude Chat is
   don't change the app, so there is no new version and nothing to deploy.
 - Next: decide whether BarelyStarted uses Barely Artificial's look or its own, then the redesign.
   Consider tidying the workers.dev subdomain.
+
+## 2026-12-07 — Claude Code (Opus 5.5): redesign, rename and version display (v0.2.0)
+
+- Request: A modern interface. Stephen chose Barely Artificial's look (D-018) and the "Manual"
+  layout (D-019) from four mock-ups, and agreed the scope and embedded fonts (D-020, D-021).
+- Changes and why: New page shell and theme values in `src/template.html`; new welcome screen,
+  "Your manual so far" panel, progress, manual contents layout and focus handling in
+  `src/main-ui.js`; fonts, logos and version embedded by `src/build.js`. The engine and data were
+  not changed. Mock-ups kept in `docs/design/`. Roadmap issues #1 and #8 shipped; #7 shipped with
+  checks remaining; #13 and #14 logged. See the roadmap's v0.2.0 entry.
+- Checks: all tests pass (174, 20, 4,000). Used in the app locally in both themes and at phone
+  width; details and gaps are in the roadmap entry. Not checked: print preview, real phones, a
+  screen reader, other browsers.
+- Review changes, same day: Stephen couldn't get "Start again" to work and asked for a warning
+  with Yes and No buttons. Cause: it used the browser's own pop-up, which the Claude preview pane
+  doesn't show. Replaced with a warning drawn in the page (`#reset-ask` in `src/template.html`,
+  called from `src/main-ui.js`). Re-ran all tests (pass) and tried No, Yes and both themes in the
+  preview. Stephen also asked about saving; the detail is logged under #6, not built.
+  He then reported that section 9's top answer didn't pass down to the per-decision list. Cause
+  and fix are in the roadmap's v0.2.0 entry (`src/main-ui.js`, section I change handler). Tests
+  re-run (pass) and checked in the preview. He also reported the launch date's year couldn't be
+  typed; fixed the same way (see the roadmap entry). Logged #15 and #16.
+- Git and deployment: committed on 2026-12-07 at Stephen's request (the commit titled "v0.2.0").
+  Not pushed, not deployed. Production is still v0.1.0.
+- Next: v0.3.0, the decision tools flow (#17), which Stephen asked for. Push and deploy when he
+  asks. Then the Paged.js test (#4).

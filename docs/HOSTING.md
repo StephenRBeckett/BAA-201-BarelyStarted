@@ -2,8 +2,9 @@
 
 ## Stack
 
-- **The app:** one self-contained web page (`dist/index.html`, about 2.1 MB). `src/build.js` inlines
-  the engine, interface, data and all 178 guides into it. No framework, no server code, no database.
+- **The app:** one self-contained web page (`dist/index.html`, about 2.3 MB, 760 KB compressed).
+  `src/build.js` inlines the engine, interface, data, all 178 guides, the brand fonts, the logos
+  and the version number into it. The page makes no requests to other sites. No framework, no server code, no database.
   Visitors' answers stay in their own browser.
 - **Hosting:** one **Cloudflare Worker with static assets**, named `baa-201-barelystarted`. It
   serves the built page from `dist/`. Settings are in `wrangler.jsonc`.
@@ -27,6 +28,13 @@ npm run build      # writes dist/index.html only
 ```
 
 `dist/` is generated and is not committed.
+
+**Developer view:** add `?dev` to the address (for example `http://localhost:8787/?dev`) to show
+the 24 decision-tool tabs, the in-page self-test and the example-business loader.
+
+**Fonts:** Rajdhani and Share Tech Mono come from the `@fontsource/rajdhani` and
+`@fontsource/share-tech-mono` packages (SIL Open Font License 1.1) and are embedded at build time.
+The build fails if `npm install` hasn't been run.
 
 ## Environments
 
