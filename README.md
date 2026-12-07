@@ -5,8 +5,8 @@ builds a personalised, step-by-step set-up manual. Made by Barely Artificial. Ge
 only; not legal, tax or financial advice.
 
 **Status:** v0.3.0. Decision tools now come one at a time, with the result first. A working, tested app with the Barely Artificial look, light and dark themes,
-a welcome screen and the manual's contents building beside the questions. v0.1.0 (the unbranded
-prototype) is what is live on Cloudflare until a newer version is deployed. Not built yet: the finished
+a welcome screen and the manual's contents building beside the questions. v0.3.0 is live on Cloudflare (deployed
+2026-12-07). Not built yet: the finished
 manual layout, the short first pass, saving and loading, lead capture and the legal pages. See
 [the roadmap](docs/ROADMAP.md).
 

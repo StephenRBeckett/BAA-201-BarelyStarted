@@ -75,5 +75,7 @@ One entry per working session, newest at the end. Earlier work in Claude Chat is
 - Checks: all tests pass (174, 20, 4,000). Used in the app locally; details and gaps are in the
   roadmap's v0.3.0 entry.
 - Git and deployment: v0.2.0 is commit `72ce88f`. v0.3.0 was committed and both were pushed on
-  2026-12-07 at Stephen's request. Nothing deployed; production is still v0.1.0.
-- Next: Stephen to review v0.3.0. Then commit, push and deploy when he asks. Step two of #17.
+  2026-12-07 at Stephen's request (v0.3.0 is commit `1b27458`). Deployed to production the same day at his
+  request: Cloudflare version `d7fc8df7`, checked live (see the roadmap's v0.3.0 entry).
+- Next: step two of #17 (plain-sentence results), or the Paged.js test (#4) before the manual
+  layout (#5). Stephen to check print preview.

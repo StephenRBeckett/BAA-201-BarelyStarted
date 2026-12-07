@@ -47,7 +47,13 @@ Status key: ✅ Built · 🔨 In progress / partial · ⏳ Not started
   partners results with the working folded; light and dark; no sideways scrolling at 360px.
   **Not checked:** every one of the 24 tools' results by eye (two were looked at); the legal-structure
   tool in section 2, which uses the same result but not the new flow; a real phone; a screen
-  reader; print. Not deployed.
+  reader; print.
+- **Deployed:** to production on 2026-12-07 at Stephen's request (Cloudflare version
+  `d7fc8df7`), which also took v0.2.0 live for the first time. Checked on the live site: the
+  page is byte-for-byte the local build, the footer shows v0.3.0, the welcome screen loads, and
+  the café example's marketing decision shows its plain title, result and buttons. One load in
+  the preview pane showed the old page from the browser's own saved copy; a fresh load was
+  correct.
 
 ### v0.2.0 — New look and new name (2026-12-07)
 
