@@ -130,7 +130,8 @@ One entry per working session, newest at the end. Earlier work in Claude Chat is
   scripts kept outside the repo: café 405 pages in 27 s, largest 726 pages in 76 s, every page
   number checked against where its guide starts (0 wrong). Saving tested in the app by script.
   Not checked: Firefox, Safari, phones, a screen reader, the print window by hand.
-- Git and deployment: committed and pushed to `main` at Stephen's request; not deployed.
+- Git and deployment: committed (`99c5b4b`) and pushed to `main`, then deployed to production
+  (Cloudflare version `9674e9bc`), each at Stephen's request. Live checks in the roadmap.
   `paged-test/` is still untracked and can be
   deleted.
 - Next: Stephen to try the printable manual locally, then decide on commit, push and deploy.

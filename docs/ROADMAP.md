@@ -67,6 +67,10 @@ Status key: ✅ Built · 🔨 In progress / partial · ⏳ Not started
   message, and phone width (375 px). **Not checked:** the browser's own print window and "Save as
   PDF" by hand (the PDF was made by Chrome's print engine directly); Firefox, Safari and phones
   for the printable manual; a screen reader. The new controls were checked for contrast in light and dark (all above 4.5 to 1).
+- **Deployed:** to production on 2026-12-10 at Stephen's request (Cloudflare version `9674e9bc`).
+  Checked live: the page is byte-for-byte the local build and shows v0.5.0; the privacy notice
+  opens; an answer saves on the device; the printable manual is built with the layout library
+  inside; no errors in the browser console. The full layout was not run on the live site.
 
 ### v0.4.0 — Plain answers on every decision (2026-12-07)
 
