@@ -7,8 +7,9 @@
   M.init(D, C, DATA.tools, DATA.facts);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const st = M.newState();
+  st.cover = {};
   const DEV = !!window.BS_DEV;
-  const ui = { step: "A", structMode: null, g24: null, openTool: null, scenario: "", started: DEV, counts: null, sideOpen: false, toolAuto: true, toolEdit: {}, toolSkip: {}, scrollTool: false };
+  const ui = { step: "A", structMode: null, g24: null, openTool: null, scenario: "", started: DEV, counts: null, sideOpen: false, toolAuto: true, toolEdit: {}, toolSkip: {}, scrollTool: false, ack: false, ackErr: false, bookUrl: null };
   const secTitle = {};
   D.sections.forEach((s) => { secTitle[s.id] = s.title; });
   secTitle.T = "Decision tools for you";
@@ -436,8 +437,110 @@
         else { miss++; body += `<div class="card">${flags}<strong>${esc(x.id)} ${esc(x.title)}</strong><div class="meta">Full text is not loaded into this preview yet. It is in the Project as the guide file for ${esc(x.id)}.</div></div>`; }
       });
     });
-    return `<div class="row noprint"><button class="act" data-full="0">Back to contents</button><button class="act primary" onclick="window.print()">Print or save as PDF</button></div>
+    return `<div class="row noprint"><button class="act" data-full="0">Back to contents</button><button class="act primary" id="make-book" type="button">Make my printable manual</button></div>${bookLink()}
       <div class="card"><strong>Your business manual</strong><div class="meta">${have} guide pages with full text in this preview, ${miss} still to load. ${m.provisional ? "Provisional: some answers are \"not sure\" or the structure is undecided." : ""}</div></div>` + m.banners.map((b) => `<div class="warn">${esc(b)}</div>`).join("") + (have ? `<p class="meta noprint"><a href="#figures-to-check">Jump to the list of figures to check</a>${GUIDES["14.4"] ? " · <a href=\"#master-calendar\">Jump to your master calendar</a>" : ""}</p>` : "") + body + calendarAppendix(m) + figuresAppendix(m);
+  }
+
+  // ---------- saving (roadmap #6, D-008) ----------
+  // Answers are kept in this browser's own storage on this device and never sent anywhere. They stay
+  // until the visitor presses "Start again" or clears their browser's data. "Save my plan" downloads
+  // the same answers as a file, for another device or a business partner. The developer view
+  // (?dev) neither saves nor offers a saved plan, so example businesses never overwrite a real one.
+  const STORE = "barelystarted.plan";
+  const store = (() => { try { const k = "barelystarted.test"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
+  let saveOk = !!store;
+  const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+  function planData() { return { a: st.a, u: st.u, routes: st.routes, t: st.t, cover: st.cover, step: ui.step }; }
+  // Only the expected parts of a plan are kept, so a damaged or edited file can't break the app.
+  function cleanPlan(p) {
+    if (!isObj(p) || !isObj(p.a)) return null;
+    const cover = {};
+    if (isObj(p.cover)) ["name", "owner", "place"].forEach((k) => { if (typeof p.cover[k] === "string") cover[k] = p.cover[k].slice(0, 80); });
+    return { a: p.a, u: Array.isArray(p.u) ? p.u.filter((x) => typeof x === "string") : [], routes: isObj(p.routes) ? p.routes : {}, t: isObj(p.t) ? p.t : {}, cover, step: typeof p.step === "string" ? p.step : "A" };
+  }
+  function applyPlan(p) {
+    st.a = p.a; st.u = p.u; st.routes = p.routes; st.t = p.t; st.cover = p.cover;
+    ui.openTool = null; ui.toolAuto = true; ui.toolEdit = {}; ui.toolSkip = {}; ui.toolDraft = {}; ui.counts = null; ui.ack = false; ui.ackErr = false; ui.bookUrl = null; ui.full = false;
+    ui.structMode = st.a.structure_status === "help" ? "help" : st.a.structure_status === "undecided" ? "learn" : st.a.structure_status ? "known" : null;
+    ui.b2 = st.a.structure_status === "undecided" ? "undecided" : null;
+    ui.step = p.step; ui.started = true; ui.focusTitle = true;
+  }
+  function hasAnswers() { return Object.keys(st.a).length > 0 || st.u.length > 0 || Object.keys(st.t).length > 0 || Object.values(st.cover || {}).some((v) => String(v).trim()); }
+  function autoSave() {
+    if (!store || DEV || !ui.started || ui.resume) return;
+    try {
+      if (hasAnswers()) store.setItem(STORE, JSON.stringify({ format: 1, savedAt: Date.now(), plan: planData() }));
+      else store.removeItem(STORE);
+      saveOk = true;
+    } catch (e) { saveOk = false; }
+  }
+  function readSaved() {
+    if (!store) return null;
+    try { const j = JSON.parse(store.getItem(STORE) || "null"); const p = j && cleanPlan(j.plan); return p ? { plan: p, at: j.savedAt } : null; } catch (e) { return null; }
+  }
+  function clearSaved() { try { if (store) store.removeItem(STORE); } catch (e) { /* nothing to clear */ } }
+  ui.resume = DEV ? null : readSaved();
+  function savedNote() {
+    return saveOk ? `<span class="saved">Saved on this device</span>` : `<span class="saved warn-t">Not saved: this browser is blocking storage. Use "Save my plan" to keep a copy.</span>`;
+  }
+  function savePlanFile() {
+    const c = st.cover || {}, d = new Date().toISOString().slice(0, 10);
+    const slug = String(c.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+    const blob = new Blob([JSON.stringify({ app: "BarelyStarted", format: 1, savedAt: new Date().toISOString(), plan: planData() }, null, 1)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = `barelystarted-plan-${slug ? slug + "-" : ""}${d}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    ui.flash = "Your plan was saved as a file. Look in your Downloads folder.";
+    render();
+  }
+  function loadPlanFile() {
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = ".json,application/json";
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const fail = () => { ui.flash = "That file isn't a BarelyStarted plan, so nothing was changed. Choose a file saved with \"Save my plan\"."; render(); };
+      if (f.size > 2000000) return fail();
+      f.text().then((txt) => {
+        let p = null;
+        try { const j = JSON.parse(txt); if (j && j.app === "BarelyStarted") p = cleanPlan(j.plan); } catch (e) { p = null; }
+        if (!p) return fail();
+        const go = () => { applyPlan(p); ui.resume = null; ui.flash = "Your plan was loaded."; render(); window.scrollTo(0, 0); };
+        if (hasAnswers() || ui.resume) window.BS_confirm({ title: "Replace your answers?", text: "Loading this plan replaces the answers saved on this device with the ones in the file.", yes: "Yes, load the plan", no: "No, keep my answers" }, go);
+        else go();
+      }, fail);
+    };
+    inp.click();
+  }
+  function flashHtml() {
+    if (!ui.flash) return "";
+    const t = ui.flash; ui.flash = null;
+    return `<p class="flash" role="status">${esc(t)}</p>`;
+  }
+
+  // ---------- cover details (roadmap #5) ----------
+  // Shown in the last questions section. Only used on the cover of the printable manual.
+  const COVER = [["name", "Business name", "Or a working name, if you haven't chosen one yet."], ["owner", "Your name", "As you'd like it on the cover."], ["place", "Town or area", "For example, Leeds or North Wales."]];
+  function coverHtml() {
+    const c = st.cover || {};
+    return `<div class="card"><fieldset id="cover-q"><legend>For the cover of your manual</legend><div class="meta">Optional. These go on the front of your printable manual and nowhere else. Leave any blank.</div>
+      ${COVER.map(([k, label, hint]) => `<label class="cover-f"><span>${label}</span><span class="meta">${hint}</span><input type="text" name="cover_${k}" maxlength="80" autocomplete="off" value="${esc(c[k] || "")}"></label>`).join("")}</fieldset></div>`;
+  }
+
+  // The way to the finished manual. D-011: the visitor confirms it's general information before it's made.
+  function bookLink() {
+    return ui.bookUrl ? `<p class="meta" role="status">Your browser blocked the new tab. <a href="${ui.bookUrl}" target="_blank" rel="noopener">Open your printable manual</a></p>` : "";
+  }
+  function getManualHtml() {
+    const c = st.cover || {};
+    return `<div class="card get-manual" id="get-manual"><h2>Get your manual</h2>
+      <p>Your printable manual has a cover, contents and an index with page numbers, a "Start here" page, every guide on its own page, a master checklist, a glossary, official contacts and pages for notes. It opens in a new tab as A4 pages, ready to print or save as a PDF, and takes about a minute to lay out.</p>
+      <p class="meta">Cover: ${c.name ? esc(c.name) : "no business name yet"}${c.owner ? ", prepared for " + esc(c.owner) : ""}. <button class="linkbtn" data-step="J" type="button">Change the cover details</button></p>
+      <label class="opt ack"><input type="checkbox" id="ack" ${ui.ack ? "checked" : ""}> <span>I understand this manual is general information only, not legal, tax or financial advice, and that I should check the figures and take professional advice where I need it.</span></label>
+      ${ui.ackErr && !ui.ack ? `<p class="err" id="ack-err" role="alert">Tick the box above first, then try again.</p>` : ""}
+      <div class="row" style="margin:12px 0 0"><button class="act primary" id="make-book" type="button">Make my printable manual</button><button class="act" data-full="1" type="button">Read it on screen</button></div>${bookLink()}
+      <p class="meta" style="margin-top:14px">Your answers are saved on this device. To use them on another device or share them with a business partner, <button class="linkbtn" id="save-plan" type="button">save your plan as a file</button>.</p>${flashHtml()}</div>`;
   }
 
   // ---------- result: manual contents ----------
@@ -445,13 +548,13 @@
   const two = (n) => (n < 10 ? "0" : "") + n;
   function manualHtml() {
     const m = M.manual(st);
-    const buttons = `<button class="act" data-goto="start">Change my answers</button><button class="act primary" data-full="1">Build my full manual</button>`;
+    const buttons = `<button class="act" data-goto="start">Change my answers</button><a class="act" href="#get-manual">Get my manual</a>`;
     let h = `<div class="m-head"><div style="flex:1 1 420px"><p class="eyebrow">// your business manual</p><h1 class="q-title" tabindex="-1">Your set-up manual</h1>
       <p>${m.provisional ? "Some of your answers are \"not sure\" or your structure is undecided, so this list includes more than you may need. Pages added for that reason are marked \"Check whether this applies\". Change an answer and the list updates." : "Built from your answers. Change any answer and the list updates."}</p></div>
       <div class="row" style="margin:0">${buttons}</div></div>
       <div class="stats"><div class="card"><div class="big">${m.ids.length}</div><div class="l">guide pages in your manual${m.provisional ? `<span class="tag" style="color:var(--amber);border-color:var(--amber)">Provisional</span>` : ""}</div></div>
       <div class="card"><div class="big">${m.phases.length}</div><div class="l">phases, in the order you'll need them</div></div>
-      <div class="card"><div class="big">${m.files.filter((x) => x.kind === "dec").length}</div><div class="l">"help me decide" tools included</div></div></div>`;
+      <div class="card"><div class="big">${m.files.filter((x) => x.kind === "dec").length}</div><div class="l">"help me decide" tools included</div></div></div>` + getManualHtml();
     m.banners.forEach((b) => { h += `<div class="warn">${esc(b)}</div>`; });
     if (m.blockers.length) h += `<div class="card"><strong>Do not trade until</strong><ul class="items">${m.blockers.map((b) => `<li>${esc(b.text)}<div class="meta">From tool ${esc(b.from)}</div></li>`).join("")}</ul></div>`;
     m.phases.forEach((p) => {
@@ -463,18 +566,26 @@
       });
       h += `</ul></div>`;
     });
-    h += `<div class="row">${buttons}</div>`;
+    h += `<div class="row"><button class="act" data-goto="start">Change my answers</button></div>`;
     return h;
   }
 
   // ---------- welcome ----------
+  function resumeHtml() {
+    const r = ui.resume, when = r.at ? new Date(r.at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+    const name = (r.plan.cover && r.plan.cover.name) || "";
+    return `<div class="card resume"><h2>Welcome back</h2><p>You have answers saved on this device${name ? ` for ${esc(name)}` : ""}${when ? `, last changed on ${esc(when)}` : ""}.</p>
+      <div class="row" style="margin:0"><button class="btn" id="resume-go" type="button">Carry on where I left off</button><button class="act" id="resume-new" type="button">Start again</button></div></div>`;
+  }
   function welcomeHtml() {
     return `<section class="hero"><div>
         <p class="eyebrow">// free. UK only. no sign-up.</p>
         <h1 tabindex="-1">The manual your business didn't come with.</h1>
         <p class="lede">Tell us what you're starting. We'll write the set-up manual for it: every step, cost and deadline, in order.</p>
-        <button class="btn lg" id="start" type="button">Start my manual</button>
-        <ul class="facts"><li>${D.sections.length} short sections</li><li>${Object.keys(GUIDES).length} how-to guides behind it</li><li>Nothing you enter is stored or sent</li><li>"Not sure" is always an answer</li></ul>
+        ${ui.resume ? resumeHtml() : `<button class="btn lg" id="start" type="button">Start my manual</button>`}
+        <p class="meta save-line">Your answers save on this device as you go, so you can close the page and come back. They're never sent to us. <button class="linkbtn" id="load-plan" type="button">Load a saved plan file</button></p>
+        ${flashHtml()}
+        <ul class="facts"><li>${D.sections.length} short sections</li><li>${Object.keys(GUIDES).length} how-to guides behind it</li><li>Saved on your device, never sent to us</li><li>"Not sure" is always an answer</li></ul>
       </div>
       <div class="cover" aria-hidden="true"><span class="k">// set-up manual</span><span class="t">Your business, step by step</span><i></i><span class="who">Built from your answers<br>${C.phases.length} phases, from deciding to running</span></div>
     </section>
@@ -510,7 +621,7 @@
   // ---------- scenarios ----------
   function loadScenario(i) {
     const s = MAINDATA.scenarios[i];
-    st.a = JSON.parse(JSON.stringify(s.a)); st.u = s.u.slice(); st.routes = Object.assign({}, s.routes); st.t = {};
+    st.a = JSON.parse(JSON.stringify(s.a)); st.u = s.u.slice(); st.routes = Object.assign({}, s.routes); st.t = {}; st.cover = {};
     ui.openTool = null; ui.toolAuto = true; ui.toolEdit = {}; ui.toolSkip = {};
     ui.toolDraft = {}; ui.structMode = st.a.structure_status === "help" ? "help" : st.a.structure_status === "undecided" ? "learn" : st.a.structure_status ? "known" : null;
     if (st.a.structure_status === "undecided") ui.b2 = "undecided";
@@ -547,6 +658,7 @@
     if (tab) curTab = tab;
     if (el) container = el;
     if (!container) return;
+    autoSave();
     const key = focusKey();
     const done = () => { bind(); settleFocus(key); };
     if (ui.full) { container.innerHTML = fullManualHtml(); done(); return; }
@@ -566,16 +678,16 @@
     if (ui.step === "B") body = structPanel();
     else if (ui.step === "I") body = `<div class="card">${guidanceHtml()}</div>`;
     else if (ui.step === "T") body = toolsHtml();
-    else body = M.visibleQuestions(st, ui.step).map((x) => `<div class="card">${qHtml(x)}</div>`).join("");
+    else body = M.visibleQuestions(st, ui.step).map((x) => `<div class="card">${qHtml(x)}</div>`).join("") + (ui.step === "J" ? coverHtml() : "");
     const side = sideHtml();
     container.innerHTML = `${devRow}<div class="q-layout"><section>
-        <div class="progress"><span>Section ${idx + 1} of ${total}</span><div class="track" role="progressbar" aria-label="Progress through the sections" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${idx + 1}"><div class="fill" style="width:${Math.round(((idx + 1) / total) * 100)}%"></div></div></div>
+        <div class="progress"><span>Section ${idx + 1} of ${total}</span><div class="track" role="progressbar" aria-label="Progress through the sections" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${idx + 1}"><div class="fill" style="width:${Math.round(((idx + 1) / total) * 100)}%"></div></div>${savedNote()}</div>
         ${dots}
         ${side.mobile}
         <p class="eyebrow">// section ${idx + 1} of ${total}</p>
         <h1 class="q-title" tabindex="-1">${esc(secTitle[ui.step])}</h1>
         <div id="stepbody" data-step-body="${ui.step}">${body}</div>
-        <div class="q-nav"><button class="act" id="back" ${idx === 0 ? "disabled" : ""}>Back</button><button class="act primary" id="next">${steps[idx + 1] === "R" ? "Show my manual" : "Next"}</button><span class="sp"></span><button class="linkbtn" id="reset" type="button">Start again</button></div>
+        <div class="q-nav"><button class="act" id="back" ${idx === 0 ? "disabled" : ""}>Back</button><button class="act primary" id="next">${steps[idx + 1] === "R" ? "Show my manual" : "Next"}</button><span class="sp"></span><button class="linkbtn" id="save-plan" type="button">Save my plan</button><button class="linkbtn" id="load-plan" type="button">Load a plan</button><button class="linkbtn" id="reset" type="button">Start again</button></div>${flashHtml()}
       </section>${side.aside}</div>`;
     done();
   }
@@ -586,15 +698,31 @@
     const top = () => window.scrollTo(0, 0);
     const startBtn = root.querySelector("#start");
     if (startBtn) startBtn.onclick = () => { ui.started = true; ui.focusTitle = true; render(); top(); };
+    const rg = root.querySelector("#resume-go");
+    if (rg) rg.onclick = () => { const p = ui.resume.plan; ui.resume = null; applyPlan(p); render(); top(); };
+    const rn = root.querySelector("#resume-new");
+    if (rn) rn.onclick = () => window.BS_confirmReset(() => { clearSaved(); ui.resume = null; ui.started = true; ui.step = "A"; ui.focusTitle = true; render(); top(); });
+    const sp = root.querySelector("#save-plan");
+    if (sp) sp.onclick = savePlanFile;
+    root.querySelectorAll("#load-plan").forEach((b) => b.onclick = loadPlanFile);
     const sc = root.querySelector("#scen");
     if (sc) sc.onchange = (e) => { if (e.target.value !== "") { loadScenario(+e.target.value); ui.counts = null; if (curTab !== "start") T.setTab("start"); else render(); } };
     const rs = root.querySelector("#reset");
     if (rs) rs.onclick = () => window.BS_confirmReset(() => {
-      st.a = {}; st.u = []; st.routes = {}; st.t = {}; ui.step = "A"; ui.structMode = null; ui.b2 = null; ui.g24 = null; ui.hook24 = null; ui.toolDraft = {}; ui.openTool = null; ui.toolAuto = true; ui.toolEdit = {}; ui.toolSkip = {}; ui.counts = null; ui.focusTitle = true; render(); top();
+      st.a = {}; st.u = []; st.routes = {}; st.t = {}; st.cover = {}; clearSaved(); ui.ack = false; ui.ackErr = false; ui.bookUrl = null; ui.step = "A"; ui.structMode = null; ui.b2 = null; ui.g24 = null; ui.hook24 = null; ui.toolDraft = {}; ui.openTool = null; ui.toolAuto = true; ui.toolEdit = {}; ui.toolSkip = {}; ui.counts = null; ui.focusTitle = true; render(); top();
     });
     const sm = root.querySelector("details.side-m");
     if (sm) sm.ontoggle = () => { ui.sideOpen = sm.open; };
-    root.querySelectorAll("[data-full]").forEach((b) => b.onclick = () => { ui.full = b.dataset.full === "1"; ui.focusTitle = true; render(); top(); });
+    const needAck = (go) => {
+      if (ui.ack) return go();
+      ui.ackErr = true; render();
+      const a = container.querySelector("#ack"); if (a) { a.scrollIntoView({ block: "center" }); a.focus({ preventScroll: true }); }
+    };
+    const ack = root.querySelector("#ack");
+    if (ack) ack.onchange = () => { ui.ack = ack.checked; if (ui.ack) { ui.ackErr = false; const e = root.querySelector("#ack-err"); if (e) e.remove(); } };
+    const mk = root.querySelector("#make-book");
+    if (mk) mk.onclick = () => needAck(() => { const r = window.BSBook.open(); const was = ui.bookUrl; ui.bookUrl = r.opened ? null : r.url; if (ui.bookUrl || was) render(); });
+    root.querySelectorAll("[data-full]").forEach((b) => b.onclick = () => { const go = () => { ui.full = b.dataset.full === "1"; ui.focusTitle = true; render(); top(); }; if (b.dataset.full === "1") needAck(go); else go(); });
     root.querySelectorAll("[data-goto]").forEach((b) => b.onclick = () => { if (b.dataset.goto === "start" && ui.step === "R") ui.step = steps[0]; ui.started = true; ui.focusTitle = true; T.setTab(b.dataset.goto); });
     root.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => { ui.step = b.dataset.step; ui.focusTitle = true; render(); top(); });
     const next = root.querySelector("#next"), back = root.querySelector("#back");
@@ -634,7 +762,8 @@
     // A date box reports a change as soon as day, month and the first digit of the year are in.
     // Re-drawing the screen then would rebuild the box mid-typing and the year could never be
     // finished, so a date is saved without a re-draw. Nothing else on screen depends on it.
-    body.addEventListener("change", (e) => { const changed = readQuestions(body, sec); if (changed && e.target.type !== "date") render(); });
+    body.addEventListener("input", (e) => { const k = /^cover_(\w+)$/.exec(e.target.name || ""); if (k) { st.cover[k[1]] = e.target.value; autoSave(); } });
+    body.addEventListener("change", (e) => { if (/^cover_/.test(e.target.name || "")) return; const changed = readQuestions(body, sec); if (changed && e.target.type !== "date") render(); });
   }
   function bindToolForms(root) {
     root.querySelectorAll("form[data-tool]").forEach((f) => {
@@ -650,5 +779,14 @@
     });
   }
 
-  window.MainUI = { render, st, ui, loadScenario };
+  // Everything the printable manual (book.js) needs from this screen.
+  function bookParts() {
+    const fonts = Array.from(document.querySelectorAll("style")).map((x) => (x.textContent.match(/@font-face\{[^}]*\}/g) || []).join("\n")).join("\n");
+    const logo = document.querySelector("img.logo-dark"), src = document.getElementById("paged-src");
+    return { m: M.manual(st), st, D, M, GUIDES, md, variantText, nationHtml, calendarAppendix, figuresAppendix,
+      toolTitle: (id) => (TOOL_PLAIN[id] || [])[0] || D.tool_titles[id] || id,
+      fonts, logoDark: logo ? logo.src : "", pagedSrc: src ? src.textContent : "" };
+  }
+
+  window.MainUI = { render, st, ui, loadScenario, bookParts };
 })();

@@ -6,7 +6,7 @@
 <title>BarelyStarted: your business set-up manual</title>
 <meta name="description" content="A free UK tool. Answer a few questions about the business you're starting and get a step-by-step set-up manual.">
 <script>
-  // Theme follows the device setting. Nothing is stored. "?dev" in the address shows the developer tabs.
+  // Theme follows the device setting and isn't stored. "?dev" in the address shows the developer tabs.
   document.documentElement.dataset.theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   window.BS_DEV = /[?&#]dev\b/.test(location.search + location.hash);
   window.BS_VERSION = "%%VERSION%%";
@@ -126,6 +126,13 @@
   .progress { display:flex; align-items:center; gap:var(--s3); color:var(--muted); font-size:.98rem; margin-bottom:var(--s3); }
   .progress .track { flex:1; height:6px; background:var(--line); border-radius:99px; overflow:hidden; }
   .progress .fill { height:100%; background:var(--accent); }
+  .progress .saved { font-size:.9rem; white-space:nowrap; }
+  .progress .saved::before { content:"✓ "; color:var(--accent-text, var(--accent)); }
+  .progress .saved.warn-t { white-space:normal; color:var(--amber); } .progress .saved.warn-t::before { content:""; }
+  @media (max-width:520px) { .progress { flex-wrap:wrap; row-gap:2px; } .progress .saved { flex-basis:100%; } }
+  .flash { margin:10px 0 0; padding:8px 12px; border-left:4px solid var(--accent); background:var(--surface-2); border-radius:6px; }
+  .resume { border-color:var(--accent); max-width:560px; } .resume h2 { margin-top:0; }
+  .save-line { margin-top:12px; max-width:560px; }
   .dots { display:flex; flex-wrap:wrap; gap:6px; list-style:none; padding:0; margin:0 0 var(--s5); }
   .dots button { width:30px; height:30px; border-radius:50%; border:1.5px solid var(--line); background:transparent; color:var(--muted); font:400 .8rem var(--mono); cursor:pointer; padding:0; }
   .dots button:hover { border-color:var(--accent); }
@@ -244,6 +251,14 @@
     .progress .fill { transition:width .25s ease; }
   }
   /* The printed manual is always on white (brand guide). */
+  .cover-f { display:block; margin:12px 0 0; }
+  .cover-f span { display:block; } .cover-f span:first-child { font-weight:600; color:var(--heading); }
+  .cover-f input { font:inherit; width:100%; max-width:420px; margin-top:4px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+  .get-manual { border-color:var(--accent); }
+  .get-manual h2 { margin-top:0; }
+  label.ack { margin-top:10px; }
+  .err { color:var(--amber); font-weight:600; margin:8px 0 0; }
+  #privacy .legal h3 { font-size:1rem; margin:14px 0 4px; }
   @media print {
     :root, [data-theme] { --bg:#fff; --surface:#fff; --surface-2:#fff; --paper:#fff; --line:#bbb; --text:#000; --muted:#333; --heading:#0C4A6E; --accent:#0284C7; --accent-text:#0C4A6E; --accent-soft:transparent; --link:#0C4A6E; --warn-bg:#fff; --amber:#B45309; }
     header.site, footer.site, #devbar, .noprint, .row { display:none !important; }
@@ -277,8 +292,9 @@
 <footer class="site">
   <div class="wrap">
     <span class="strap">// may contain artificial intelligence</span>
-    <p>General information only. It isn't legal, tax or financial advice. Figures and rules as at 21 November 2026. Nothing you enter is stored or sent.</p>
+    <p>General information only. It isn't legal, tax or financial advice. Figures and rules as at 21 November 2026. Your answers are saved only on this device and never sent to us. No cookies.</p>
     <button class="linkbtn" id="about-open" type="button">About BarelyStarted, v%%VERSION%%</button>
+    <button class="linkbtn" id="privacy-open" type="button">Privacy</button>
   </div>
 </footer>
 <dialog id="about" aria-labelledby="about-h">
@@ -287,17 +303,23 @@
   <p>A free UK tool from Barely Artificial. Tell it about the business you're starting and it builds a step-by-step set-up manual from 178 how-to guides.</p>
   <h3>What's new in this version</h3>
   <ul>
-    <li>Every decision now gives its answer in one plain line, with the detail underneath.</li>
-    <li>Earlier: decision tools one at a time, with your result first and the working tucked away.</li>
-    <li>Next, Skip and Close buttons on every decision.</li>
-    <li>Earlier: a new look in light and dark, and a new name.</li>
+    <li>A printable manual: a cover with your business name, contents and an index with page numbers, a "Start here" page, every guide on its own page, a master checklist, a glossary, official contacts and pages for notes. Print it or save it as a PDF.</li>
+    <li>Your answers now save on this device as you go, so you can come back later. "Save my plan" keeps a copy as a file for another device or a business partner.</li>
+    <li>A privacy notice, linked at the bottom of every page.</li>
+    <li>Earlier: every decision gives its answer in one plain line; decision tools one at a time; a new look in light and dark, and a new name.</li>
   </ul>
-  <p class="meta">General information only; not legal, tax or financial advice. Your answers stay in this browser and aren't stored or sent anywhere. No cookies.</p>
+  <p class="meta">General information only; not legal, tax or financial advice. Your answers are saved only on this device and never sent to us. No cookies.</p>
   <button class="btn" id="about-close" type="button">Close</button>
+</dialog>
+<dialog id="privacy" aria-labelledby="privacy-h">
+  <p class="eyebrow">// privacy</p>
+  <h2 id="privacy-h">Privacy notice</h2>
+  <div class="legal" id="privacy-body"></div>
+  <button class="btn" id="privacy-close" type="button">Close</button>
 </dialog>
 <dialog id="reset-ask" aria-labelledby="reset-h" aria-describedby="reset-p">
   <h2 id="reset-h">Start again?</h2>
-  <p id="reset-p">Every answer you've given will be lost, along with the manual built from them. This can't be undone.</p>
+  <p id="reset-p"></p>
   <div class="dlg-actions">
     <button class="act primary" id="reset-no" type="button">No, keep my answers</button>
     <button class="act" id="reset-yes" type="button">Yes, start again</button>
@@ -312,6 +334,9 @@
   const dlg = document.getElementById("about");
   document.getElementById("about-open").onclick = () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); };
   document.getElementById("about-close").onclick = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
+  const pd = document.getElementById("privacy");
+  document.getElementById("privacy-open").onclick = () => { if (pd.showModal) pd.showModal(); else pd.setAttribute("open", ""); };
+  document.getElementById("privacy-close").onclick = () => { if (pd.close) pd.close(); else pd.removeAttribute("open"); };
   // "Start again" warning. Drawn in the page, not a browser pop-up, so it always appears and matches the theme.
   // "No" is first, so it has the focus when the warning opens; Escape also means no.
   const ask = document.getElementById("reset-ask");
@@ -319,9 +344,15 @@
   const shut = () => { if (ask.close) ask.close(); else ask.removeAttribute("open"); };
   document.getElementById("reset-no").onclick = () => { onYes = null; shut(); };
   document.getElementById("reset-yes").onclick = () => { const f = onYes; onYes = null; shut(); if (f) f(); };
-  window.BS_confirmReset = (f) => { onYes = f; if (ask.showModal) ask.showModal(); else ask.setAttribute("open", ""); };
+  window.BS_confirm = (o, f) => {
+    document.getElementById("reset-h").textContent = o.title; document.getElementById("reset-p").textContent = o.text;
+    document.getElementById("reset-yes").textContent = o.yes; document.getElementById("reset-no").textContent = o.no;
+    onYes = f; if (ask.showModal) ask.showModal(); else ask.setAttribute("open", "");
+  };
+  window.BS_confirmReset = (f) => window.BS_confirm({ title: "Start again?", text: "Every answer you've given will be lost, along with the manual built from them, and the copy saved on this device will be deleted. This can't be undone. To keep a copy first, choose No and use \"Save my plan\".", yes: "Yes, start again", no: "No, keep my answers" }, f);
 })();
 </script>
+<script type="text/plain" id="paged-src">/*PAGEDJS*/</script>
 <script>/*ENGINE*/</script>
 <script>/*ENGINE2*/</script>
 <script>const DATA = /*DATA*/;</script>
@@ -329,6 +360,8 @@
 <script>const GUIDES = /*GUIDES*/;</script>
 <script>/*MAINJS*/</script>
 <script>/*MAINUI*/</script>
+<script>/*BOOK*/</script>
+<script>document.getElementById("privacy-body").innerHTML = window.BSBook.privacyHtml();</script>
 <script>
 (function () {
   const E = window.Engine;
@@ -726,12 +759,12 @@
       const head = owners.map((o, i) => `<th><input aria-label="Name of owner ${i + 1}" data-own="${i}" data-f="name" value="${esc(o.name || "")}" style="width:110px;${inStyle()}"></th>`).join("");
       const rows = ws.factors.map((f) => `<tr><td>${esc(f[1])}<div class="meta">weight ${Math.round(ws.weights[f[0]] * 100)}%</div></td>${owners.map((o, i) => `<td><input type="number" min="0" max="5" step="1" inputmode="numeric" aria-label="${esc(f[1])} for owner ${i + 1}" data-own="${i}" data-f="${f[0]}" value="${o[f[0]] != null ? esc(o[f[0]]) : ""}" style="width:64px;${inStyle()}"></td>`).join("")}</tr>`).join("");
       return `<div class="card"><strong>${esc(def.title)}</strong>
-        <div class="meta" style="margin:4px 0 10px">Score each person from 0 (none) to 5 (a great deal) on each line. The result is a starting point for your discussion, not a decision (Guide 20.4 Step 2). Nothing is stored.</div>
+        <div class="meta" style="margin:4px 0 10px">Score each person from 0 (none) to 5 (a great deal) on each line. The result is a starting point for your discussion, not a decision (Guide 20.4 Step 2). These scores aren't saved.</div>
         <div style="overflow-x:auto"><table><tr><th>Factor</th>${head}</tr>${rows}</table></div>
         <div class="row"><button class="act" data-wsadd="1" ${owners.length >= 5 ? "disabled" : ""}>Add an owner</button><button class="act" data-wsdel="1" ${owners.length <= 2 ? "disabled" : ""}>Remove last owner</button><button class="act primary" data-cgo="${id}">Work it out</button></div><div data-cout="${id}"></div></div>`;
     }
     return `<div class="card"><strong>${esc(def.title)}</strong>
-      <div class="meta" style="margin:4px 0 10px">Enter numbers only; leave blank anything you do not know yet. Nothing is stored.</div>
+      <div class="meta" style="margin:4px 0 10px">Enter numbers only; leave blank anything you do not know yet. These numbers aren't saved.</div>
       <form data-cf="${id}">${def.inputs.map((i) => `<div class="row"><label for="c_${id}_${i.id}" style="flex:1;min-width:240px">${esc(i.text)}${i.unit ? " (" + esc(i.unit === "GBP" ? "£" : i.unit) + ")" : ""}</label>${i.type === "select" ? `<select id="c_${id}_${i.id}" data-k="${i.id}" style="width:130px;${inStyle()}">${i.options.map((o) => `<option value="${o[0]}" ${v[i.id] === o[0] ? "selected" : ""}>${esc(o[1])}</option>`).join("")}</select>` : `<input id="c_${id}_${i.id}" data-k="${i.id}" type="number" step="any" inputmode="decimal" style="width:130px;${inStyle()}" value="${v[i.id] != null ? esc(v[i.id]) : ""}">`}</div>`).join("")}</form>
       <div class="row"><button class="act primary" data-cgo="${id}">Work it out</button></div><div data-cout="${id}"></div></div>`;
   }

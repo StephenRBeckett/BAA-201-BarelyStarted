@@ -104,3 +104,35 @@ One entry per working session, newest at the end. Earlier work in Claude Chat is
   2026-12-07. Deployed as Cloudflare version `d8168ff8` and checked live. Production is v0.4.0.
 - Next: the Paged.js page-number test (#4), then the manual layout (#5), which Stephen has asked
   for after noticing the printed manual has no cover, intro or index yet.
+
+## 2026-12-07 — Claude Code (Opus 5.5): Paged.js page-number test (#4)
+
+- Request: Stephen asked for the page-number test after noticing the printed manual has no
+  cover, intro or index.
+- Changes and why: none to the app. Built a throwaway test page in `paged-test/` (untracked) and
+  ran it in Chrome with a script kept outside the repo. Findings are in the roadmap under #4.
+- Checks: contents page numbers 178 of 178 correct on the largest manual; timings in the roadmap.
+- Git and deployment: roadmap and work log changed, not committed. Nothing deployed.
+- Next: Stephen to decide whether to build the manual layout (#5) with Paged.js, and what to do
+  about the manual's length.
+
+## 2026-12-10 — Claude Code (Opus 5.5): printable manual, saving and privacy notice (v0.5.0)
+
+- Request: Stephen asked for #5 and #19 (the finished, downloadable manual), then #6 (saving), and
+  for generic privacy notice wording.
+- Changes and why: new `src/book.js` builds the printable manual and lays it out with Paged.js in
+  a new tab (D-024); cover questions in section J; the D-011 tick box; saving on the device with
+  "Save my plan" and "Load a plan" (D-025); a privacy notice in the footer and the manual; wording
+  changed from "nothing stored" to "saved only on this device". `src/build.js` embeds Paged.js
+  0.4.3 (new dev dependency). Legal wording notes for the solicitor:
+  `docs/content/legal-wording-draft.md`. Details in the roadmap's v0.5.0 entry.
+- Checks: `npm test` passes (174, 20, 4,000). Printable manual tested in headless Chrome with
+  scripts kept outside the repo: café 405 pages in 27 s, largest 726 pages in 76 s, every page
+  number checked against where its guide starts (0 wrong). Saving tested in the app by script.
+  Not checked: Firefox, Safari, phones, a screen reader, the print window by hand.
+- Git and deployment: committed and pushed to `main` at Stephen's request; not deployed.
+  `paged-test/` is still untracked and can be
+  deleted.
+- Next: Stephen to try the printable manual locally, then decide on commit, push and deploy.
+  Waiting on Stephen: the solicitor's review (#10), which questions go in the short first pass
+  (#6), and whether he wants a frame round each page.

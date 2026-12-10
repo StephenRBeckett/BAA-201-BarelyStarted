@@ -10,6 +10,64 @@ Status key: ✅ Built · 🔨 In progress / partial · ⏳ Not started
 
 ## Shipped
 
+### v0.5.0 — Printable manual, saving and a privacy notice (2026-12-10)
+
+- **Printable manual (#5, #19, D-010):** "Make my printable manual" on the manual page opens the
+  manual in a new tab as numbered A4 pages, ready to print or save as a PDF. In order: a branded
+  cover (business name, owner, town, date made, "figures as at", Barely Artificial's details);
+  "Read this first" (disclaimer); contents with page numbers; "About this manual" (what it is, how
+  it's organised, how to use it, and the approved "Who we are"); "Start here" (anything that stops
+  trading, the first steps, decisions still open); "What you told us" (every answer); each phase
+  opening with a page that lists its guides and their pages; every guide on a new page; the master
+  calendar; a master checklist of every tick list (723 items for the café); figures to check;
+  official contacts; a glossary; an A to Z index; disclaimer, privacy and copyright; "How we can
+  help" (approved wording); two notes pages. Every page has a header with the guide's name and a
+  footer with the business name, date made, "figures as at" and "Page N of M". Every contents and
+  index entry is a link, and the links still work in the saved PDF (#19g).
+- **Why it's built this way:** the browser's own print can't put page numbers in a contents list.
+  Paged.js 0.4.3 (MIT licence) lays out the pages; it is built into the page, so there are still
+  no outside requests. Its own page-number feature took over two minutes on a 400-page manual, so
+  BarelyStarted fills in the page numbers itself once the pages are laid out: 27 seconds for the
+  café example instead of 134. A progress message shows while it works.
+- **Shorter:** the café manual is 405 pages, down from 495 in the #4 test, from smaller type and
+  spacing, and by leaving out parts of each guide written for the authors (the "Figures to verify"
+  notes, which are gathered at the back instead, the worked examples used for testing, and the
+  repeated one-line disclaimer).
+- **Cover details:** section J ("Launch") now asks, optionally, for a business name, your name and
+  town or area. They appear only on the cover and the "What you told us" page.
+- **"I understand" tick box (D-011):** the visitor ticks "I understand this manual is general
+  information only…" before making the manual or reading it on screen. If they forget, a message
+  says so and the box gets the focus.
+- **Saving (#6, D-008):** answers save on the device as you go, with "Saved on this device" beside
+  the progress bar. Coming back shows "Welcome back" with "Carry on where I left off" or "Start
+  again". "Save my plan" downloads the answers as a small file and "Load a plan" reads one back,
+  after a "Replace your answers?" warning; a file that isn't a plan is refused and nothing
+  changes. "Start again" also deletes the saved copy, and its warning now says so. A saved copy
+  stays until "Start again" or the browser's data is cleared (the privacy notice says this). The
+  developer view (`?dev`) doesn't save, so example businesses never overwrite a real plan. The
+  numbers typed into the calculators are not saved, and the screens now say so.
+- **Privacy notice:** generic wording drafted by Claude at Stephen's request (2026-12-10),
+  following what UK GDPR asks a privacy notice to cover. Linked from the footer of every page and
+  printed in the manual. **Needs a solicitor's review before public launch (#10).** The disclaimer
+  and copyright wording in the manual are also Claude's drafts for the same review.
+- **Wording:** "Nothing you enter is stored or sent" is now "Saved only on this device and never
+  sent to us" (welcome, footer, About). Still no cookies.
+- **Glossary and index:** 40 plain-English definitions, written by Claude with no figures in them;
+  only terms that appear in the visitor's guides are printed. The index lists the glossary terms,
+  21 everyday topics and every guide, with the pages of the guides that cover them.
+- **Data or setup:** new development dependency `pagedjs` 0.4.3 (run `npm install`). The page is
+  now about 2.9 MB (from 2.3 MB). Nothing to migrate: earlier versions stored nothing.
+- **Checked:** 174 of 174 tool examples, 20 of 20 scenarios and 4,000 random answer sets pass.
+  Printable manual in Chrome (headless) for the café example: 405 pages in 27 seconds, all 882
+  page numbers in the contents, phase pages and index match the page their guide starts on, none
+  left blank, 1,136 working links in the PDF (9.5 MB). The largest possible manual (every answer "not sure"): 726 pages in 76 seconds (934 pages in 111 seconds in the #4 test), all 1,343 page numbers right, 17.7 MB PDF. Pages looked at: cover, contents, start
+  here, what you told us, a phase page, a guide, the checklist, contacts, index, legal. Saving in
+  the app: auto-save, welcome back and carry on, cover details, save to a file, load a file
+  (including the warning and a bad file), start again clearing the saved copy, the tick box
+  message, and phone width (375 px). **Not checked:** the browser's own print window and "Save as
+  PDF" by hand (the PDF was made by Chrome's print engine directly); Firefox, Safari and phones
+  for the printable manual; a screen reader. The new controls were checked for contrast in light and dark (all above 4.5 to 1).
+
 ### v0.4.0 — Plain answers on every decision (2026-12-07)
 
 - **The answer first, in one line (issue #17, step two):** all 24 decision tools now lead with a
@@ -194,13 +252,41 @@ order was suggested in the handover.
 - ⏳ **#3 One source of truth for the data** (logged 2026-12-03, from the handover). The data lives
   in both `questionnaire/` and `src/`, and the build uses the `src/` copies. Make `build.js` read
   one source so they can't drift. Open question: which copy wins where they differ.
-- ⏳ **#4 Paged.js test** (logged 2026-12-03, from the handover). The biggest technical risk.
-  Browser printing can't put page numbers in a contents list or index. Test Paged.js on a full-size
-  manual (about 300 pages) for page numbers, contents, index, new page per how-to, headers and
-  footers, and speed. Report to Stephen before building the manual layout. Fallbacks: server-side
-  PDF, or contents without page numbers.
-- ⏳ **#5 Finished manual layout** (logged 2026-12-03, from the handover; D-010). Cover, front and
+- ✅ **#4 Paged.js test** (logged 2026-12-03, from the handover; tested 2026-12-07 at Stephen's
+  request). Question: can a browser-made PDF have page numbers in its contents and index, a new
+  page per how-to, and headers and footers? **Answer: yes, with Paged.js 0.4.3 (MIT licence).**
+  - **How it was tested:** a throwaway test page (`paged-test/`, not committed) took the app's
+    real full manual, added a cover and a contents list, and ran Paged.js over it in Chrome on
+    Stephen's PC. Not tested in the app itself.
+  - **Contents page numbers:** correct. On the largest possible manual, all 178 contents entries
+    showed the page their guide actually starts on (0 wrong).
+  - **Headers and footers:** work. Each page showed the current guide's name at the top and
+    "Page 14 of 71" style numbering at the bottom, with a line of our own text. The cover can
+    be left clean.
+  - **New page per how-to:** works.
+  - **Speed, in Chrome on this PC:** café example (88 guides) 495 pages in 39 seconds, then 6
+    seconds to save a 9 MB PDF. Largest manual (170 guides) 934 pages in 111 seconds, then 15
+    seconds for a 17 MB PDF. It slows down as the document grows. Phones will be slower; not
+    measured.
+  - **Size:** the library adds about 500 KB to the page (about 2.3 MB today).
+  - **Findings to act on:** (1) the manual is much longer than the "about 300 pages" the handover
+    assumed: 495 pages for a typical business; (2) visitors need a progress message while the
+    pages are laid out, and it must not run until they ask for the printable version; (3) the
+    built-in preview pane can't run it when it isn't on screen, so check it in a real browser;
+    (4) not yet tested: an index at the back (same mechanism as the contents, so expected to
+    work), Firefox and Safari, a phone, and how tables split across pages on every guide.
+  - **Recommendation (Suggested by Claude):** use Paged.js for the manual layout (#5). Fallbacks if
+    it proves too slow on phones: make the PDF on the server, or drop page numbers from the
+    contents on small devices.
+- 🔨 **#5 Finished manual layout** (logged 2026-12-03, from the handover; D-010). Cover, front and
   back matter, contents, index, new page per how-to, three layers. Depends on #4.
+  **Built in v0.5.0** (see Shipped), at Stephen's request on 2026-12-10. **Still open:** (1) the
+  disclaimer, privacy and copyright wording are Claude's drafts awaiting a solicitor (#10), and
+  the company's registered details for the legal page; (2) footnotes were not added: the guides
+  have none, and "figures as at" sits in every footer instead; (3) borders are light rules under
+  headings and above the footer, as Claude suggested, not a frame round each page; tell Claude if
+  you'd prefer a frame; (4) cover details chosen by Claude: business name, your name, and town or
+  area, all optional; (5) not checked in Firefox, Safari or on a phone.
   **Stephen's instructions for the downloaded manual (2026-12-07):** overall it must be in Barely
   Artificial branding, clear and easy to read, perhaps with suitable borders and footnotes.
   1. **Cover:** the visitor's business name and details, plus Barely Artificial's information and
@@ -232,9 +318,11 @@ order was suggested in the handover.
   filled in. Agreed approach: tick boxes work in the on-screen manual and are remembered on the
   visitor's device (needs saving, #6), and the checklists alone can be saved as a Word document.
   The whole manual is not exported to Word, because that would mean building and maintaining a
-  second layout beside the PDF. Open questions: None yet; not investigated in code.
-- ⏳ **#19 Additions to the downloaded manual** (logged 2026-12-07, Suggested by Claude; all seven
-  agreed by Stephen the same day). Build with #5.
+  second layout beside the PDF. Open questions: None yet; not investigated in code. Saving (#6)
+  shipped in v0.5.0, so this is no longer blocked. The printed checklists have empty boxes to tick
+  by hand.
+- ✅ **#19 Additions to the downloaded manual** (logged 2026-12-07, Suggested by Claude; all seven
+  agreed by Stephen the same day). Built with #5 in v0.5.0: all seven, (a) to (g).
   (a) A "What you told us" page listing the visitor's answers, so they or an adviser can see what
   the manual is based on. (b) A footer on every page with the business name, page number, the
   date the manual was made and "figures as at", because the figures go out of date. (c) A
@@ -242,8 +330,12 @@ order was suggested in the handover.
   trading. (d) One master checklist at the back that gathers every tick list. (e) A plain-English
   glossary. (f) A page of official contacts and links (HMRC, Companies House and so on).
   (g) Contents entries that can be clicked in the PDF.
-- ⏳ **#6 Short first pass and saving** (logged 2026-12-03, from the handover; D-008,
-  D-009). About 10 to 12 core questions, provisional starter manual, section stepper, "about N
+- 🔨 **#6 Short first pass and saving** (logged 2026-12-03, from the handover; D-008,
+  D-009). **Saving built in v0.5.0** (every point in the agreed detail below). The open question
+  about how long a saved copy is kept was settled by Claude as "until Start again or the browser's
+  data is cleared", and the privacy notice says so; tell Claude if you want an expiry date.
+  **Still to do:** the short first pass (about 10 to 12 core questions, "about N questions left",
+  one question per screen). It needs Stephen to agree which questions go first. About 10 to 12 core questions, provisional starter manual, section stepper, "about N
   questions left", auto-save, Save and Load. Open question: should Claude propose the first-pass
   questions from the existing sections for Stephen to confirm? (A section progress bar shipped in
   v0.2.0; "about N questions left" and one question per screen belong here.)
@@ -296,6 +388,13 @@ order was suggested in the handover.
 - ⏳ **#10 Legal pages and solicitor review** (logged 2026-12-03, from the handover; D-011, D-012).
   Terms, privacy, cookies statement, copyright and OGL attribution; the required tick box and
   disclaimers. Waiting on Stephen for Barely Artificial's legal form and a solicitor.
+  **v0.5.0 (2026-12-10):** the tick box and the manual's disclaimer are built, and a generic
+  privacy notice is in the app's footer and the manual. Stephen asked Claude for generic privacy
+  wording; Claude wrote it to cover what UK GDPR asks a notice to say, based on how the app
+  actually works (answers saved only on the device, Cloudflare hosting, no cookies, no tracking).
+  The disclaimer and copyright wording are also Claude's. All of it is in `src/book.js` and lists
+  for the solicitor are in `docs/content/legal-wording-draft.md`. Still to do: the solicitor's
+  review, terms and conditions, and Barely Artificial's registered details.
 - ⏳ **#11 Content refresh** (logged 2026-12-03, from the handover). Re-check dated figures, ERA
   dates, subscription rules and business rates relief; scan the guides and on-screen wording for the
   brand guide's banned words; refresh "Figures to check".

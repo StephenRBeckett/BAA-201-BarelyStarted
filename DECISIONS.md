@@ -89,7 +89,7 @@ note.
 ## D-008 — Saving: browser auto-save plus a plan file
 
 - Date: 2026-11-25
-- Status: Accepted, not built
+- Status: Built in v0.5.0 (details in D-025)
 - Decided by: Stephen
 - Decision: Auto-save in the visitor's browser, plus "Save my plan" (download) and "Load my plan"
   (upload). Accounts and cross-device sign-in come later, as a separate layer.
@@ -109,7 +109,7 @@ note.
 ## D-010 — Manual format
 
 - Date: 2026-11-25
-- Status: Accepted, not built
+- Status: Built in v0.5.0 (details in D-024; the A-Z index lists topics and guides, not every word)
 - Decided by: Stephen
 - Decision: Three layers (Start here; roadmap with tick-off checklists; full guides). Personalised
   cover kept in the browser only. Every how-to starts on a new page. Contents with page numbers and
@@ -120,7 +120,7 @@ note.
 ## D-011 — Tick box and layered disclaimers
 
 - Date: 2026-11-25
-- Status: Accepted, not built
+- Status: Built in v0.5.0 (tick box and manual disclaimer; wording awaits a solicitor, #10)
 - Decided by: Stephen
 - Decision: A required tick box, "I understand this is general information only", before the
   manual is generated. Disclaimers on the questionnaire, the manual's first page and the footer:
@@ -301,3 +301,44 @@ note.
   liability and motor in the data). If a tool gains a new kind of result, its view needs
   updating or it falls back to the old table.
 - References: roadmap v0.4.0 entry and #17; `VIEWS` in `src/template.html`
+
+## D-024 — How the printable manual is made
+
+- Date: 2026-12-10
+- Status: Built in v0.5.0
+- Decided by: Stephen (to build #5 and #19 with Paged.js, after the #4 test); the details are
+  Claude's implementation choices, not reviewed by the owner.
+- Decision: the printable manual opens in a new tab, where Paged.js 0.4.3 lays it out as numbered
+  A4 pages. The library is built into the page (no outside requests). BarelyStarted fills in the
+  page numbers itself once layout is finished, holding space for each one ("888", hidden) so
+  nothing moves; Paged.js's own `target-counter` is not used. Author-facing parts of each guide
+  ("Figures to verify", worked examples for testing, the repeated one-line disclaimer) are left
+  out of the printed copy; the figures notes are gathered at the back. A checkpoint with no text
+  of its own is listed on its phase page but gets no page. Cover details are three optional
+  questions in section J. The D-011 tick box is required before making the manual or reading it
+  on screen.
+- Why: browser print can't number a contents list. `target-counter` re-checks every earlier page
+  for each reference and took 134 seconds on the café manual (405 pages) against 27 seconds this
+  way. A new tab keeps the pages and print styles apart from the app.
+- Consequences: a manual of more than 999 pages could have a page number slightly wider than its
+  space (the largest manual is under that). If a pop-up blocker stops the new tab, the app shows
+  a link to open it instead.
+- References: roadmap v0.5.0 and #4, #5, #19; `src/book.js`; D-010, D-011
+
+## D-025 — Saving: where, for how long, and the developer view
+
+- Date: 2026-12-10
+- Status: Built in v0.5.0
+- Decided by: Stephen (the saving design, 2026-12-07, D-008); Claude chose the details below
+  (implementation choices, not reviewed by the owner).
+- Decision: answers, cover details and the current section are kept in the browser's
+  `localStorage` under one key on the device. They stay until "Start again" or the browser's data
+  is cleared; there is no expiry. "Save my plan" downloads the same data as a JSON file; "Load a
+  plan" accepts only a file marked as a BarelyStarted plan, keeps only the expected parts, and
+  asks before replacing existing answers. The developer view (`?dev`) never saves or offers a
+  saved plan. Calculator numbers and the theme choice are not saved.
+- Why: D-008 asked for device saving plus a plan file, and no server. An expiry date would delete
+  plans people mean to come back to; the privacy notice tells people how to clear it.
+- Consequences: the "nothing stored" promise is replaced with "saved only on this device and never
+  sent to us". Anyone using the same browser can see a saved plan; the privacy notice says so.
+- References: roadmap v0.5.0 and #6; D-008; `src/main-ui.js` (saving section)

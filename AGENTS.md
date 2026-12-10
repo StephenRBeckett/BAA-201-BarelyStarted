@@ -67,7 +67,8 @@ Carried over from the Claude Chat `CLAUDE.md` (kept unchanged in
   buttons use Deep Navy because Mid Blue is too faint for small text.
 - **No outside requests.** Fonts and logos are embedded by `src/build.js` (D-020). Don't add links
   to fonts, scripts or images on other sites.
-- **The theme choice isn't stored**, to keep the no-cookies, nothing-stored promise.
+- **Saving stays on the device** (D-008, D-025). Answers are kept in the browser's own storage and
+  never sent anywhere; no cookies. The theme choice isn't stored.
 - **No affiliate links to financial products.** No cookies; cookie-free analytics only.
 - **Don't invent facts, fees, thresholds or dates.** Anything dated goes on the "Figures to check"
   list and needs a source (gov.uk, HMRC, Companies House, etc.).
