@@ -99,7 +99,7 @@ note.
 ## D-009 — Short first pass, then optional detail
 
 - Date: 2026-11-25
-- Status: Accepted, not built
+- Status: Built in v0.6.0 (see D-026); one question per screen not built
 - Decided by: Stephen
 - Decision: A short first-pass questionnaire of about 10 to 12 core questions produces a
   provisional starter manual. Optional sections add detail. Progress shows a section stepper and
@@ -342,3 +342,30 @@ note.
 - Consequences: the "nothing stored" promise is replaced with "saved only on this device and never
   sent to us". Anyone using the same browser can see a saved plan; the privacy notice says so.
 - References: roadmap v0.5.0 and #6; D-008; `src/main-ui.js` (saving section)
+
+## D-026 — Quick start makes an "essentials" manual
+
+- Date: 2026-12-15
+- Status: Built in v0.6.0
+- Decided by: Stephen (the quick start, its 12 questions, "Add more detail", the five example
+  manuals and their design, all accepted on 2026-12-15; the essentials manual chosen on
+  2026-12-15). Claude chose the details below (implementation choices, not reviewed by the owner).
+- Decision: the welcome screen offers "Quick start" (12 questions) or "Full manual". A quick start
+  makes an essentials manual: every guide its answers call for, each cut to title, when to do it,
+  figures date, the list of step headings and the checklist (overviews and decision guides, which
+  have no numbered steps, keep their first section). Questions not asked add nothing; "not sure"
+  still adds guides. The essentials manual says what it is on its cover, "Start here" and the
+  manual screen, lists the sections not asked about, and names four legal duties to check anyway
+  (ICO fee, VAT registration, vehicle insurance for business use, EORI). "Add more detail" switches
+  to the full questionnaire and keeps every answer. Saved plans record which version is in use.
+  The master checklist is left out of the essentials manual, because each short guide already ends
+  with its checklist.
+- Why: Claude tested the 12 questions on the example businesses first. Their answers call for
+  almost every guide, so fewer questions alone gave the same 400-page manual. Cutting each guide
+  to its steps and checklist makes it about a quarter of the length (café: 100 pages, not 405).
+  The alternative, full guides with fewer questions, didn't make the manual shorter.
+- Consequences: an essentials manual leaves out costs, common mistakes and official links, and
+  any guide tied to a question not asked (for example data protection, VAT detail, stock and
+  imports). The legal-duty list is Claude's wording and goes to the solicitor (#10).
+- References: roadmap v0.6.0, #6 and #20; D-009; `src/main-ui.js` (quick start and samples),
+  `src/book.js` (`essentials`, `sampleDoc`)

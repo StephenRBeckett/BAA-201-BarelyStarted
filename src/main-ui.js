@@ -8,6 +8,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const st = M.newState();
   st.cover = {};
+  st.mode = "full";
   const DEV = !!window.BS_DEV;
   const ui = { step: "A", structMode: null, g24: null, openTool: null, scenario: "", started: DEV, counts: null, sideOpen: false, toolAuto: true, toolEdit: {}, toolSkip: {}, scrollTool: false, ack: false, ackErr: false, bookUrl: null };
   const secTitle = {};
@@ -15,11 +16,43 @@
   secTitle.T = "Decision tools for you";
   secTitle.R = "Your manual";
 
+  // ---------- quick start (roadmap #6, D-009, D-026) ----------
+  // The quick start asks only the questions that change the manual most. Its manual shows every
+  // guide that applies in short form (the "essentials"). "Add more detail" switches to the full
+  // questionnaire, keeping every answer. Legal structure (section B) is the twelfth question.
+  const QUICK_Q = ["A1", "A2", "A3", "A5", "A6", "A7", "A9", "A10", "C1", "C3", "E3"];
+  const quick = () => st.mode === "quick";
+  function shownQuestions(sec, s) {
+    const S0 = s || st;
+    return M.visibleQuestions(S0, sec).filter((q) => S0.mode !== "quick" || QUICK_Q.includes(q.id));
+  }
   function stepList() {
     const out = [];
-    ["A", "B", "C", "D", "E", "F", "G", "H"].forEach((sec) => { if (sec === "B" || M.visibleQuestions(st, sec).length) out.push(sec); });
+    if (quick()) {
+      ["A", "B", "C", "E"].forEach((sec) => { if (sec === "B" || shownQuestions(sec).length) out.push(sec); });
+      out.push("J", "R");
+      return out;
+    }
+    ["A", "B", "C", "D", "E", "F", "G", "H"].forEach((sec) => { if (sec === "B" || shownQuestions(sec).length) out.push(sec); });
     out.push("I", "T", "J", "R");
     return out;
+  }
+  const answered = (q, s) => (s || st).a[q.sets] !== undefined || (s || st).u.includes(q.sets);
+  // Questions still to answer in the given steps (flows and per-decision lists aren't counted).
+  function questionsLeft(steps) {
+    let n = 0;
+    steps.forEach((sec) => {
+      if (sec === "B") { if (!st.a.structure && !st.u.includes("structure")) n++; return; }
+      shownQuestions(sec).forEach((q) => { if (q.type !== "flow" && q.type !== "per_decision" && q.type !== "date" && !answered(q)) n++; });
+    });
+    return n;
+  }
+  // Sections with questions the quick start didn't ask, for "Not asked about yet".
+  function notAsked(s) {
+    const S0 = s || st;
+    if (S0.mode !== "quick") return [];
+    const full = Object.assign({}, S0, { mode: "full" });
+    return D.sections.filter((sec) => !["B", "I", "J"].includes(sec.id) && M.visibleQuestions(full, sec.id).some((q) => !QUICK_Q.includes(q.id) && q.type !== "flow" && !answered(q, S0))).map((sec) => sec.title);
   }
 
   // ---------- questions ----------
@@ -432,7 +465,7 @@
       p.items.forEach((x) => {
         if (x.kind === "hub") { body += `<h2 style="margin-top:18px">${esc(x.title)}</h2>`; return; }
         const flags = x.flags.length ? `<div class="warn">${x.flags.map(esc).join(" · ")}${x.flags.includes("Structure needed") ? ". Decide your legal structure first (Guide 3.2). This step differs by structure." : ""}</div>` : "";
-        if (GUIDES[x.id]) { have++; const vt = variantText(x.id, GUIDES[x.id], m);
+        if (GUIDES[x.id]) { have++; const vt = variantText(x.id, GUIDES[x.id], m); if (quick()) vt.text = window.BSBook.essentials(vt.text);
       body += `<div class="gd card">${flags}${nationHtml(GUIDES[x.id], m.S.nation)}${vt.hidden ? `<div class="meta noprint">Sections for other legal structures are hidden in this guide because they do not apply to your structure. Change your structure to see them.</div>` : ""}${md(vt.text)}</div>`; }
         else { miss++; body += `<div class="card">${flags}<strong>${esc(x.id)} ${esc(x.title)}</strong><div class="meta">Full text is not loaded into this preview yet. It is in the Project as the guide file for ${esc(x.id)}.</div></div>`; }
       });
@@ -450,16 +483,16 @@
   const store = (() => { try { const k = "barelystarted.test"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
   let saveOk = !!store;
   const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
-  function planData() { return { a: st.a, u: st.u, routes: st.routes, t: st.t, cover: st.cover, step: ui.step }; }
+  function planData() { return { a: st.a, u: st.u, routes: st.routes, t: st.t, cover: st.cover, mode: st.mode, step: ui.step }; }
   // Only the expected parts of a plan are kept, so a damaged or edited file can't break the app.
   function cleanPlan(p) {
     if (!isObj(p) || !isObj(p.a)) return null;
     const cover = {};
     if (isObj(p.cover)) ["name", "owner", "place"].forEach((k) => { if (typeof p.cover[k] === "string") cover[k] = p.cover[k].slice(0, 80); });
-    return { a: p.a, u: Array.isArray(p.u) ? p.u.filter((x) => typeof x === "string") : [], routes: isObj(p.routes) ? p.routes : {}, t: isObj(p.t) ? p.t : {}, cover, step: typeof p.step === "string" ? p.step : "A" };
+    return { a: p.a, u: Array.isArray(p.u) ? p.u.filter((x) => typeof x === "string") : [], routes: isObj(p.routes) ? p.routes : {}, t: isObj(p.t) ? p.t : {}, cover, mode: p.mode === "quick" ? "quick" : "full", step: typeof p.step === "string" ? p.step : "A" };
   }
   function applyPlan(p) {
-    st.a = p.a; st.u = p.u; st.routes = p.routes; st.t = p.t; st.cover = p.cover;
+    st.a = p.a; st.u = p.u; st.routes = p.routes; st.t = p.t; st.cover = p.cover; st.mode = p.mode;
     ui.openTool = null; ui.toolAuto = true; ui.toolEdit = {}; ui.toolSkip = {}; ui.toolDraft = {}; ui.counts = null; ui.ack = false; ui.ackErr = false; ui.bookUrl = null; ui.full = false;
     ui.structMode = st.a.structure_status === "help" ? "help" : st.a.structure_status === "undecided" ? "learn" : st.a.structure_status ? "known" : null;
     ui.b2 = st.a.structure_status === "undecided" ? "undecided" : null;
@@ -535,12 +568,66 @@
   function getManualHtml() {
     const c = st.cover || {};
     return `<div class="card get-manual" id="get-manual"><h2>Get your manual</h2>
-      <p>Your printable manual has a cover, contents and an index with page numbers, a "Start here" page, every guide on its own page, a master checklist, a glossary, official contacts and pages for notes. It opens in a new tab as A4 pages, ready to print or save as a PDF, and takes about a minute to lay out.</p>
+      <p>${quick() ? "Your printable essentials manual has a cover, contents and an index with page numbers, a \"Start here\" page, every guide that applies in short form (when to do it, the steps and a checklist), a glossary, official contacts and pages for notes." : "Your printable manual has a cover, contents and an index with page numbers, a \"Start here\" page, every guide on its own page, a master checklist, a glossary, official contacts and pages for notes."} It opens in a new tab as A4 pages, ready to print or save as a PDF, and takes ${quick() ? "a few seconds" : "about a minute"} to lay out.</p>
       <p class="meta">Cover: ${c.name ? esc(c.name) : "no business name yet"}${c.owner ? ", prepared for " + esc(c.owner) : ""}. <button class="linkbtn" data-step="J" type="button">Change the cover details</button></p>
       <label class="opt ack"><input type="checkbox" id="ack" ${ui.ack ? "checked" : ""}> <span>I understand this manual is general information only, not legal, tax or financial advice, and that I should check the figures and take professional advice where I need it.</span></label>
       ${ui.ackErr && !ui.ack ? `<p class="err" id="ack-err" role="alert">Tick the box above first, then try again.</p>` : ""}
       <div class="row" style="margin:12px 0 0"><button class="act primary" id="make-book" type="button">Make my printable manual</button><button class="act" data-full="1" type="button">Read it on screen</button></div>${bookLink()}
       <p class="meta" style="margin-top:14px">Your answers are saved on this device. To use them on another device or share them with a business partner, <button class="linkbtn" id="save-plan" type="button">save your plan as a file</button>.</p>${flashHtml()}</div>`;
+  }
+
+  function quickNoteHtml() {
+    if (!quick()) return "";
+    const na = notAsked();
+    const fullLeft = (() => { st.mode = "full"; const n = questionsLeft(stepList().filter((x) => x !== "R")); st.mode = "quick"; return n; })();
+    return `<div class="card quick-note"><h2>This is your essentials manual</h2>
+      <p>It's built from your quick-start answers and covers every guide that applies to you, each in short form: when to do it, the steps, and a checklist.${na.length ? ` <strong>Not asked about yet:</strong> ${na.map(esc).join("; ")}.` : ""}</p>
+      <p>Answer about ${fullLeft} more questions to add anything that's missing and get every guide in full, with costs, common mistakes and official links. Your answers so far are kept.</p>
+      <button class="act primary" id="more-detail" type="button">Add more detail</button></div>`;
+  }
+
+  // ---------- sample manuals (roadmap #20) ----------
+  // Five of the tested example businesses, each with the guide shown in full.
+  const SAMPLES = [
+    { key: "T2", label: "Café run by two friends", guide: "5.4" },
+    { key: "T1", label: "Freelance web designer", guide: "11.5" },
+    { key: "T3", label: "Online shop importing homeware", guide: "15.3" },
+    { key: "T5", label: "Plumber with a van", guide: "19.7" },
+    { key: "T6", label: "Childminder working from home", guide: "19.4" }
+  ];
+  const scenIndex = (key) => MAINDATA.scenarios.findIndex((s) => s.name.split(" ")[0] === key);
+  function sampleState(i) {
+    const s = MAINDATA.scenarios[i], x = M.newState();
+    x.a = JSON.parse(JSON.stringify(s.a)); x.u = s.u.slice(); x.routes = Object.assign({}, s.routes); x.t = {}; x.cover = {}; x.mode = "full";
+    (s.runs || []).forEach((r) => { try { M.applyTool(x, r.id, r.a); } catch (e) { /* skip a run that no longer applies */ } });
+    return x;
+  }
+  function sampleHtml() {
+    if (ui.sample === "pick") {
+      return `<p class="eyebrow" style="padding-top:20px">// example manuals</p><h1 class="q-title" tabindex="-1">See an example manual</h1>
+        <p>Choose a business like yours. You'll see some of the pages from its manual: the cover, the contents and index, "Start here", one guide in full and part of the checklist.</p>
+        <div class="sample-pick">${SAMPLES.map((x, k) => `<button class="card" data-sample="${k}" type="button"><strong>${esc(x.label)}</strong><span class="meta">${M.manual(sampleState(scenIndex(x.key))).ids.length} guides</span></button>`).join("")}</div>
+        <div class="row"><button class="act" id="sample-back" type="button">Back</button></div>`;
+    }
+    const x = SAMPLES[ui.sample], m = M.manual(sampleState(scenIndex(x.key)));
+    const pages = Math.round((m.ids.length * 4.5 + 15) / 50) * 50;
+    return `<p class="eyebrow" style="padding-top:20px">// example manual</p><h1 class="q-title" tabindex="-1">Example: ${esc(x.label)}</h1>
+      <p>The full manual for this business has ${m.ids.length} guides in ${m.phases.length} phases, about ${pages} pages. Here are some of its pages. Each one is marked "Sample".</p>
+      <div class="row"><button class="act primary" id="sample-back" type="button">Start my own manual</button><button class="act" data-sample="pick" type="button">Choose another example</button></div>
+      <iframe id="sample-frame" class="sample-frame" title="Example manual pages for: ${esc(x.label)}"></iframe>
+      <div class="row"><button class="act primary" id="sample-back2" type="button">Start my own manual</button><button class="act" data-sample="pick" type="button">Choose another example</button></div>`;
+  }
+  function mountSample(fr) {
+    const x = SAMPLES[ui.sample];
+    const b2 = container.querySelector("#sample-back2");
+    if (b2) b2.onclick = () => { ui.sample = null; ui.focusTitle = true; render(); window.scrollTo(0, 0); };
+    const fit = () => { try { fr.style.height = fr.contentDocument.documentElement.scrollHeight + "px"; } catch (e) { /* keep the default height */ } };
+    fr.onload = () => { fit(); try { fr.contentDocument.fonts.ready.then(fit); } catch (e) { /* fonts already in */ } };
+    fr.srcdoc = window.BSBook.sampleDoc(bookParts(sampleState(scenIndex(x.key))), x);
+    if (!window.BS_sampleFit) {
+      window.BS_sampleFit = true;
+      window.addEventListener("resize", () => { const f2 = document.getElementById("sample-frame"); try { if (f2) f2.style.height = f2.contentDocument.documentElement.scrollHeight + "px"; } catch (e) { /* not loaded yet */ } });
+    }
   }
 
   // ---------- result: manual contents ----------
@@ -549,12 +636,12 @@
   function manualHtml() {
     const m = M.manual(st);
     const buttons = `<button class="act" data-goto="start">Change my answers</button><a class="act" href="#get-manual">Get my manual</a>`;
-    let h = `<div class="m-head"><div style="flex:1 1 420px"><p class="eyebrow">// your business manual</p><h1 class="q-title" tabindex="-1">Your set-up manual</h1>
+    let h = `<div class="m-head"><div style="flex:1 1 420px"><p class="eyebrow">// your business manual</p><h1 class="q-title" tabindex="-1">${quick() ? "Your essentials manual" : "Your set-up manual"}</h1>
       <p>${m.provisional ? "Some of your answers are \"not sure\" or your structure is undecided, so this list includes more than you may need. Pages added for that reason are marked \"Check whether this applies\". Change an answer and the list updates." : "Built from your answers. Change any answer and the list updates."}</p></div>
       <div class="row" style="margin:0">${buttons}</div></div>
       <div class="stats"><div class="card"><div class="big">${m.ids.length}</div><div class="l">guide pages in your manual${m.provisional ? `<span class="tag" style="color:var(--amber);border-color:var(--amber)">Provisional</span>` : ""}</div></div>
       <div class="card"><div class="big">${m.phases.length}</div><div class="l">phases, in the order you'll need them</div></div>
-      <div class="card"><div class="big">${m.files.filter((x) => x.kind === "dec").length}</div><div class="l">"help me decide" tools included</div></div></div>` + getManualHtml();
+      <div class="card"><div class="big">${m.files.filter((x) => x.kind === "dec").length}</div><div class="l">"help me decide" tools included</div></div></div>` + quickNoteHtml() + getManualHtml();
     m.banners.forEach((b) => { h += `<div class="warn">${esc(b)}</div>`; });
     if (m.blockers.length) h += `<div class="card"><strong>Do not trade until</strong><ul class="items">${m.blockers.map((b) => `<li>${esc(b.text)}<div class="meta">From tool ${esc(b.from)}</div></li>`).join("")}</ul></div>`;
     m.phases.forEach((p) => {
@@ -582,7 +669,7 @@
         <p class="eyebrow">// free. UK only. no sign-up.</p>
         <h1 tabindex="-1">The manual your business didn't come with.</h1>
         <p class="lede">Tell us what you're starting. We'll write the set-up manual for it: every step, cost and deadline, in order.</p>
-        ${ui.resume ? resumeHtml() : `<button class="btn lg" id="start" type="button">Start my manual</button>`}
+        ${ui.resume ? resumeHtml() : `<div class="choice2"><button class="btn lg" id="start-quick" type="button">Quick start<span>${QUICK_Q.length + 1} questions, about 5 minutes. A shorter essentials manual.</span></button><button class="act lg" id="start-full" type="button">Full manual<span>About ${D.questions.filter((q) => q.type !== "flow" && q.type !== "per_decision").length} questions, about 20 minutes. Every guide in full.</span></button></div><p class="meta" style="margin-top:10px">You can start quick and add more detail later. Not sure what you'll get? <button class="linkbtn" id="see-sample" data-sample="pick" type="button">See an example manual</button></p>`}
         <p class="meta save-line">Your answers save on this device as you go, so you can close the page and come back. They're never sent to us. <button class="linkbtn" id="load-plan" type="button">Load a saved plan file</button></p>
         ${flashHtml()}
         <ul class="facts"><li>${D.sections.length} short sections</li><li>${Object.keys(GUIDES).length} how-to guides behind it</li><li>Saved on your device, never sent to us</li><li>"Not sure" is always an answer</li></ul>
@@ -621,7 +708,7 @@
   // ---------- scenarios ----------
   function loadScenario(i) {
     const s = MAINDATA.scenarios[i];
-    st.a = JSON.parse(JSON.stringify(s.a)); st.u = s.u.slice(); st.routes = Object.assign({}, s.routes); st.t = {}; st.cover = {};
+    st.a = JSON.parse(JSON.stringify(s.a)); st.u = s.u.slice(); st.routes = Object.assign({}, s.routes); st.t = {}; st.cover = {}; st.mode = "full";
     ui.openTool = null; ui.toolAuto = true; ui.toolEdit = {}; ui.toolSkip = {};
     ui.toolDraft = {}; ui.structMode = st.a.structure_status === "help" ? "help" : st.a.structure_status === "undecided" ? "learn" : st.a.structure_status ? "known" : null;
     if (st.a.structure_status === "undecided") ui.b2 = "undecided";
@@ -663,6 +750,7 @@
     const done = () => { bind(); settleFocus(key); };
     if (ui.full) { container.innerHTML = fullManualHtml(); done(); return; }
     if (curTab === "manual") { container.innerHTML = manualHtml(); done(); return; }
+    if (ui.sample != null && !ui.started) { container.innerHTML = sampleHtml(); done(); return; }
     if (!ui.started) { container.innerHTML = welcomeHtml(); done(); return; }
     const steps = stepList();
     if (!steps.includes(ui.step)) ui.step = steps[0];
@@ -678,13 +766,13 @@
     if (ui.step === "B") body = structPanel();
     else if (ui.step === "I") body = `<div class="card">${guidanceHtml()}</div>`;
     else if (ui.step === "T") body = toolsHtml();
-    else body = M.visibleQuestions(st, ui.step).map((x) => `<div class="card">${qHtml(x)}</div>`).join("") + (ui.step === "J" ? coverHtml() : "");
+    else body = shownQuestions(ui.step).map((x) => `<div class="card">${qHtml(x)}</div>`).join("") + (ui.step === "J" ? coverHtml() : "");
     const side = sideHtml();
     container.innerHTML = `${devRow}<div class="q-layout"><section>
-        <div class="progress"><span>Section ${idx + 1} of ${total}</span><div class="track" role="progressbar" aria-label="Progress through the sections" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${idx + 1}"><div class="fill" style="width:${Math.round(((idx + 1) / total) * 100)}%"></div></div>${savedNote()}</div>
+        <div class="progress"><span>Section ${idx + 1} of ${total}${(() => { const n = questionsLeft(steps.slice(idx)); return n ? ` · about ${n} ${n === 1 ? "question" : "questions"} left` : ""; })()}</span><div class="track" role="progressbar" aria-label="Progress through the sections" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${idx + 1}"><div class="fill" style="width:${Math.round(((idx + 1) / total) * 100)}%"></div></div>${savedNote()}</div>
         ${dots}
         ${side.mobile}
-        <p class="eyebrow">// section ${idx + 1} of ${total}</p>
+        <p class="eyebrow">// ${quick() ? "quick start, " : ""}section ${idx + 1} of ${total}</p>
         <h1 class="q-title" tabindex="-1">${esc(secTitle[ui.step])}</h1>
         <div id="stepbody" data-step-body="${ui.step}">${body}</div>
         <div class="q-nav"><button class="act" id="back" ${idx === 0 ? "disabled" : ""}>Back</button><button class="act primary" id="next">${steps[idx + 1] === "R" ? "Show my manual" : "Next"}</button><span class="sp"></span><button class="linkbtn" id="save-plan" type="button">Save my plan</button><button class="linkbtn" id="load-plan" type="button">Load a plan</button><button class="linkbtn" id="reset" type="button">Start again</button></div>${flashHtml()}
@@ -698,10 +786,25 @@
     const top = () => window.scrollTo(0, 0);
     const startBtn = root.querySelector("#start");
     if (startBtn) startBtn.onclick = () => { ui.started = true; ui.focusTitle = true; render(); top(); };
+    const begin = (mode) => { st.mode = mode; ui.started = true; ui.step = "A"; ui.focusTitle = true; render(); top(); };
+    const sq = root.querySelector("#start-quick"), sf = root.querySelector("#start-full");
+    if (sq) sq.onclick = () => begin("quick");
+    if (sf) sf.onclick = () => begin("full");
+    const md2 = root.querySelector("#more-detail");
+    if (md2) md2.onclick = () => {
+      st.mode = "full"; ui.full = false;
+      const all = stepList(), first = all.find((sec) => sec !== "R" && questionsLeft([sec]) > 0);
+      ui.step = first || "A"; ui.started = true; ui.focusTitle = true; ui.flash = "You're now on the full questionnaire. Your answers so far are kept."; render(); top();
+    };
+    root.querySelectorAll("[data-sample]").forEach((b) => b.onclick = () => { ui.sample = b.dataset.sample === "pick" ? "pick" : +b.dataset.sample; ui.focusTitle = true; render(); top(); });
+    const sb = root.querySelector("#sample-back");
+    if (sb) sb.onclick = () => { ui.sample = null; ui.focusTitle = true; render(); top(); };
+    const fr = root.querySelector("#sample-frame");
+    if (fr) mountSample(fr);
     const rg = root.querySelector("#resume-go");
     if (rg) rg.onclick = () => { const p = ui.resume.plan; ui.resume = null; applyPlan(p); render(); top(); };
     const rn = root.querySelector("#resume-new");
-    if (rn) rn.onclick = () => window.BS_confirmReset(() => { clearSaved(); ui.resume = null; ui.started = true; ui.step = "A"; ui.focusTitle = true; render(); top(); });
+    if (rn) rn.onclick = () => window.BS_confirmReset(() => { clearSaved(); ui.resume = null; ui.started = false; ui.step = "A"; ui.focusTitle = true; render(); top(); });
     const sp = root.querySelector("#save-plan");
     if (sp) sp.onclick = savePlanFile;
     root.querySelectorAll("#load-plan").forEach((b) => b.onclick = loadPlanFile);
@@ -709,7 +812,7 @@
     if (sc) sc.onchange = (e) => { if (e.target.value !== "") { loadScenario(+e.target.value); ui.counts = null; if (curTab !== "start") T.setTab("start"); else render(); } };
     const rs = root.querySelector("#reset");
     if (rs) rs.onclick = () => window.BS_confirmReset(() => {
-      st.a = {}; st.u = []; st.routes = {}; st.t = {}; st.cover = {}; clearSaved(); ui.ack = false; ui.ackErr = false; ui.bookUrl = null; ui.step = "A"; ui.structMode = null; ui.b2 = null; ui.g24 = null; ui.hook24 = null; ui.toolDraft = {}; ui.openTool = null; ui.toolAuto = true; ui.toolEdit = {}; ui.toolSkip = {}; ui.counts = null; ui.focusTitle = true; render(); top();
+      st.a = {}; st.u = []; st.routes = {}; st.t = {}; st.cover = {}; st.mode = "full"; clearSaved(); ui.started = false; ui.ack = false; ui.ackErr = false; ui.bookUrl = null; ui.step = "A"; ui.structMode = null; ui.b2 = null; ui.g24 = null; ui.hook24 = null; ui.toolDraft = {}; ui.openTool = null; ui.toolAuto = true; ui.toolEdit = {}; ui.toolSkip = {}; ui.counts = null; ui.focusTitle = true; render(); top();
     });
     const sm = root.querySelector("details.side-m");
     if (sm) sm.ontoggle = () => { ui.sideOpen = sm.open; };
@@ -780,10 +883,11 @@
   }
 
   // Everything the printable manual (book.js) needs from this screen.
-  function bookParts() {
+  function bookParts(s) {
+    const S0 = s || st;
     const fonts = Array.from(document.querySelectorAll("style")).map((x) => (x.textContent.match(/@font-face\{[^}]*\}/g) || []).join("\n")).join("\n");
     const logo = document.querySelector("img.logo-dark"), src = document.getElementById("paged-src");
-    return { m: M.manual(st), st, D, M, GUIDES, md, variantText, nationHtml, calendarAppendix, figuresAppendix,
+    return { m: M.manual(S0), st: S0, notAsked: notAsked(S0), D, M, GUIDES, md, variantText, nationHtml, calendarAppendix, figuresAppendix,
       toolTitle: (id) => (TOOL_PLAIN[id] || [])[0] || D.tool_titles[id] || id,
       fonts, logoDark: logo ? logo.src : "", pagedSrc: src ? src.textContent : "" };
   }

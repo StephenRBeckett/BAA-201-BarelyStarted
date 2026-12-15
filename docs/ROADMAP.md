@@ -10,6 +10,61 @@ Status key: ✅ Built · 🔨 In progress / partial · ⏳ Not started
 
 ## Shipped
 
+### v0.6.0 — Quick start, essentials manual and example manuals (2026-12-15)
+
+- **Quick start or full manual (#6, D-009, D-026):** the welcome screen now offers "Quick start:
+  12 questions, about 5 minutes" or "Full manual: about 50 questions, about 20 minutes". The quick
+  start asks where in the UK, how you're starting, where you are now, what you'll sell, activities
+  that need a licence, your customers, where you'll work from, selling online, other owners, legal
+  structure (including "not decided"), employing anyone and outside money. The progress bar now
+  also says "about N questions left".
+- **Essentials manual (D-026):** a quick start makes an essentials manual. It has every guide that
+  the quick answers call for, each cut to its title, when to do it, the figures date, the list of
+  steps and its checklist, with a line saying the full guide is in the full manual. The café
+  example is 100 pages instead of 405, and lays out in about 10 seconds instead of a minute.
+- **Why essentials, not just fewer questions:** Claude tested the 12 questions on the example
+  businesses before building. Those answers call for almost every guide, so a manual made from
+  fewer questions was the same size (the café still had 86 guides, about 400 pages). Stephen chose
+  the essentials version on 2026-12-15.
+- **Nothing legal silently dropped:** a question that hasn't been asked adds nothing to the
+  manual, unlike "not sure", which still adds guides. So the essentials manual says so on its
+  cover, its "Start here" page and the manual screen, lists the sections not asked about yet, and
+  "Start here" lists four legal duties to check anyway: the ICO data protection fee, VAT
+  registration over the threshold, business use on vehicle insurance and an EORI number for
+  importing or exporting. Each points to its guide. This wording is Claude's and goes to the
+  solicitor with the rest (#10).
+- **Add more detail:** a button on the manual screen switches to the full questionnaire, keeps
+  every answer, and starts at the first section with questions left, so nothing is asked twice.
+  Saving and plan files keep which version you're on.
+- **Example manuals (#20):** "See an example manual" on the welcome screen offers five examples:
+  a café run by two friends, a freelance web designer, an online shop importing homeware, a
+  plumber with a van and a childminder working from home. Each shows, as A4-style pages marked
+  "Sample", the cover, contents, "Start here", one guide in full (food business registration;
+  contracts and terms for business customers; setting up an online shop; construction trades and
+  CIS; registering a childcare business), the first part of the master checklist and the index,
+  with the size of the whole manual (for example "86 guides in 8 phases, about 400 pages"). They
+  are built from the guides each time, so they never go out of date and add no files. Contents and
+  index have no page numbers there, and the captions say the real manual has them.
+- **Printable manual on phones (bug reported by Stephen, 2026-12-15):** in v0.5.0 the printable
+  manual was cut off on a phone, with no way to scroll to the missing part. Cause: each A4 page is
+  794 pixels wide and was centred in a narrower screen, which pushes the left part off the edge,
+  where a browser cannot scroll (`src/book.js`, the page styles in the new tab). Reproduced in
+  headless Chrome at 375 pixels wide: each page started 209 pixels off screen. Fix: once the
+  pages are laid out, they shrink to fit the screen width (pinch to zoom in), and they no longer
+  centre in a way that can push them off screen. Printing and the saved PDF are unchanged. The
+  shrink waits until layout is finished, because applying it earlier changed how Paged.js split
+  the pages (56 pages instead of 100).
+- **Data or setup:** none. Saved plans from v0.5.0 load as the full version.
+- **Checked:** 174 of 174 tool examples, 20 of 20 scenarios and 4,000 random answer sets pass.
+  In the app: both start buttons, the quick sections (5 plus the manual), the "This is your
+  essentials manual" note, "Add more detail", saving and "Welcome back" keeping the quick version,
+  all five examples, phone width and dark theme. In headless Chrome: the printable manual at phone
+  width (pages fit the screen, same 100 pages, page numbers correct); the café essentials manual
+  (100 pages, 564 page references all correct, PDF links work) and the café full manual (405
+  pages, unchanged). Fixed during checking: the "See an example manual" link did nothing, and the
+  "Sample" mark overlapped headings at phone width. **Not checked:** Firefox, Safari, real phones,
+  a screen reader, printing the essentials manual by hand.
+
 ### v0.5.0 — Printable manual, saving and a privacy notice (2026-12-10)
 
 - **Printable manual (#5, #19, D-010):** "Make my printable manual" on the manual page opens the
@@ -334,12 +389,62 @@ order was suggested in the handover.
   trading. (d) One master checklist at the back that gathers every tick list. (e) A plain-English
   glossary. (f) A page of official contacts and links (HMRC, Companies House and so on).
   (g) Contents entries that can be clicked in the PDF.
-- 🔨 **#6 Short first pass and saving** (logged 2026-12-03, from the handover; D-008,
+- ✅ **#20 Sample manuals for 4 or 5 kinds of business** (logged 2026-12-15, raised by Stephen). **Built in v0.6.0**: Stephen accepted every suggestion below ("Yes, build both", 2026-12-15); see the Shipped entry.
+  So people can see what they'll get before they start, offer a choice of 4 or 5 industry
+  examples. Each shows a sample manual: the index and contents, to show how many topics it
+  covers, and some of the pages, but not the whole manual.
+  **Suggested by Claude (for Stephen to confirm):**
+  - A "See an example manual" link on the welcome screen, then a choice of five examples. The app
+    already has tested example businesses for: a café run by two friends, a freelance web
+    designer, an online shop importing homeware, a plumber with a van, and a childminder working
+    from home.
+  - The sample opens instantly on screen as A4-style pages marked "Sample": the cover, the
+    contents, "Start here", one complete guide, a page of the master checklist and the index.
+    Below it, a line such as "The full café manual is about 400 pages" and a "Start my manual"
+    button.
+  - Built from the app's own guides each time it's shown, so it never goes out of date when a
+    guide changes, adds no extra files, and stays inside the no-outside-requests rule. The
+    trade-off: the on-screen sample's contents and index can't show page numbers without the
+    27-second layout, so they list topics without numbers, with one note saying the real manual
+    has them. The alternative, a ready-made PDF extract for each example, shows exact page
+    numbers but must be remade by hand whenever guides change.
+  Open questions: (1) are those the right five industries? (2) which guide to show in full for
+  each (Claude suggests the one most specific to that business, such as food business
+  registration for the café)? (3) on-screen sample or ready-made PDF extracts?
+- ✅ **#6 Short first pass and saving** (logged 2026-12-03, from the handover; D-008,
+  **Light version built in v0.6.0** to Claude's suggestions below, which Stephen accepted on 2026-12-15, with one change agreed during the build: the quick manual is an "essentials" version (see D-026). Not built: one question per screen (logged as a separate idea below if wanted).
   D-009). **Saving built in v0.5.0** (every point in the agreed detail below). The open question
   about how long a saved copy is kept was settled by Claude as "until Start again or the browser's
   data is cleared", and the privacy notice says so; tell Claude if you want an expiry date.
   **Still to do:** the short first pass (about 10 to 12 core questions, "about N questions left",
-  one question per screen). It needs Stephen to agree which questions go first. About 10 to 12 core questions, provisional starter manual, section stepper, "about N
+  one question per screen). It needs Stephen to agree which questions go first.
+  **Stephen's request, 2026-12-15 (after testing v0.5.0): a "light version".** The questionnaire
+  is long and some people won't give it the time. When the app first opens, offer a choice: a
+  quick version with only the main questions, which makes a smaller, less detailed manual, or the
+  full questionnaire. Anyone who finishes the quick version can carry on and answer more
+  questions to get more in their manual. This is D-009's short first pass, now with Stephen's
+  design.
+  **Suggested by Claude (for Stephen to confirm):**
+  - Welcome screen: two choices, "Quick start: about 12 questions, about 5 minutes" and "Full
+    manual: about 50 questions, about 20 minutes". Both make the same kind of printable manual;
+    the quick one is shorter.
+  - Proposed quick questions (12): where in the UK (A1); starting, franchise or buying (A2);
+    where you are now (A3); what you'll sell (A5); activities that need a licence (A6); who your
+    customers are (A7); where you'll work from (A9); selling online (A10); other owners (C1);
+    legal structure (B1, including "not decided"); employing anyone (C3); needing outside money
+    (E3). These are the answers that change the manual most, including the licences and legal
+    duties people most often miss.
+  - The quick manual says clearly on its cover and "Start here" page that it covers the
+    essentials only, and lists the topics not yet asked about (for example stock and suppliers,
+    VAT, payments, customer data, branding, equipment and vehicles), with a button to answer them.
+  - "Add more detail" carries on from the quick answers into the remaining questions, section by
+    section, so nothing is asked twice. Saving keeps either version.
+  - "Not sure" still adds guides. A question not asked yet is different: it adds nothing until it
+    is answered, which is what makes the quick manual shorter.
+  Open questions: (1) are those the right 12 questions? (2) the names "Quick start" and "Full
+  manual"? (3) Claude to check, before building, how the engine treats a question that hasn't
+  been asked, so no legal must-do is silently dropped from a quick manual.
+  Earlier notes: about 10 to 12 core questions, provisional starter manual, section stepper, "about N
   questions left", auto-save, Save and Load. Open question: should Claude propose the first-pass
   questions from the existing sections for Stephen to confirm? (A section progress bar shipped in
   v0.2.0; "about N questions left" and one question per screen belong here.)

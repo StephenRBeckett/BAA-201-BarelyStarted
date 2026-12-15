@@ -166,6 +166,31 @@
     });
     return out.join("\n");
   }
+  // The essentials version of a guide, for the quick start (D-026): its title, when to do it, the
+  // figures date, the steps as a numbered list of their headings, and its checklist. Overviews and
+  // decision guides have no numbered steps, so they keep their first section instead.
+  function essentials(src) {
+    const head = [], steps = [], ticks = [], firstSec = [];
+    let sec = "", firstName = null, past = false;
+    src.split("\n").forEach((l) => {
+      if (/^#\s/.test(l)) { head.push(l); return; }
+      if (/^\*\*(When to do this|Costs and figures as at)/.test(l.trim())) { head.push(l.trim()); return; }
+      if (/^##\s/.test(l)) {
+        sec = l;
+        if (firstName === null) { if (!/Figures to verify|Worked examples/i.test(l)) firstName = l; } else past = true;
+        return;
+      }
+      if (firstName !== null && !past && sec === firstName) firstSec.push(l);
+      const m = /^###\s+Step\s*\d+[.:)]?\s*(.*)/i.exec(l);
+      if (m) steps.push(m[1].trim());
+      else if (/^\s*[-*]\s+\[( |x)\]\s+/.test(l)) ticks.push(l.trim());
+    });
+    let out = head.join("\n\n") + "\n\n";
+    if (steps.length) out += "## The steps\n\n" + steps.map((t, i) => (i + 1) + ". " + t).join("\n") + "\n\n";
+    else if (firstSec.length) out += firstName + "\n\n" + firstSec.join("\n") + "\n\n";
+    if (ticks.length) out += "## Checklist\n\n" + ticks.join("\n") + "\n\n";
+    return out + "*The full guide, with costs, common mistakes and official links, is in the full manual.*";
+  }
   function section(src, re) {
     const L = src.split("\n"), out = []; let on = false;
     L.forEach((l) => { if (/^##\s/.test(l)) on = re.test(l); else if (on) out.push(l); });
@@ -183,7 +208,8 @@
     const order = {}; items.forEach((x, i) => { order[x.id] = i; });
     const pgs = (ids) => ids.slice().sort((a, b) => order[a] - order[b]).map((id) => pg(gid(id))).join(", ");
     const texts = {};
-    items.forEach((x) => { if (GUIDES[x.id]) texts[x.id] = cleanGuide(variantText(x.id, GUIDES[x.id], m).text); });
+    const ess = st.mode === "quick";
+    items.forEach((x) => { if (GUIDES[x.id]) { const t = cleanGuide(variantText(x.id, GUIDES[x.id], m).text); texts[x.id] = ess ? essentials(t) : t; } });
     const sect = (id, title, inner, cls) => { toc.push({ id, title, level: 0 }); return `<section class="sect ${cls || ""}" id="${id}"><h1>${esc(title)}</h1>${inner}</section>`; };
     const link = (x) => `<a href="#${gid(x.id)}">${esc(x.id)} ${esc(x.title)}</a>`;
 
@@ -191,12 +217,13 @@
     const name = (cover.name || "").trim(), owner = (cover.owner || "").trim(), place = (cover.place || "").trim();
     const coverHtml = `<section class="cover"><div class="band">
         <img src="${H.logoDark}" alt="Barely Artificial">
-        <p class="kick">// your set-up manual</p>
+        <p class="kick">// your ${ess ? "essentials" : "set-up"} manual</p>
         <h1>${esc(name || "Your business")}</h1>
         <p class="lede">Every step to set up and run ${name ? "the business" : "your business"}, in the order you'll need them.</p></div>
       <div class="facts">${owner ? `<p><span>Prepared for</span>${esc(owner)}</p>` : ""}${place ? `<p><span>Where</span>${esc(place)}</p>` : ""}
         <p><span>Made on</span>${esc(made)}</p><p><span>Figures as at</span>${FIG_DATE} (check them before you act)</p>
         <p><span>Inside</span>${items.length} guides in ${m.phases.length} phases</p>
+        ${ess ? `<p class="prov">Essentials version: made from the quick-start questions. Each guide is shown in short form. For every guide in full, answer the rest of the questions in BarelyStarted and make a new copy.</p>` : ""}
         ${m.provisional ? `<p class="prov">Provisional: some of your answers were "not sure" or your structure is still undecided, so this manual includes extra guides to be safe. Each one is marked "Check whether this applies".</p>` : ""}</div>
       <div class="foot"><p><strong>Made with BarelyStarted by Barely Artificial</strong>, a business consultancy in ${BA.place}.</p><p>${BA.contact} · ${BA.email}</p><p>General information only. Not legal, tax or financial advice.</p></div></section>`;
 
@@ -206,17 +233,25 @@
     let front = "";
     front += sect("about", "About this manual", `<p>This is your own set-up manual, put together from the answers you gave BarelyStarted. It covers the steps that apply to the business you described, in the order you'll need them, from first decisions to the yearly routine once you're trading.</p>
       <h2>How it's organised</h2>
-      <p>The guides are grouped into ${m.phases.length} phases. Each phase starts with a page listing what's in it. Every guide starts on a new page and follows the same pattern:</p>
+      <p>The guides are grouped into ${m.phases.length} phases. Each phase starts with a page listing what's in it. ${ess ? "This is the essentials version, so each guide is shown in short form: when to do it, the list of steps, and a checklist to tick off. In the full manual every guide starts on a new page and also covers:" : "Every guide starts on a new page and follows the same pattern:"}</p>
       <ol><li><strong>When to do it</strong>, and whether it's right for you.</li><li><strong>What you need</strong> before you start, and what it costs and how long it takes.</li><li><strong>Step by step:</strong> numbered steps to follow.</li><li><strong>Common mistakes</strong> and what happens if you get it wrong.</li><li><strong>Related guides, official links and a checklist</strong> to tick off.</li></ol>
       <h2>How to use it</h2>
       <ul><li>Start with <strong>Start here</strong> on page ${pgInline("start-here")}: the first things to do, and anything you must do before you trade.</li>
-      <li>Work through the phases in order. Tick the boxes as you go; the <strong>master checklist</strong> at the back gathers every tick list in one place.</li>
+      <li>Work through the phases in order. Tick the boxes as you go${ess ? "." : "; the <strong>master checklist</strong> at the back gathers every tick list in one place."}</li>
       <li>Check every figure before you act. Fees and thresholds change, often each April. The <strong>Figures to check</strong> pages list them.</li>
       <li>Use the <strong>contents</strong>, the <strong>glossary</strong> and the <strong>index</strong> to find things, and the <strong>notes</strong> pages at the back for your own reminders.</li></ul>
       <h2>Who we are</h2>${whoWeAreHtml()}`);
 
     // Start here (#19c)
     let sh = "";
+    if (ess) {
+      sh += `<div class="box"><p><strong>This is your essentials manual.</strong> It's made from the quick-start questions, so it covers the main steps for your business in short form.${H.notAsked && H.notAsked.length ? ` Not asked about yet: ${H.notAsked.map(esc).join("; ")}.` : ""} Answer the rest of the questions in BarelyStarted for every guide in full.</p></div>
+        <h2>Check these legal duties too</h2><p>The quick start didn't ask about them, and they apply to many new businesses:</p>
+        <ul><li>If you keep personal details of customers, staff or suppliers, you'll probably need to pay the ICO's data protection fee (Guide 12.3).</li>
+        <li>You must register for VAT if your taxable turnover goes over the threshold (Guides 4.3 and 4.4).</li>
+        <li>If you use a vehicle for work, its insurance must cover business use (Guide 7.2).</li>
+        <li>If you import or export goods, you'll usually need an EORI number (Guide 21.3).</li></ul>`;
+    }
     if (m.blockers.length) sh += `<h2>Don't start trading until</h2><ul>${m.blockers.map((b) => `<li>${esc(b.text)}</li>`).join("")}</ul>`;
     m.banners.forEach((b) => { sh += `<div class="warn">${esc(b)}</div>`; });
     let first = items.filter((x) => x.flags.includes("Do this first"));
@@ -259,7 +294,7 @@
         if (x.kind === "hub" || blank(x)) return;
         tocP.kids.push({ id: gid(x.id), title: `${x.id} ${x.title}` });
         const flags = x.flags.length ? `<div class="warn">${x.flags.map(esc).join(" · ")}${x.flags.includes("Structure needed") ? ". Decide your legal structure first (Guide 3.2). This step differs by structure." : ""}</div>` : "";
-        if (texts[x.id]) body += `<article class="gd" id="${gid(x.id)}">${flags}${nationHtml(GUIDES[x.id], m.S.nation)}${md(texts[x.id])}</article>`;
+        if (texts[x.id]) body += `<article class="gd${ess ? " ess" : ""}" id="${gid(x.id)}">${flags}${nationHtml(GUIDES[x.id], m.S.nation)}${md(texts[x.id])}</article>`;
         else body += `<article class="gd" id="${gid(x.id)}"><h1>${esc(x.id)} ${esc(x.title)}</h1>${flags}<p>The full text of this guide isn't available yet.</p></article>`;
       });
     });
@@ -276,7 +311,7 @@
       nTicks += ticks.length;
       cl += `<div class="cl"><h3>${link(x)} ${pg(gid(x.id))}</h3>${md(ticks.join("\n"))}</div>`;
     });
-    if (cl) back += sect("checklist", "Master checklist", `<p>Every tick list from your guides in one place (${nTicks} items), in the order you'll need them. The page number shows where each guide starts.</p>${cl}`);
+    if (cl && !ess) back += sect("checklist", "Master checklist", `<p>Every tick list from your guides in one place (${nTicks} items), in the order you'll need them. The page number shows where each guide starts.</p>${cl}`);
     const fig = figuresAppendix(m);
     if (fig) back += sect("figures", "Figures to check", fig.replace(/^<div[^>]*>\s*<h1[^>]*>[^<]*<\/h1>/, "").replace(/<\/div>\s*$/, ""));
 
@@ -388,6 +423,9 @@ input[type=checkbox] { -webkit-appearance: none; appearance: none; width: 3.4mm;
 .box { border: 0.6pt solid #0284C7; border-radius: 2mm; padding: 3mm 4mm; margin: 2mm 0 4mm; }
 .sect, .phase, .gd { break-before: page; }
 .gd h1 { font-size: 17pt; }
+.gd.ess { break-before: auto; border-top: 0.8pt solid #0284C7; padding-top: 4mm; margin-top: 7mm; }
+.phase + .gd.ess { border-top: 0; margin-top: 0; }
+.gd.ess h1 { font-size: 15pt; }
 .phase h1 { font-size: 24pt; margin-bottom: 4mm; }
 .phase { padding-top: 10mm; }
 .phase h3 { margin-top: 5mm; }
@@ -429,6 +467,10 @@ ul.ix { list-style: none; padding: 0; margin: 0; } ul.ix li { margin: 0 0 0.5mm;
   async function runner() {
     const cfg = window.BS_BOOK;
     const msg = document.getElementById("bs-msg");
+    // On a narrow screen, shrink the A4 pages (794px wide) to fit, so nothing is cut off. Screen only:
+    // the zoom sits inside @media screen, so printing and the PDF stay full size. It is applied only
+    // once the pages are laid out, because Paged.js measures the pages and a zoom changes the result.
+    const fit = () => { const z = Math.min(1, (document.documentElement.clientWidth - 16) / 794); document.documentElement.style.setProperty("--bs-fit", z > 0 ? String(z) : "1"); };
     // A browser pauses animation frames in a tab that isn't on screen, and the layout waits on them.
     // Fall back to timers while the tab is hidden so the work carries on.
     const raf = window.requestAnimationFrame.bind(window);
@@ -448,12 +490,39 @@ ul.ix { list-style: none; padding: 0; margin: 0; } ul.ix li { margin: 0 0 0.5mm;
       document.getElementById("bs-status").hidden = true;
       document.getElementById("bs-count").textContent = pages;
       document.getElementById("bs-bar").hidden = false;
+      fit();
+      window.addEventListener("resize", fit);
       document.getElementById("bs-print").focus();
       window.BS_DONE = { pages, seconds: Math.round((performance.now() - t0) / 100) / 10 };
     } catch (e) {
       msg.textContent = "Sorry, the pages didn't finish laying out. Close this tab and try again. If it happens again, use \"Read it on screen\" in BarelyStarted instead.";
       window.BS_DONE = { error: String((e && e.message) || e) };
     }
+  }
+
+  // Example manual pages (roadmap #20), shown inside the app. Built from an example business with the
+  // same code as the real manual, so they never go out of date. Page numbers need the full layout,
+  // so they are left out and the captions say so.
+  function sampleDoc(H, x) {
+    H.st.cover = { name: x.label };
+    const b = bookHtml(H);
+    const html = b.html.replace(/(,\s*)?<a class="pg" href="#[^"]*" data-pg="[^"]*">888<\/a>/g, "").replace(/<span class="n" data-pg="[^"]*">888<\/span>/g, "");
+    const t = document.createElement("template"); t.innerHTML = html;
+    const R = t.content, pick = (sel) => { const e = R.querySelector(sel); return e ? e.outerHTML : ""; };
+    const g = R.querySelector("#" + gid(x.guide)), gTitle = g && g.querySelector("h1") ? g.querySelector("h1").textContent : x.guide;
+    const cl = R.querySelector("#checklist");
+    const clHtml = cl ? `<section class="sect"><h1>Master checklist</h1><p>The first part of this business's master checklist. The whole list has ${cl.querySelectorAll("input").length} items.</p>${[...cl.querySelectorAll(".cl")].slice(0, 3).map((e) => e.outerHTML).join("")}</section>` : "";
+    const sheets = [["The cover", pick(".cover"), "c"], ["The contents. The real manual gives the page number for every entry.", pick("#contents")], ["Start here", pick("#start-here")],
+      ["One guide in full: " + gTitle, g ? g.outerHTML : ""], ["Part of the master checklist", clHtml], ["The index. The real manual gives the page numbers for every topic.", pick("#index")]];
+    return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><style>${H.fonts}${bookCss(b.foot)}
+body { background: #E2E8F0; margin: 0; padding: 4px 0 24px; }
+.cap { max-width: 210mm; margin: 20px auto 6px; font: 600 15px "Rajdhani", sans-serif; color: #334155; padding: 0 8px; box-sizing: border-box; }
+.sheet { position: relative; width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff; box-shadow: 0 1px 6px rgba(15,23,42,.25); padding: 17mm 15mm; box-sizing: border-box; overflow: hidden; }
+.sheet.c { padding: 0; }
+.sheet::after { content: "SAMPLE"; position: absolute; top: 6mm; right: 8mm; font: 700 10pt "Share Tech Mono", monospace; color: #B45309; background: #fff; border: 1.2pt solid #B45309; padding: 0.5mm 2.5mm; border-radius: 1.5mm; letter-spacing: .12em; }
+.sheet .sect, .sheet .gd { break-before: auto; }
+@media (max-width: 820px) { .sheet { width: auto; min-height: 0; margin: 0 6px; padding: 14mm 5mm 8mm; } .sheet.c { padding: 0; } .sheet .cover { height: auto; padding-bottom: 46mm; } .cols { column-count: 1; } }
+</style></head><body>${sheets.filter((p) => p[1]).map((p) => `<p class="cap">${esc(p[0])}</p><div class="sheet ${p[2] || ""}">${p[1]}</div>`).join("")}</body></html>`;
   }
 
   function documentHtml() {
@@ -473,7 +542,7 @@ body { margin: 0; background: #E2E8F0; font-family: "Rajdhani", system-ui, sans-
 .bs-ui details { margin-top: 4px; } .bs-ui summary { cursor: pointer; text-decoration: underline; }
 .bs-ui ol { margin: 6px 0 4px; padding-left: 22px; max-width: 820px; } .bs-ui li { margin-bottom: 4px; }
 .bs-ui .k { font-family: "Share Tech Mono", monospace; color: #7DD3FC; font-size: 14px; }
-@media screen { .pagedjs_pages { display: flex; flex-direction: column; align-items: center; padding: 16px 0 40px; } .pagedjs_page { background: #fff; box-shadow: 0 1px 6px rgba(15,23,42,.25); margin: 0 0 14px; } }
+@media screen { .pagedjs_pages { display: flex; flex-direction: column; align-items: flex-start; padding: 16px 0 40px; zoom: var(--bs-fit, 1); } .pagedjs_page { background: #fff; box-shadow: 0 1px 6px rgba(15,23,42,.25); margin: 0 auto 14px; } }
 @media print { .bs-ui { display: none !important; } body { background: #fff; } }
 </style>
 <${S}>window.BS_BOOK = ${cfg};</${S}>
@@ -503,5 +572,5 @@ body { margin: 0; background: #E2E8F0; font-family: "Rajdhani", system-ui, sans-
     return { url, opened: !!w };
   }
 
-  window.BSBook = { open, documentHtml, privacyHtml, disclaimerHtml, copyrightHtml, FIG_DATE };
+  window.BSBook = { open, documentHtml, sampleDoc, essentials, privacyHtml, disclaimerHtml, copyrightHtml, FIG_DATE };
 })();

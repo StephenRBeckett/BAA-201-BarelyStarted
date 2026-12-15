@@ -137,3 +137,21 @@ One entry per working session, newest at the end. Earlier work in Claude Chat is
 - Next: Stephen to try the printable manual locally, then decide on commit, push and deploy.
   Waiting on Stephen: the solicitor's review (#10), which questions go in the short first pass
   (#6), and whether he wants a frame round each page.
+
+## 2026-12-15 — Claude Code (Opus 5.5): quick start, essentials manual and example manuals (v0.6.0)
+
+- Request: after testing v0.5.0, Stephen asked for a light version (a short questionnaire that
+  makes a smaller manual, with the option to add more) and sample manuals for 4 or 5 kinds of
+  business. He accepted Claude's suggested design ("Yes, build both"), then chose the essentials
+  manual when Claude found fewer questions alone didn't shorten the manual.
+- Changes and why: `src/main-ui.js` (quick or full choice, quick question list, "about N
+  questions left", "This is your essentials manual" note, "Add more detail", example manual
+  screens, mode kept in saved plans); `src/book.js` (essentials version of each guide, essentials
+  notes on the cover and "Start here", example pages); `src/template.html` (styles). Also fixed
+  Stephen's report that the printable manual was cut off on phones (`src/book.js`). Details in
+  the roadmap's v0.6.0 entry and D-026.
+- Checks: `npm test` passes (174, 20, 4,000). In the app and headless Chrome, as listed in the
+  roadmap entry. Not checked: Firefox, Safari, real phones, a screen reader, printing by hand.
+- Git and deployment: committed and pushed to `main` at Stephen's request (2026-12-15). Not deployed.
+- Next: Stephen to try it locally, then decide on commit, push and deploy. The legal-duty list in
+  the essentials manual goes to the solicitor with the rest (#10).

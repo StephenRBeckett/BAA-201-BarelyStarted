@@ -4,12 +4,14 @@ A free UK web tool for anyone starting or buying a business. It asks what they'r
 builds a personalised, step-by-step set-up manual. Made by Barely Artificial. General information
 only; not legal, tax or financial advice.
 
-**Status:** v0.5.0, live on Cloudflare (deployed 2026-12-10). New: a printable manual
-with a cover, contents and index with page numbers, and every guide on its own page; answers that
+**Status:** v0.6.0, built and tested locally, not yet deployed (v0.5.0 is live on Cloudflare).
+New in v0.6.0: a quick start of 12 questions that makes a shorter essentials manual, with "Add
+more detail" for the rest, and example manuals for five kinds of business. Since v0.5.0: a
+printable manual with a cover, contents and index with page numbers, and every guide on its own page; answers that
 save on the device, with "Save my plan" and "Load a plan"; and a privacy notice. Also a working,
 tested questionnaire with plain answers on every decision, light and dark themes and the Barely
 Artificial look. Not built yet:
-the short first pass, lead capture, terms and conditions, and a solicitor's review of the legal
+lead capture, terms and conditions, and a solicitor's review of the legal
 wording. See [the roadmap](docs/ROADMAP.md).
 
 ## What it does
