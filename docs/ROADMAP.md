@@ -55,6 +55,9 @@ Status key: ✅ Built · 🔨 In progress / partial · ⏳ Not started
   shrink waits until layout is finished, because applying it earlier changed how Paged.js split
   the pages (56 pages instead of 100).
 - **Data or setup:** none. Saved plans from v0.5.0 load as the full version.
+- **Deployed:** 2026-12-15 to production (Cloudflare version `3c50a38d`), from commit `86e755f`.
+  The live page matches the local build byte for byte; the welcome choice and an example manual
+  were checked on the live site. Not yet tried on a real phone.
 - **Checked:** 174 of 174 tool examples, 20 of 20 scenarios and 4,000 random answer sets pass.
   In the app: both start buttons, the quick sections (5 plus the manual), the "This is your
   essentials manual" note, "Add more detail", saving and "Welcome back" keeping the quick version,

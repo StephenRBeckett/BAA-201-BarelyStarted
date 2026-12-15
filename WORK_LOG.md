@@ -152,6 +152,6 @@ One entry per working session, newest at the end. Earlier work in Claude Chat is
   the roadmap's v0.6.0 entry and D-026.
 - Checks: `npm test` passes (174, 20, 4,000). In the app and headless Chrome, as listed in the
   roadmap entry. Not checked: Firefox, Safari, real phones, a screen reader, printing by hand.
-- Git and deployment: committed and pushed to `main` at Stephen's request (2026-12-15). Not deployed.
+- Git and deployment: committed (`86e755f`) and pushed to `main`, then deployed to production (Cloudflare version `3c50a38d`), each at Stephen's request on 2026-12-15. The live page is byte-identical to the local build; quick start, example manuals and the v0.6.0 About text checked on the live site.
 - Next: Stephen to try it locally, then decide on commit, push and deploy. The legal-duty list in
   the essentials manual goes to the solicitor with the rest (#10).
